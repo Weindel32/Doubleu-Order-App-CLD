@@ -113,7 +113,7 @@ export const badgeStyle = (status) => {
   const sc = STATUS_COLORS[status] || STATUS_COLORS['PREVENTIVO']
   return {
     display: 'inline-block', padding: '3px 10px', borderRadius: 2,
-    fontSize: 10, letterSpacing: 1.5, fontWeight: 700,
+    fontSize: 11, letterSpacing: 1.5, fontWeight: 700,
     background: sc.solid, color: WHITE, border: 'none',
   }
 }

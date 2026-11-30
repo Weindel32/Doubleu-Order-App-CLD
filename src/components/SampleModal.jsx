@@ -304,7 +304,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
             {mustReturn ? 'I campioni devono rientrare' : 'Campioni a fondo perduto'}
           </span>
           {forcedReturn && (
-            <span style={{ fontSize: 10, color: MUTED, fontStyle: 'italic' }}>
+            <span style={{ fontSize: 11, color: MUTED, fontStyle: 'italic' }}>
               — i set misure rientrano sempre
             </span>
           )}

@@ -39,15 +39,15 @@ export default function CommercialHistory({ orders = [], emptyText = 'Nessun ord
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 12, color: CREAM }}>{o.id}</div>
-                <div style={{ fontSize: 10, color: MUTED, marginTop: 2 }}>{o.date}</div>
+                <div style={{ fontSize: 11, color: MUTED, marginTop: 2 }}>{o.date}</div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                 <span style={{ fontSize: 12, color: CREAM }}>€ {orderTotal(o).toLocaleString('it-IT', { maximumFractionDigits: 0 })}</span>
-                <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 2, fontSize: 9, letterSpacing: 1.5, background: st.bg, color: st.color, border: `1px solid ${st.border}` }}>
+                <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 2, fontSize: 11, letterSpacing: 1.5, background: st.bg, color: st.color, border: `1px solid ${st.border}` }}>
                   {st.label}
                 </span>
                 {onOpen && (
-                  <button style={{ padding: '4px 10px', fontSize: 8, letterSpacing: 1, textTransform: 'uppercase', fontWeight: 600, border: 'none', borderRadius: 3, cursor: 'pointer', background: GOLD, color: '#1a2744' }}
+                  <button style={{ padding: '4px 10px', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', fontWeight: 600, border: 'none', borderRadius: 3, cursor: 'pointer', background: GOLD, color: '#1a2744' }}
                     onClick={() => onOpen(o)}>
                     Apri
                   </button>

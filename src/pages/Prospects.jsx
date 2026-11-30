@@ -43,7 +43,7 @@ const EMPTY_PROSPECT = () => ({
 function StageBadge({ stage }) {
   const c = STAGE_CFG[stage] || STAGE_CFG.contatto
   return (
-    <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:9, letterSpacing:2, background:c.bg, color:c.color, border:`1px solid ${c.border}` }}>
+    <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:11, letterSpacing:2, background:c.bg, color:c.color, border:`1px solid ${c.border}` }}>
       {stage}
     </span>
   )
@@ -62,7 +62,7 @@ function QuoteStatusBadge({ orders }) {
     :        null
   if (!cfg) return null
   return (
-    <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:9, letterSpacing:1.5, background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.border}` }}>
+    <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:11, letterSpacing:1.5, background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.border}` }}>
       {cfg.label}
     </span>
   )
@@ -71,7 +71,7 @@ function QuoteStatusBadge({ orders }) {
 function CTChip({ ct }) {
   const c = CT_CFG[ct] || CT_CFG.cliente
   return (
-    <span style={{ display:'inline-block', padding:'2px 8px', borderRadius:2, fontSize:9, letterSpacing:1, background:c.bg, color:c.color, border:`1px solid ${c.border}` }}>
+    <span style={{ display:'inline-block', padding:'2px 8px', borderRadius:2, fontSize:11, letterSpacing:1, background:c.bg, color:c.color, border:`1px solid ${c.border}` }}>
       {CT_LABELS[ct] || ct}
     </span>
   )
@@ -80,7 +80,7 @@ function CTChip({ ct }) {
 function InfoRow({ label, value }) {
   return (
     <div>
-      <div style={{ fontSize:9, color:MUTED, letterSpacing:2, marginBottom:3 }}>{label}</div>
+      <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:3 }}>{label}</div>
       <div style={{ fontSize:13, color:CREAM }}>{value}</div>
     </div>
   )
@@ -386,7 +386,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
           <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
             {['all','ambassador','segnalatore'].map(ct => (
               <button key={ct} onClick={() => setFilterCT(ct)}
-                style={{ padding:'5px 12px', borderRadius:3, fontSize:9, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterCT===ct ? (CT_CFG[ct]?.border||GOLD) : BORDER}`, background: filterCT===ct ? (CT_CFG[ct]?.bg||'rgba(184,150,90,0.17)') : 'transparent', color: filterCT===ct ? (CT_CFG[ct]?.color||GOLD) : MUTED }}>
+                style={{ padding:'5px 12px', borderRadius:3, fontSize:11, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterCT===ct ? (CT_CFG[ct]?.border||GOLD) : BORDER}`, background: filterCT===ct ? (CT_CFG[ct]?.bg||'rgba(184,150,90,0.17)') : 'transparent', color: filterCT===ct ? (CT_CFG[ct]?.color||GOLD) : MUTED }}>
                 {ct === 'all' ? 'Tutti' : (CT_LABELS[ct] || ct)}
               </button>
             ))}
@@ -395,7 +395,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
           <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
             {['all',...STAGES,...(hibernatedCount ? ['ibernati'] : [])].map(st => (
               <button key={st} onClick={() => setFilterStage(st)}
-                style={{ padding:'5px 12px', borderRadius:3, fontSize:9, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterStage===st ? (STAGE_CFG[st]?.border||GOLD) : BORDER}`, background: filterStage===st ? (STAGE_CFG[st]?.bg||'rgba(184,150,90,0.17)') : 'transparent', color: filterStage===st ? (STAGE_CFG[st]?.color||GOLD) : MUTED }}>
+                style={{ padding:'5px 12px', borderRadius:3, fontSize:11, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterStage===st ? (STAGE_CFG[st]?.border||GOLD) : BORDER}`, background: filterStage===st ? (STAGE_CFG[st]?.bg||'rgba(184,150,90,0.17)') : 'transparent', color: filterStage===st ? (STAGE_CFG[st]?.color||GOLD) : MUTED }}>
                 {st === 'all' ? 'Tutti' : st === 'ibernati' ? `ibernati (${hibernatedCount})` : st}
               </button>
             ))}
@@ -431,7 +431,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                     {isRete ? <CTChip ct={p.contact_type}/> : <StageBadge stage={p.stage}/>}
                     {!isRete && <QuoteStatusBadge orders={ordersOf(p)}/>}
                     {p.hibernated_at && (
-                      <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:9, letterSpacing:2, background:'rgba(184,150,90,0.21)', color:GOLD, border:'1px solid rgba(184,150,90,0.39)' }}>
+                      <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:11, letterSpacing:2, background:'rgba(184,150,90,0.21)', color:GOLD, border:'1px solid rgba(184,150,90,0.39)' }}>
                         ibernato
                       </span>
                     )}
@@ -449,13 +449,13 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                   <>
                     {/* Segnalazioni */}
                     <div style={{ textAlign:'right', flexShrink:0, minWidth:80 }}>
-                      <div style={{ fontSize:9, color:MUTED, letterSpacing:2, marginBottom:2 }}>SEGNALAZIONI</div>
+                      <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>SEGNALAZIONI</div>
                       <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color: nRef > 0 ? GREEN : MUTED }}>{nRef}</div>
                     </div>
                     {/* Riconoscimenti — solo se presenti, distinti per tipo */}
                     {rewProvv > 0 && (
                       <div style={{ textAlign:'right', flexShrink:0, minWidth:90 }}>
-                        <div style={{ fontSize:9, color:MUTED, letterSpacing:2, marginBottom:2 }}>PROVVIGIONI</div>
+                        <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>PROVVIGIONI</div>
                         <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color:GOLD }}>
                           € {rewProvv.toLocaleString('it-IT',{maximumFractionDigits:0})}
                         </div>
@@ -463,7 +463,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                     )}
                     {rewProd > 0 && (
                       <div style={{ textAlign:'right', flexShrink:0, minWidth:90 }}>
-                        <div style={{ fontSize:9, color:MUTED, letterSpacing:2, marginBottom:2 }}>PRODOTTO</div>
+                        <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>PRODOTTO</div>
                         <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color:'#8fbcf0' }}>
                           € {rewProd.toLocaleString('it-IT',{maximumFractionDigits:0})}
                         </div>
@@ -474,7 +474,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                   /* Valore stimato — solo se presente */
                   p.deal_value_est && (
                     <div style={{ textAlign:'right', flexShrink:0, minWidth:80 }}>
-                      <div style={{ fontSize:9, color:MUTED, letterSpacing:2, marginBottom:2 }}>VALORE EST.</div>
+                      <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>VALORE EST.</div>
                       <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color:GOLD }}>
                         € {parseFloat(p.deal_value_est).toLocaleString('it-IT',{maximumFractionDigits:0})}
                       </div>
@@ -484,9 +484,9 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
 
                 {/* Azioni */}
                 <div onClick={e => e.stopPropagation()} style={{ display:'flex', gap:6, flexShrink:0, marginLeft:'auto' }}>
-                  <button style={{ ...btnGoldStyle, padding:'6px 16px', fontSize:9 }} onClick={() => setSelectedId(p.id)}>Apri</button>
+                  <button style={{ ...btnGoldStyle, padding:'6px 16px', fontSize:11 }} onClick={() => setSelectedId(p.id)}>Apri</button>
                   <button disabled={deleting}
-                    style={{ padding:'6px 16px', fontSize:9, letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:'1px solid rgba(196,98,58,0.45)', color:CLAY_TEXT }}
+                    style={{ padding:'6px 16px', fontSize:11, letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:'1px solid rgba(196,98,58,0.45)', color:CLAY_TEXT }}
                     onClick={() => handleDelete(p)}>
                     Elimina
                   </button>
@@ -517,29 +517,29 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                   <CTChip ct={selected.contact_type}/>
                   {selected.channel_origin && <span style={{ fontSize:11, color:MUTED }}>{channelLabel(selected.channel_origin)}</span>}
                   {selected.vincolo_altro_brand && (
-                    <span style={{ fontSize:9, letterSpacing:1, color:CLAY_TEXT, background:'rgba(196,98,58,0.14)', border:'1px solid rgba(196,98,58,0.39)', padding:'2px 8px', borderRadius:2 }}>VINCOLO BRAND</span>
+                    <span style={{ fontSize:11, letterSpacing:1, color:CLAY_TEXT, background:'rgba(196,98,58,0.14)', border:'1px solid rgba(196,98,58,0.39)', padding:'2px 8px', borderRadius:2 }}>VINCOLO BRAND</span>
                   )}
                 </div>
               </div>
               <div style={{ display:'flex', gap:10, alignItems:'center' }}>
                 {onNewSample && (
-                  <button style={{ ...btnStyle(false), padding:'7px 18px', fontSize:9 }}
+                  <button style={{ ...btnStyle(false), padding:'7px 18px', fontSize:11 }}
                     onClick={() => { const p = selected; closeModal(); onNewSample(shipmentFromProspect(p)) }}>
                     + Campioni
                   </button>
                 )}
                 {selected.contact_type === 'cliente' && onNewQuote && (
-                  <button style={{ ...btnGoldStyle, padding:'7px 18px', fontSize:9 }}
+                  <button style={{ ...btnGoldStyle, padding:'7px 18px', fontSize:11 }}
                     onClick={() => { onNewQuote(selected); closeModal() }}>
                     + Preventivo
                   </button>
                 )}
-                <button style={{ ...btnStyle(false), padding:'7px 18px', fontSize:9 }}
+                <button style={{ ...btnStyle(false), padding:'7px 18px', fontSize:11 }}
                   onClick={() => setEditForm({ id:selected.id, ...selected, prospect_activities:undefined, deal_value_est: selected.deal_value_est||'', referred_by: selected.referred_by||'' })}>
                   Modifica
                 </button>
                 <button disabled={deleting}
-                  style={{ padding:'7px 18px', fontSize:9, letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:'1px solid rgba(196,98,58,0.45)', color:CLAY_TEXT }}
+                  style={{ padding:'7px 18px', fontSize:11, letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:'1px solid rgba(196,98,58,0.45)', color:CLAY_TEXT }}
                   onClick={() => handleDelete(selected)}>
                   {deleting ? 'Eliminazione…' : 'Elimina'}
                 </button>
@@ -561,7 +561,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                         const active = selected.stage === st
                         return (
                           <button key={st} onClick={() => handleStageClick(st)}
-                            style={{ padding:'6px 14px', borderRadius:3, border:`1px solid ${active ? c.border : BORDER}`, background: active ? c.bg : 'transparent', color: active ? c.color : MUTED, cursor:'pointer', fontSize:9, letterSpacing:1.5, fontWeight: active ? 700 : 400 }}>
+                            style={{ padding:'6px 14px', borderRadius:3, border:`1px solid ${active ? c.border : BORDER}`, background: active ? c.bg : 'transparent', color: active ? c.color : MUTED, cursor:'pointer', fontSize:11, letterSpacing:1.5, fontWeight: active ? 700 : 400 }}>
                             {st}
                           </button>
                         )
@@ -631,7 +631,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                           Ibernato il {selected.hibernated_at.slice(0,10).split('-').reverse().join('/')} — lo segue Prospect Finder,
                           è fuori dalla pipeline attiva. Riattivalo quando torna in gioco.
                         </div>
-                        <button style={{ ...btnGoldStyle, padding:'6px 16px', fontSize:9 }}
+                        <button style={{ ...btnGoldStyle, padding:'6px 16px', fontSize:11 }}
                           disabled={hibSending} onClick={handleReactivate}>
                           {hibSending ? 'Attendi…' : 'Riattiva in pipeline'}
                         </button>
@@ -641,7 +641,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                         <div style={{ fontSize:12, color:MUTED, lineHeight:1.6, marginBottom:12 }}>
                           Se questo club si ferma (non ora, magari tra qualche mese) puoi inviarlo a Prospect Finder come ibernato, così non lo ricontatta in automatico mentre lo segui tu.
                         </div>
-                        <button style={{ padding:'8px 18px', fontSize:9, letterSpacing:1.5, textTransform:'uppercase', fontWeight:600, border:'none', borderRadius:6, cursor:'pointer', background:GOLD, color:NAVY }}
+                        <button style={{ padding:'8px 18px', fontSize:11, letterSpacing:1.5, textTransform:'uppercase', fontWeight:600, border:'none', borderRadius:6, cursor:'pointer', background:GOLD, color:NAVY }}
                           onClick={() => setHibForm({ motivo:'pausa' })}>
                           Invia a Prospect Finder come ibernato
                         </button>
@@ -654,11 +654,11 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                           {STANDBY_REASONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
                         </select>
                         <div style={{ display:'flex', gap:8 }}>
-                          <button style={{ ...btnGoldStyle, padding:'6px 16px', fontSize:9 }}
+                          <button style={{ ...btnGoldStyle, padding:'6px 16px', fontSize:11 }}
                             disabled={hibSending} onClick={handleSendToProspectFinder}>
                             {hibSending ? 'Invio…' : 'Conferma invio'}
                           </button>
-                          <button style={{ ...btnStyle(false), padding:'6px 14px', fontSize:9 }}
+                          <button style={{ ...btnStyle(false), padding:'6px 14px', fontSize:11 }}
                             disabled={hibSending} onClick={() => setHibForm(null)}>
                             Annulla
                           </button>
@@ -685,7 +685,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                     )}
                     {selected.relazione_pregressa && (
                       <div style={{ marginTop:10 }}>
-                        <div style={{ fontSize:9, color:MUTED, letterSpacing:2, marginBottom:3 }}>RELAZIONE PREGRESSA</div>
+                        <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:3 }}>RELAZIONE PREGRESSA</div>
                         <div style={{ fontSize:12, color:CREAM, lineHeight:1.7 }}>{selected.relazione_pregressa}</div>
                       </div>
                     )}

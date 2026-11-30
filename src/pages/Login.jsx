@@ -67,7 +67,7 @@ export default function Login() {
             DOUBLEU
           </div>
           <div style={{
-            fontSize: 9,
+            fontSize: 11,
             letterSpacing: 4,
             color: GOLD,
             marginTop: 8,
@@ -85,7 +85,7 @@ export default function Login() {
           padding: '36px 32px',
         }}>
           <div style={{
-            fontSize: 9,
+            fontSize: 11,
             letterSpacing: 3,
             color: GOLD,
             textTransform: 'uppercase',
@@ -98,7 +98,7 @@ export default function Login() {
           <form onSubmit={handleLogin}>
             <div style={{ marginBottom: 16 }}>
               <label style={{
-                fontSize: 9,
+                fontSize: 11,
                 letterSpacing: 2,
                 color: MUTED,
                 textTransform: 'uppercase',
@@ -130,7 +130,7 @@ export default function Login() {
 
             <div style={{ marginBottom: 28 }}>
               <label style={{
-                fontSize: 9,
+                fontSize: 11,
                 letterSpacing: 2,
                 color: MUTED,
                 textTransform: 'uppercase',
@@ -201,7 +201,7 @@ export default function Login() {
                 border: 'none',
                 borderRadius: 4,
                 color: WHITE,
-                fontSize: 10,
+                fontSize: 11,
                 letterSpacing: 3,
                 textTransform: 'uppercase',
                 fontWeight: 700,
@@ -238,7 +238,7 @@ export default function Login() {
         <div style={{
           textAlign: 'center',
           marginTop: 24,
-          fontSize: 9,
+          fontSize: 11,
           letterSpacing: 2,
           color: 'rgba(255,255,255,0.28)',
         }}>

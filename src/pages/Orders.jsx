@@ -87,12 +87,12 @@ function StatusSelector({ order, onStatusChange }) {
       <div onClick={() => !saving && setOpen(!open)} style={{ cursor: saving?'wait':'pointer' }}>
         <span title={order.status==='ANNULLATO'&&order.cancelReason?`Motivo: ${order.cancelReason}`:undefined} style={{ ...badgeStyle(order.status), cursor:'pointer' }}>{saving?'...':order.status} {!saving&&'▾'}</span>
       </div>
-      {order.status==='ANNULLATO'&&order.cancelReason&&<div style={{fontSize:9,color:MUTED,marginTop:4,maxWidth:160,lineHeight:1.4}}>{order.cancelReason}</div>}
+      {order.status==='ANNULLATO'&&order.cancelReason&&<div style={{fontSize:11,color:MUTED,marginTop:4,maxWidth:160,lineHeight:1.4}}>{order.cancelReason}</div>}
       {open && (
         <div style={{ position:'absolute', top:'100%', left:0, zIndex:100, marginTop:4, background:'#1e2d50', border:`1px solid ${BORDER}`, borderRadius:8, padding:6, minWidth:180, boxShadow:'0 8px 24px rgba(0,0,0,0.4)' }}>
           {ORDER_STATUSES.map(st => {
             const sc = STATUS_COLORS[st] || STATUS_COLORS['PREVENTIVO']
-            return <div key={st} onClick={()=>handleSelect(st)} style={{ padding:'8px 12px', borderRadius:4, cursor:'pointer', fontSize:9, letterSpacing:2, fontWeight:700, color:sc.color, background:order.status===st?sc.bg:'transparent', transition:'background 0.15s' }}
+            return <div key={st} onClick={()=>handleSelect(st)} style={{ padding:'8px 12px', borderRadius:4, cursor:'pointer', fontSize:11, letterSpacing:2, fontWeight:700, color:sc.color, background:order.status===st?sc.bg:'transparent', transition:'background 0.15s' }}
               onMouseEnter={e=>e.currentTarget.style.background=sc.bg}
               onMouseLeave={e=>e.currentTarget.style.background=order.status===st?sc.bg:'transparent'}>
               {st}
@@ -102,7 +102,7 @@ function StatusSelector({ order, onStatusChange }) {
       )}
       {pending && (
         <div style={{ position:'absolute', top:'100%', left:0, zIndex:120, marginTop:4, background:'#1e2d50', border:`1px solid ${BORDER}`, borderRadius:8, padding:16, width:260, boxShadow:'0 8px 24px rgba(0,0,0,0.45)' }}>
-          <div style={{ fontSize:9, letterSpacing:2, color:GOLD, textTransform:'uppercase', marginBottom:12 }}>{pending.status} · date reali</div>
+          <div style={{ fontSize:11, letterSpacing:2, color:GOLD, textTransform:'uppercase', marginBottom:12 }}>{pending.status} · date reali</div>
           <div style={{ marginBottom:12 }}>
             <DatePicker label="Data spedizione" value={shipISO} onChange={setShipISO}/>
           </div>
@@ -110,13 +110,13 @@ function StatusSelector({ order, onStatusChange }) {
             <DatePicker label="Data consegna" value={delivISO} onChange={setDelivISO}/>
           </div>
           {shipAfterDelivery && (
-            <div style={{ fontSize:9, color:CLAY_TEXT, lineHeight:1.5, marginBottom:10 }}>
+            <div style={{ fontSize:11, color:CLAY_TEXT, lineHeight:1.5, marginBottom:10 }}>
               La spedizione e' successiva alla consegna. Controlla le date.
             </div>
           )}
           <div style={{ display:'flex', gap:8 }}>
-            <button onClick={confirmDates} disabled={saving} style={{ ...btnGoldStyle, flex:1, padding:'9px 12px', fontSize:10, opacity:saving?0.5:1 }}>{saving?'...':'Conferma'}</button>
-            <button onClick={()=>setPending(null)} disabled={saving} style={{ ...btnStyle(false), flex:1, padding:'9px 12px', fontSize:10 }}>Annulla</button>
+            <button onClick={confirmDates} disabled={saving} style={{ ...btnGoldStyle, flex:1, padding:'9px 12px', fontSize:11, opacity:saving?0.5:1 }}>{saving?'...':'Conferma'}</button>
+            <button onClick={()=>setPending(null)} disabled={saving} style={{ ...btnStyle(false), flex:1, padding:'9px 12px', fontSize:11 }}>Annulla</button>
           </div>
         </div>
       )}
@@ -141,7 +141,7 @@ function PaymentQuick({ order, onPaymentToggle }) {
     if (payment.paid) { save(payment, false, null, ''); return }
     setAsking({ payment, paidISO: todayISO(), invoice: payment.invoiceNumber || '' })
   }
-  if (total === 0) return <span style={{ color:MUTED, fontSize:10 }}>—</span>
+  if (total === 0) return <span style={{ color:MUTED, fontSize:11 }}>—</span>
   return (
     <div style={{ position:'relative' }}>
       {[...order.payments].sort((a, b) => {
@@ -153,15 +153,15 @@ function PaymentQuick({ order, onPaymentToggle }) {
         return (
         <div key={p.id} style={{ display:'flex', alignItems:'center', gap:6, marginBottom:3 }}>
           <div onClick={()=>saving!==p.id&&toggle(p)} style={{ width:14, height:14, borderRadius:'50%', cursor:'pointer', flexShrink:0, border:`1.5px solid ${p.paid?GREEN:late?'#ff8585':GOLD}`, background:p.paid?GREEN:'transparent', display:'flex', alignItems:'center', justifyContent:'center', transition:'all 0.2s', opacity:saving===p.id?0.5:1 }}>
-            {p.paid&&<span style={{ color:'white', fontSize:8, lineHeight:1 }}>✓</span>}
+            {p.paid&&<span style={{ color:'white', fontSize:10, lineHeight:1 }}>✓</span>}
           </div>
-          <span style={{ fontSize:9, color:p.paid?GREEN:late?'#ff8585':GOLD }}>€ {(p.amount||0).toLocaleString('it-IT',{maximumFractionDigits:0})} {p.type}</span>
-          {late && <span style={{ fontSize:8, letterSpacing:1, fontWeight:700, color:'#ff8585' }}>+{delay}gg</span>}
+          <span style={{ fontSize:11, color:p.paid?GREEN:late?'#ff8585':GOLD }}>€ {(p.amount||0).toLocaleString('it-IT',{maximumFractionDigits:0})} {p.type}</span>
+          {late && <span style={{ fontSize:10, letterSpacing:1, fontWeight:700, color:'#ff8585' }}>+{delay}gg</span>}
         </div>
       )})}
       {asking && (
         <div style={{ position:'absolute', zIndex:120, marginTop:4, background:'#1e2d50', border:`1px solid ${BORDER}`, borderRadius:8, padding:16, width:260, boxShadow:'0 8px 24px rgba(0,0,0,0.45)' }}>
-          <div style={{ fontSize:9, letterSpacing:2, color:GOLD, textTransform:'uppercase', marginBottom:12 }}>
+          <div style={{ fontSize:11, letterSpacing:2, color:GOLD, textTransform:'uppercase', marginBottom:12 }}>
             Incasso {asking.payment.type} · € {(parseFloat(asking.payment.amount)||0).toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}
           </div>
           <div style={{ marginBottom:12 }}>
@@ -174,8 +174,8 @@ function PaymentQuick({ order, onPaymentToggle }) {
               onKeyDown={e=>{ if (e.key==='Enter' && asking.paidISO) save(asking.payment, true, toItalianDate(asking.paidISO), asking.invoice) }}/>
           </div>
           <div style={{ display:'flex', gap:8 }}>
-            <button onClick={()=>save(asking.payment, true, toItalianDate(asking.paidISO), asking.invoice)} disabled={!asking.paidISO || saving} style={{ ...btnGoldStyle, flex:1, padding:'9px 12px', fontSize:10, opacity:(!asking.paidISO||saving)?0.5:1 }}>{saving?'...':'Conferma'}</button>
-            <button onClick={()=>setAsking(null)} disabled={!!saving} style={{ ...btnStyle(false), flex:1, padding:'9px 12px', fontSize:10 }}>Annulla</button>
+            <button onClick={()=>save(asking.payment, true, toItalianDate(asking.paidISO), asking.invoice)} disabled={!asking.paidISO || saving} style={{ ...btnGoldStyle, flex:1, padding:'9px 12px', fontSize:11, opacity:(!asking.paidISO||saving)?0.5:1 }}>{saving?'...':'Conferma'}</button>
+            <button onClick={()=>setAsking(null)} disabled={!!saving} style={{ ...btnStyle(false), flex:1, padding:'9px 12px', fontSize:11 }}>Annulla</button>
           </div>
         </div>
       )}
@@ -200,7 +200,7 @@ function FormButton({ form, onClick }) {
   const c = STAGE_COLOR[stage.tone]
   return (
     <button title={stage.text} onClick={onClick} style={{
-      padding: '4px 8px', fontSize: 9, letterSpacing: 0.5, whiteSpace: 'nowrap', borderRadius: 3, cursor: 'pointer',
+      padding: '4px 8px', fontSize: 11, letterSpacing: 0.5, whiteSpace: 'nowrap', borderRadius: 3, cursor: 'pointer',
       border: `1px solid ${stage.strong ? c : c + '66'}`, background: stage.strong ? c : 'transparent',
       color: stage.strong ? '#fff' : c, fontWeight: stage.strong ? 700 : 500,
     }}>{stage.badge}</button>
@@ -232,7 +232,7 @@ function RowMenu({ items }) {
           background: '#1e2d50', border: `1px solid ${BORDER}`, borderRadius: 6, boxShadow: '0 12px 30px rgba(0,0,0,0.45)',
         }}>
           {items.map((it, i) => it.section ? (
-            <div key={i} style={{ fontSize: 8, letterSpacing: 2, color: MUTED, textTransform: 'uppercase', padding: i ? '10px 14px 4px' : '4px 14px', borderTop: i ? '1px solid rgba(255,255,255,0.1)' : 'none', marginTop: i ? 4 : 0 }}>{it.section}</div>
+            <div key={i} style={{ fontSize: 10, letterSpacing: 2, color: MUTED, textTransform: 'uppercase', padding: i ? '10px 14px 4px' : '4px 14px', borderTop: i ? '1px solid rgba(255,255,255,0.1)' : 'none', marginTop: i ? 4 : 0 }}>{it.section}</div>
           ) : (
             <button key={i} role="menuitem" onClick={() => { setOpen(false); it.onClick() }} style={{
               display: 'block', width: '100%', textAlign: 'left', padding: '8px 14px', fontSize: 12, cursor: 'pointer',
@@ -335,11 +335,11 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
         <input style={{...s.input,width:260,padding:'9px 14px'}} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cerca per cliente o codice..."/>
         <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
           {filters.map(f=>(
-            <button key={f} style={{padding:'7px 14px',borderRadius:2,border:'none',cursor:'pointer',fontFamily:"'Josefin Sans',sans-serif",fontSize:9,letterSpacing:2,textTransform:'uppercase',background:filter===f?GOLD:'rgba(255,255,255,0.08)',color:filter===f?NAVY:MUTED,fontWeight:filter===f?700:400}}
+            <button key={f} style={{padding:'7px 14px',borderRadius:2,border:'none',cursor:'pointer',fontFamily:"'Josefin Sans',sans-serif",fontSize:11,letterSpacing:2,textTransform:'uppercase',background:filter===f?GOLD:'rgba(255,255,255,0.08)',color:filter===f?NAVY:MUTED,fontWeight:filter===f?700:400}}
               onClick={()=>setFilter(f)}>{f}</button>
           ))}
         </div>
-        <div style={{fontSize:10,color:MUTED,letterSpacing:2}}>{filtered.length} risultati</div>
+        <div style={{fontSize:11,color:MUTED,letterSpacing:2}}>{filtered.length} risultati</div>
       </div>
 
       {filtered.length===0 ? (
@@ -376,20 +376,20 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
                   <td style={{...s.td,color:MUTED,fontSize:11,letterSpacing:1}}>{o.date||'—'}</td>
                   <td style={{...s.td,color:MUTED,fontSize:11,letterSpacing:1}}>
                     {o.id}
-                    {orderInvoices(o).length>0&&<div style={{fontSize:9,marginTop:2,color:GOLD,opacity:0.75,letterSpacing:0.5}}>Fatt. {orderInvoices(o).join(' · ')}</div>}
+                    {orderInvoices(o).length>0&&<div style={{fontSize:11,marginTop:2,color:GOLD,opacity:0.75,letterSpacing:0.5}}>Fatt. {orderInvoices(o).join(' · ')}</div>}
                   </td>
                   <td style={{...s.td,fontSize:11,color:days!==null&&days<=7&&o.status!=='CONSEGNATO'?CLAY:MUTED}}>
                     {o.deliveryDate||'—'}
-                    {days!==null&&o.status!=='CONSEGNATO'&&<div style={{fontSize:9,marginTop:2}}>{days<0?`scad.${Math.abs(days)}gg`:days===0?'oggi':`${days}gg`}</div>}
+                    {days!==null&&o.status!=='CONSEGNATO'&&<div style={{fontSize:11,marginTop:2}}>{days<0?`scad.${Math.abs(days)}gg`:days===0?'oggi':`${days}gg`}</div>}
                     {(() => {
                       // Pronto stimato dalla ricezione delle taglie (+ giorni lavorativi), finché l'ordine è in lavorazione.
                       if (o.status==='CONSEGNATO'||o.status==='ANNULLATO'||o.shippedDate) return null
                       const plan = productionPlan(o, formsByOrder[o.id]?.submitted_at)
                       // Uguale alla consegna prevista non aggiunge nulla: si mostra solo quando ne differisce.
-                      return plan.ready && plan.delay !== 0 && <div style={{fontSize:9,marginTop:3,color:plan.delay>0?CLAY:GOLD}} title={plan.receipt?`Taglie ricevute ${shortDay(plan.receipt)}`:'Inizio a mano'}>Pronto {shortDay(plan.ready)}</div>
+                      return plan.ready && plan.delay !== 0 && <div style={{fontSize:11,marginTop:3,color:plan.delay>0?CLAY:GOLD}} title={plan.receipt?`Taglie ricevute ${shortDay(plan.receipt)}`:'Inizio a mano'}>Pronto {shortDay(plan.ready)}</div>
                     })()}
-                    {o.shippedDate&&<div style={{fontSize:9,marginTop:3,color:MUTED}}>Sped. {o.shippedDate}</div>}
-                    {o.actualDeliveryDate&&<div style={{fontSize:9,marginTop:3,color:GREEN_TEXT}}>✓ {o.actualDeliveryDate}</div>}
+                    {o.shippedDate&&<div style={{fontSize:11,marginTop:3,color:MUTED}}>Sped. {o.shippedDate}</div>}
+                    {o.actualDeliveryDate&&<div style={{fontSize:11,marginTop:3,color:GREEN_TEXT}}>✓ {o.actualDeliveryDate}</div>}
                   </td>
                   <td style={s.td} onClick={e=>e.stopPropagation()}><StatusSelector order={o} onStatusChange={handleStatusChange}/></td>
                   <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:17,color:GOLD}}>

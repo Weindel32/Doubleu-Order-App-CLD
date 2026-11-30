@@ -19,7 +19,7 @@ const inp = {
   width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.08)', border: `1px solid ${BORDER}`, borderRadius: 4,
   padding: '10px 12px', color: CREAM, fontSize: 14, fontFamily: 'inherit', outline: 'none',
 }
-const lbl = { fontSize: 9, letterSpacing: 2, color: MUTED, textTransform: 'uppercase', display: 'block', margin: '12px 0 6px' }
+const lbl = { fontSize: 11, letterSpacing: 2, color: MUTED, textTransform: 'uppercase', display: 'block', margin: '12px 0 6px' }
 
 function Dialog({ mode, email, onClose }) {
   const recovery = mode === 'recovery'
@@ -75,7 +75,7 @@ function Dialog({ mode, email, onClose }) {
         padding: 'clamp(18px, 4vw, 26px)', width: 420, maxWidth: '100%', boxShadow: '0 18px 50px rgba(0,0,0,0.45)',
         fontFamily: "'Josefin Sans', sans-serif",
       }}>
-        <div style={{ fontSize: 9, letterSpacing: 3, color: MUTED, marginBottom: 6 }}>DOUBLEU · ORDER APP</div>
+        <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED, marginBottom: 6 }}>DOUBLEU · ORDER APP</div>
         <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CREAM, lineHeight: 1.2, marginBottom: 10 }}>
           {done ? 'Password aggiornata' : recovery ? 'Imposta una nuova password' : 'Cambia password'}
         </div>

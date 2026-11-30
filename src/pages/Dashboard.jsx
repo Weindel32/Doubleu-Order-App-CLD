@@ -94,7 +94,7 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
           display: 'flex', alignItems: 'baseline', gap: 18, flexWrap: 'wrap', cursor: 'pointer',
           padding: '14px 4px 18px', marginBottom: 8, borderBottom: '1px solid rgba(255,255,255,0.1)',
         }}>
-          <span style={{ fontSize: 10, letterSpacing: 3, color: MUTED, textTransform: 'uppercase' }}>Fatturato {thisYear}</span>
+          <span style={{ fontSize: 11, letterSpacing: 3, color: MUTED, textTransform: 'uppercase' }}>Fatturato {thisYear}</span>
           <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: GOLD }}>{eur(yearRow.value)}</span>
           <span style={{ fontSize: 12, color: MUTED }}>netto IVA {eur(yearRow.net)}</span>
           <span style={{ fontSize: 12, color: MUTED }}>incassato {eur(yearRow.collected)}</span>
@@ -103,7 +103,7 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
               {growth >= 0 ? '▲' : '▼'} {Math.abs(growth)}% vs {prevYear}
             </span>
           )}
-          <span style={{ marginLeft: 'auto', fontSize: 10, letterSpacing: 2, color: GOLD }}>ANALYTICS →</span>
+          <span style={{ marginLeft: 'auto', fontSize: 11, letterSpacing: 2, color: GOLD }}>ANALYTICS →</span>
         </div>
       )}
 
@@ -125,14 +125,14 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
                 onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
                 <div style={{ width: 3, alignSelf: 'stretch', minHeight: 34, borderRadius: 2, background: t.color, flexShrink: 0 }}/>
-                <div style={{ width: 150, flexShrink: 0, fontSize: 9, letterSpacing: 1.5, textTransform: 'uppercase', color: t.color, fontWeight: 700 }}>{t.kind}</div>
+                <div style={{ width: 150, flexShrink: 0, fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', color: t.color, fontWeight: 700 }}>{t.kind}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 16, color: CREAM }}>{t.title}</div>
-                  <div style={{ fontSize: 10, color: MUTED, marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.sub}</div>
+                  <div style={{ fontSize: 11, color: MUTED, marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.sub}</div>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: t.color }}>{t.right}</div>
-                  <div style={{ fontSize: 10, color: MUTED, marginTop: 2 }}>{t.rightSub}</div>
+                  <div style={{ fontSize: 11, color: MUTED, marginTop: 2 }}>{t.rightSub}</div>
                 </div>
               </div>
             ))}
@@ -165,19 +165,19 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
                   <div style={{ width: 3, alignSelf: 'stretch', minHeight: 34, borderRadius: 2, background: c, flexShrink: 0 }}/>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 16, color: CREAM }}>{o.client}</div>
-                    <div style={{ fontSize: 10, color: MUTED, marginTop: 1 }}>{o.id}{lastSendText(f) ? ` · inviato via ${lastSendText(f)}` : ''}</div>
+                    <div style={{ fontSize: 11, color: MUTED, marginTop: 1 }}>{o.id}{lastSendText(f) ? ` · inviato via ${lastSendText(f)}` : ''}</div>
                   </div>
                   {pct !== null && act.pieces > 0 && (
                     <div style={{ width: 90, flexShrink: 0 }}>
                       <div style={{ height: 4, background: 'rgba(255,255,255,0.13)', borderRadius: 2, overflow: 'hidden' }}>
                         <div style={{ width: `${pct}%`, height: '100%', background: c }}/>
                       </div>
-                      <div style={{ fontSize: 9, color: MUTED, marginTop: 3, textAlign: 'right' }}>{pct}%</div>
+                      <div style={{ fontSize: 11, color: MUTED, marginTop: 3, textAlign: 'right' }}>{pct}%</div>
                     </div>
                   )}
                   <div style={{ textAlign: 'right', flexShrink: 0, maxWidth: 320 }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: c }}>{act.text}</div>
-                    <div style={{ fontSize: 10, color: MUTED, marginTop: 2 }}>{act.when}</div>
+                    <div style={{ fontSize: 11, color: MUTED, marginTop: 2 }}>{act.when}</div>
                   </div>
                 </div>
               )
