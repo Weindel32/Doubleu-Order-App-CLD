@@ -20,7 +20,7 @@ export default function ContactActions({ phone, email, contact }) {
         const style = {
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6,
           minHeight: 64, borderRadius: 10, textDecoration: 'none',
-          background: SURFACE, border: `1px solid ${on ? 'rgba(184,150,90,0.4)' : BORDER}`,
+          background: SURFACE, border: `1px solid ${on ? 'rgba(184,150,90,0.52)' : BORDER}`,
           color: on ? GOLD : MUTED, opacity: on ? 1 : 0.45,
           fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', fontFamily: "'Josefin Sans', sans-serif",
           WebkitTapHighlightColor: 'transparent',

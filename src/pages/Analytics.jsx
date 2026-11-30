@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, NAVY, BORDER, SURFACE, GREEN } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, NAVY, BORDER, SURFACE, GREEN, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { s } from '../tokens.js'
 import { getAllArticles, artPieceCount, orderTotal, isConfirmed, isCancelled } from '../utils/helpers.js'
 import { clientPaymentDelays, MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
@@ -7,8 +7,8 @@ import { sampleStats, euro, itemOutcome } from '../utils/samples.js'
 import { YearlyRevenueCard, TopClubsCard } from '../components/RevenueCards.jsx'
 import { CHANNELS, channelLabel, isAiChannel, aiOption } from '../utils/channels.jsx'
 
-const CAT_COLORS = { 'Felpa':CLAY,'T-Shirt':GOLD,'Polo':'#7aaee8','Short':GREEN,'Giacca':'#e8c96e','Pantalone':MUTED,'Altro':'#c87ae8' }
-const LINE_COLORS = { 'Premium':CLAY,'Basic':GOLD,'LS24':'#7aaee8','WFox':GREEN,'Surfaces':'#b48ee8' }
+const CAT_COLORS = { 'Felpa':CLAY,'T-Shirt':GOLD,'Polo':'#8fbcf0','Short':GREEN,'Giacca':'#f0d47e','Pantalone':MUTED,'Altro':'#c87ae8' }
+const LINE_COLORS = { 'Premium':CLAY,'Basic':GOLD,'LS24':'#8fbcf0','WFox':GREEN,'Surfaces':'#b48ee8' }
 
 function BarChart({ data, title, colorFn }) {
   const entries = Object.entries(data).sort((a,b)=>b[1]-a[1])
@@ -23,7 +23,7 @@ function BarChart({ data, title, colorFn }) {
               <span style={{fontSize:11,color:CREAM,letterSpacing:1}}>{label}</span>
               <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:GOLD}}>{val} <span style={{fontSize:11,color:MUTED}}>pz</span></span>
             </div>
-            <div style={{height:6,background:'rgba(255,255,255,0.06)',borderRadius:3,overflow:'hidden'}}>
+            <div style={{height:6,background:'rgba(255,255,255,0.1)',borderRadius:3,overflow:'hidden'}}>
               <div style={{height:'100%',width:`${Math.round((val/maxVal)*100)}%`,background:colorFn?colorFn(label):`linear-gradient(90deg,${GOLD},${CLAY})`,borderRadius:3,transition:'width 0.6s'}}/>
             </div>
           </div>
@@ -111,7 +111,7 @@ function MonthlyRevenueChart({ monthlyByYear }) {
                       onMouseLeave={hideTip}
                       style={{
                         width: barW, height: h,
-                        background: val > 0 ? st.bar : 'rgba(255,255,255,0.05)',
+                        background: val > 0 ? st.bar : 'rgba(255,255,255,0.08)',
                         opacity: val > 0 ? st.opacity : 1,
                         borderRadius:'2px 2px 0 0', alignSelf:'flex-end', transition:'height 0.5s',
                       }}
@@ -142,7 +142,7 @@ function MonthlyRevenueChart({ monthlyByYear }) {
 function DonutChart({ data, title }) {
   const entries = Object.entries(data).sort((a,b)=>b[1]-a[1])
   const total   = entries.reduce((s,[,v])=>s+v,0)
-  const colors  = [GOLD,CLAY,'#7aaee8',GREEN,'#e8c96e',MUTED,'#c87ae8']
+  const colors  = [GOLD,CLAY,'#8fbcf0',GREEN,'#f0d47e',MUTED,'#c87ae8']
   const r=56,cx=70,cy=70; let cumAngle=-90
 
   const arcs = entries.map(([label,val],i)=>{
@@ -464,7 +464,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           {label:'Categorie Attive',value:Object.keys(byCategory).length},
           {label:'Categoria Top',value:Object.entries(byCategory).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—',sub:`${Object.entries(byCategory).sort((a,b)=>b[1]-a[1])[0]?.[1]||0} pz`},
         ].map(item=>(
-          <div key={item.label} style={{...s.statCard(false),border:item.highlight?`1px solid rgba(196,98,58,0.35)`:undefined}}>
+          <div key={item.label} style={{...s.statCard(false),border:item.highlight?`1px solid rgba(196,98,58,0.45)`:undefined}}>
             <div style={{...s.statLabel,color:item.highlight?CLAY:MUTED}}>{item.label}</div>
             <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:item.value?.toString().length>4?22:34,fontWeight:300,color:item.highlight?CLAY:CREAM,lineHeight:1}}>{item.value}</div>
             {item.sub&&<div style={s.statSub}>{item.sub}</div>}
@@ -479,7 +479,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
       </div>
 
       {deliveryPerf && (() => {
-        const perfColor = deliveryPerf.avg <= 0 ? GREEN : deliveryPerf.avg <= 10 ? CLAY : '#ef4444'
+        const perfColor = deliveryPerf.avg <= 0 ? GREEN : deliveryPerf.avg <= 10 ? CLAY : '#ff8585'
         const avgLabel  = deliveryPerf.avg < 0 ? `${Math.abs(deliveryPerf.avg)}gg anticipo` : deliveryPerf.avg === 0 ? 'puntuale' : `+${deliveryPerf.avg}gg ritardo`
         return (
           <div style={{ ...s.card, border: `1px solid ${perfColor}33`, marginBottom: 24 }}>
@@ -495,15 +495,15 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
               </div>
               <div style={{ display: 'flex', gap: 24 }}>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: GREEN, lineHeight: 1 }}>{deliveryPerf.onTime}</div>
+                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: GREEN_TEXT, lineHeight: 1 }}>{deliveryPerf.onTime}</div>
                   <div style={{ fontSize: 9, letterSpacing: 1, color: MUTED, marginTop: 4 }}>✓ puntuali</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: CLAY, lineHeight: 1 }}>{deliveryPerf.mild}</div>
+                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: CLAY_TEXT, lineHeight: 1 }}>{deliveryPerf.mild}</div>
                   <div style={{ fontSize: 9, letterSpacing: 1, color: MUTED, marginTop: 4 }}>1–10gg ritardo</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: '#ef4444', lineHeight: 1 }}>{deliveryPerf.severe}</div>
+                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: '#ff8585', lineHeight: 1 }}>{deliveryPerf.severe}</div>
                   <div style={{ fontSize: 9, letterSpacing: 1, color: MUTED, marginTop: 4 }}>+10gg ritardo</div>
                 </div>
                 {transitPerf && (
@@ -537,7 +537,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {paymentBehaviour.map(c => {
               const tone = c.typical === null ? MUTED
-                : c.typical <= 0 ? GREEN : c.typical <= 10 ? GOLD : c.typical <= 30 ? CLAY : '#ef4444'
+                : c.typical <= 0 ? GREEN : c.typical <= 10 ? GOLD : c.typical <= 30 ? CLAY : '#ff8585'
               // Il numero e' l'informazione, il colore serve solo a scorrere
               // la colonna: +3gg e +40gg non devono diventare lo stesso segno.
               // Un trattino in una colonna "storico incassi" si legge come
@@ -554,7 +554,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
                     : `${c.count} su ${MIN_INCASSI_PER_GIUDIZIO} per il giudizio`)
                 : `${c.count} ${c.count === 1 ? 'incasso' : 'incassi'}${c.worst > 0 ? ` · max +${c.worst}gg` : ''}${c.suspect > 0 ? ` · ${c.suspect} da controllare` : ''}`
               return (
-                <div key={c.name} style={{ display: 'grid', gridTemplateColumns: '1fr 150px 210px', gap: 16, alignItems: 'center', padding: '12px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                <div key={c.name} style={{ display: 'grid', gridTemplateColumns: '1fr 150px 210px', gap: 16, alignItems: 'center', padding: '12px 0', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 17, color: CREAM, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
                     <div style={{ fontSize: 9, color: MUTED, letterSpacing: 1, marginTop: 3 }}>{sotto}</div>
@@ -567,10 +567,10 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
 
                   <div style={{ textAlign: 'right' }}>
                     {c.openAmount > 0 ? (<>
-                      <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 17, color: '#ef4444' }}>
+                      <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 17, color: '#ff8585' }}>
                         € {c.openAmount.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
-                      <div style={{ fontSize: 9, color: '#ef4444', letterSpacing: 1, marginTop: 2 }}>scaduto da {c.openDays}gg</div>
+                      <div style={{ fontSize: 9, color: '#ff8585', letterSpacing: 1, marginTop: 2 }}>scaduto da {c.openDays}gg</div>
                     </>) : (
                       <span style={{ fontSize: 12, color: MUTED, opacity: 0.4 }}>—</span>
                     )}
@@ -581,7 +581,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           </div>
 
           {paymentBehaviour.some(c => c.suspect > 0) && (
-            <div style={{ fontSize: 9, color: CLAY, letterSpacing: 1, marginTop: 14, lineHeight: 1.6 }}>
+            <div style={{ fontSize: 9, color: CLAY_TEXT, letterSpacing: 1, marginTop: 14, lineHeight: 1.6 }}>
               Alcune rate hanno una scadenza incoerente con la data dell'ordine — quasi sempre un anno
               digitato male. Restano fuori dal calcolo finche' non vengono corrette dal pannello
               pagamenti dell'ordine.
@@ -610,9 +610,9 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
         {[
           {label:'Fatturato Totale',    value:totalRevenue,  color:GOLD},
           {label:'Istituzionale',       value:istituzionale, color:CREAM,  pct:pctIst},
-          {label:'Soci / Shop',         value:sociShop,      color:'#7aaee8', pct:pctSoci},
+          {label:'Soci / Shop',         value:sociShop,      color:'#8fbcf0', pct:pctSoci},
         ].map(item=>(
-          <div key={item.label} style={{background:'rgba(255,255,255,0.03)',border:`1px solid ${BORDER}`,borderRadius:8,padding:'16px 20px'}}>
+          <div key={item.label} style={{background:'rgba(255,255,255,0.05)',border:`1px solid ${BORDER}`,borderRadius:8,padding:'16px 20px'}}>
             <div style={{fontSize:9,letterSpacing:2,color:MUTED,marginBottom:6}}>{item.label}</div>
             <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:26,color:item.color,lineHeight:1}}>
               € {item.value.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}
@@ -627,9 +627,9 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
             <span style={{fontSize:9,letterSpacing:2,color:MUTED}}>SPLIT FATTURATO</span>
             <span style={{fontSize:9,color:MUTED}}>{pctIst}% Istituzionale · {pctSoci}% Soci/Shop</span>
           </div>
-          <div style={{height:8,background:'rgba(255,255,255,0.06)',borderRadius:4,overflow:'hidden',display:'flex',marginBottom:24}}>
+          <div style={{height:8,background:'rgba(255,255,255,0.1)',borderRadius:4,overflow:'hidden',display:'flex',marginBottom:24}}>
             <div style={{width:`${pctIst}%`,background:GOLD,transition:'width 0.4s'}}/>
-            <div style={{width:`${pctSoci}%`,background:'#7aaee8',opacity:0.7,transition:'width 0.4s'}}/>
+            <div style={{width:`${pctSoci}%`,background:'#8fbcf0',opacity:0.7,transition:'width 0.4s'}}/>
           </div>
         </div>
       )}
@@ -643,13 +643,13 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
               <tr key={c.name}>
                 <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:17}}>{c.name}</td>
                 <td style={{...s.td,fontSize:13,color:MUTED}}>{c.ist>0?`€ ${c.ist.toLocaleString('it-IT',{maximumFractionDigits:0})}`:'—'}</td>
-                <td style={{...s.td,fontSize:13,color:'#7aaee8'}}>{c.soci>0?`€ ${c.soci.toLocaleString('it-IT',{maximumFractionDigits:0})}`:'—'}</td>
+                <td style={{...s.td,fontSize:13,color:'#8fbcf0'}}>{c.soci>0?`€ ${c.soci.toLocaleString('it-IT',{maximumFractionDigits:0})}`:'—'}</td>
                 <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:GOLD}}>€ {c.total.toLocaleString('it-IT',{maximumFractionDigits:0})}</td>
                 <td style={s.td}>
                   <div style={{display:'flex',alignItems:'center',gap:8}}>
-                    <div style={{flex:1,height:4,background:'rgba(255,255,255,0.06)',borderRadius:2,overflow:'hidden',display:'flex'}}>
+                    <div style={{flex:1,height:4,background:'rgba(255,255,255,0.1)',borderRadius:2,overflow:'hidden',display:'flex'}}>
                       <div style={{width:`${c.total>0?Math.round(c.ist/c.total*100):0}%`,background:GOLD}}/>
-                      <div style={{width:`${c.total>0?Math.round(c.soci/c.total*100):0}%`,background:'#7aaee8',opacity:0.7}}/>
+                      <div style={{width:`${c.total>0?Math.round(c.soci/c.total*100):0}%`,background:'#8fbcf0',opacity:0.7}}/>
                     </div>
                     <span style={{fontSize:9,color:MUTED,whiteSpace:'nowrap'}}>{c.total>0?Math.round(c.soci/c.total*100):0}% Soci</span>
                   </div>
@@ -672,14 +672,14 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           </div>
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,marginBottom:20}}>
             <BarChart data={byLine} title="Pezzi per Linea" colorFn={l=>LINE_COLORS[l]||GOLD}/>
-            <BarChart data={byStatus} title="Pezzi per Stato Ordine" colorFn={()=>`linear-gradient(90deg,${GOLD},rgba(184,150,90,0.4))`}/>
+            <BarChart data={byStatus} title="Pezzi per Stato Ordine" colorFn={()=>`linear-gradient(90deg,${GOLD},rgba(184,150,90,0.52))`}/>
           </div>
         </>
       )}
 
       {totalOmaggio>0 && <>
         <div style={s.divider}/>
-        <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CLAY,letterSpacing:2,marginBottom:20}}>Articoli in Omaggio</div>
+        <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CLAY_TEXT,letterSpacing:2,marginBottom:20}}>Articoli in Omaggio</div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,marginBottom:20}}>
           <BarChart data={omaggioByCategory} title="Omaggi per Categoria" colorFn={l=>CAT_COLORS[l]||CLAY}/>
           <div style={{...s.card,marginBottom:0}}>
@@ -694,13 +694,13 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
                 {Object.entries(omaggioByCategory).sort((a,b)=>b[1]-a[1]).map(([cat,om])=>(
                   <tr key={cat}>
                     <td style={s.td}><span style={{display:'inline-block',padding:'2px 8px',borderRadius:2,fontSize:9,letterSpacing:2,background:`${CAT_COLORS[cat]||CLAY}22`,color:CAT_COLORS[cat]||CLAY,border:`1px solid ${CAT_COLORS[cat]||CLAY}44`}}>{cat}</span></td>
-                    <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:20,color:CLAY}}>{om}</td>
+                    <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:20,color:CLAY_TEXT}}>{om}</td>
                     <td style={s.td}><span style={{fontSize:11,color:MUTED}}>{byCategory[cat]>0?Math.round(om/byCategory[cat]*100):0}%</span></td>
                   </tr>
                 ))}
                 <tr>
                   <td style={{...s.td,fontWeight:700,fontSize:11,letterSpacing:2,color:MUTED}}>TOTALE</td>
-                  <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CLAY}}>{totalOmaggio}</td>
+                  <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CLAY_TEXT}}>{totalOmaggio}</td>
                   <td style={{...s.td,fontSize:11,color:MUTED}}>{totalPieces>0?Math.round(totalOmaggio/totalPieces*100):0}% del totale</td>
                 </tr>
               </tbody>
@@ -711,15 +711,15 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
 
       {totalQuotes > 0 && <>
         <div style={s.divider}/>
-        <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CLAY,letterSpacing:2,marginBottom:20}}>Conversione Preventivi</div>
+        <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CLAY_TEXT,letterSpacing:2,marginBottom:20}}>Conversione Preventivi</div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:16,marginBottom:24}}>
           {[
             {label:'Preventivi Totali',    value:totalQuotes,     color:CREAM,     sub:'Convertiti + persi + aperti'},
-            {label:'Convertiti in Ordine', value:convertedCount,  color:GREEN,     sub:convertedValue>0?`€ ${convertedValue.toLocaleString('it-IT',{maximumFractionDigits:0})} acquisiti`:'—'},
-            {label:'Persi',                value:lostCount,       color:'#ef4444', sub:lostValue>0?`€ ${lostValue.toLocaleString('it-IT',{maximumFractionDigits:0})} sfumati`:'—'},
-            {label:'Ancora Aperti',        value:openCount,       color:CLAY,      sub:'In attesa di esito'},
+            {label:'Convertiti in Ordine', value:convertedCount,  color:GREEN_TEXT,     sub:convertedValue>0?`€ ${convertedValue.toLocaleString('it-IT',{maximumFractionDigits:0})} acquisiti`:'—'},
+            {label:'Persi',                value:lostCount,       color:'#ff8585', sub:lostValue>0?`€ ${lostValue.toLocaleString('it-IT',{maximumFractionDigits:0})} sfumati`:'—'},
+            {label:'Ancora Aperti',        value:openCount,       color:CLAY_TEXT,      sub:'In attesa di esito'},
           ].map(item=>(
-            <div key={item.label} style={{background:'rgba(255,255,255,0.03)',border:`1px solid ${BORDER}`,borderRadius:8,padding:'20px 24px'}}>
+            <div key={item.label} style={{background:'rgba(255,255,255,0.05)',border:`1px solid ${BORDER}`,borderRadius:8,padding:'20px 24px'}}>
               <div style={{fontSize:12,letterSpacing:1,color:MUTED,marginBottom:10,textTransform:'uppercase'}}>{item.label}</div>
               <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:40,color:item.color,lineHeight:1}}>{item.value}</div>
               {item.sub && <div style={{fontSize:12,color:MUTED,marginTop:8}}>{item.sub}</div>}
@@ -731,16 +731,16 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
             <div style={s.cardTitle}>Tasso di Conversione</div>
             {decidedCount > 0 ? (<>
               <div style={{display:'flex',alignItems:'center',gap:16,marginBottom:12}}>
-                <div style={{flex:1,height:10,background:'rgba(255,255,255,0.06)',borderRadius:5,overflow:'hidden',display:'flex'}}>
+                <div style={{flex:1,height:10,background:'rgba(255,255,255,0.1)',borderRadius:5,overflow:'hidden',display:'flex'}}>
                   <div style={{width:`${conversionRate}%`,background:GREEN,borderRadius:5,transition:'width 0.5s'}}/>
                   <div style={{width:`${lostRate}%`,background:'rgba(239,68,68,0.5)',transition:'width 0.5s'}}/>
                 </div>
-                <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:24,color:conversionRate>=50?GREEN:'#ef4444',minWidth:50}}>{conversionRate}%</span>
+                <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:24,color:conversionRate>=50?GREEN:'#ff8585',minWidth:50}}>{conversionRate}%</span>
               </div>
               <div style={{display:'flex',gap:24,fontSize:12,color:MUTED,flexWrap:'wrap'}}>
-                <span><span style={{color:GREEN}}>■</span> {convertedCount} convertiti</span>
-                <span><span style={{color:'#ef4444'}}>■</span> {lostCount} persi</span>
-                <span><span style={{color:CLAY}}>■</span> {openCount} aperti (non conteggiati)</span>
+                <span><span style={{color:GREEN_TEXT}}>■</span> {convertedCount} convertiti</span>
+                <span><span style={{color:'#ff8585'}}>■</span> {lostCount} persi</span>
+                <span><span style={{color:CLAY_TEXT}}>■</span> {openCount} aperti (non conteggiati)</span>
               </div>
             </>) : (
               <div style={{fontSize:13,color:MUTED,padding:'8px 0',lineHeight:1.8}}>Nessun preventivo ancora deciso.<br/>Il tasso apparirà quando avrai convertito in ordine o segnato come perso qualche preventivo.</div>
@@ -754,9 +754,9 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
                   <div key={reason}>
                     <div style={{display:'flex',justifyContent:'space-between',marginBottom:6}}>
                       <span style={{fontSize:13,color:CREAM,letterSpacing:0.5}}>{reason}</span>
-                      <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:20,color:'#ef4444'}}>{count}</span>
+                      <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:20,color:'#ff8585'}}>{count}</span>
                     </div>
-                    <div style={{height:6,background:'rgba(255,255,255,0.06)',borderRadius:3,overflow:'hidden'}}>
+                    <div style={{height:6,background:'rgba(255,255,255,0.1)',borderRadius:3,overflow:'hidden'}}>
                       <div style={{height:'100%',width:`${Math.round((count/maxLossReason)*100)}%`,background:'rgba(239,68,68,0.6)',borderRadius:3,transition:'width 0.6s'}}/>
                     </div>
                   </div>
@@ -769,14 +769,14 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
 
       {cancelledCount > 0 && <>
         <div style={s.divider}/>
-        <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:'#9298a6',letterSpacing:2,marginBottom:20}}>Ordini Annullati</div>
+        <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:'#a3abba',letterSpacing:2,marginBottom:20}}>Ordini Annullati</div>
         <div style={{fontSize:11,color:MUTED,marginBottom:20,letterSpacing:0.5}}>Esclusi da fatturato e pezzi prodotti · tracciati qui come promemoria per migliorare</div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:24}}>
           {[
-            {label:'Ordini Annullati', value:cancelledCount,  color:'#9298a6', sub:'Non conteggiati nella produzione'},
-            {label:'Valore Annullato', value:`€ ${cancelledValue.toLocaleString('it-IT',{maximumFractionDigits:0})}`, color:'#ef4444', sub:'Fatturato non realizzato'},
+            {label:'Ordini Annullati', value:cancelledCount,  color:'#a3abba', sub:'Non conteggiati nella produzione'},
+            {label:'Valore Annullato', value:`€ ${cancelledValue.toLocaleString('it-IT',{maximumFractionDigits:0})}`, color:'#ff8585', sub:'Fatturato non realizzato'},
           ].map(item=>(
-            <div key={item.label} style={{background:'rgba(255,255,255,0.03)',border:`1px solid ${BORDER}`,borderRadius:8,padding:'20px 24px'}}>
+            <div key={item.label} style={{background:'rgba(255,255,255,0.05)',border:`1px solid ${BORDER}`,borderRadius:8,padding:'20px 24px'}}>
               <div style={{fontSize:12,letterSpacing:1,color:MUTED,marginBottom:10,textTransform:'uppercase'}}>{item.label}</div>
               <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:36,color:item.color,lineHeight:1}}>{item.value}</div>
               {item.sub && <div style={{fontSize:12,color:MUTED,marginTop:8}}>{item.sub}</div>}
@@ -787,13 +787,13 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           <div style={s.cardTitle}>Motivi di Annullamento</div>
           <div style={{display:'flex',flexDirection:'column',gap:2}}>
             {cancelledOrders.map(o=>(
-              <div key={o.id} style={{display:'flex',alignItems:'flex-start',gap:12,padding:'10px 0',borderBottom:'1px solid rgba(255,255,255,0.05)'}}>
+              <div key={o.id} style={{display:'flex',alignItems:'flex-start',gap:12,padding:'10px 0',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>
                 <div style={{minWidth:150}}>
                   <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:16,color:CREAM}}>{o.client}</div>
                   <div style={{fontSize:9,color:MUTED,letterSpacing:1}}>{o.id}{o.cancelDate?` · ${o.cancelDate}`:''}</div>
                 </div>
                 <div style={{flex:1,fontSize:12,color:(o.cancelReason||'').trim()?CREAM:MUTED,lineHeight:1.5}}>{(o.cancelReason||'').trim()||'Motivo non specificato'}</div>
-                <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:16,color:'#ef4444',whiteSpace:'nowrap'}}>€ {orderTotal(o).toLocaleString('it-IT',{maximumFractionDigits:0})}</div>
+                <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:16,color:'#ff8585',whiteSpace:'nowrap'}}>€ {orderTotal(o).toLocaleString('it-IT',{maximumFractionDigits:0})}</div>
               </div>
             ))}
           </div>
@@ -830,7 +830,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
                 <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:row.omaggio>0?CLAY:MUTED}}>{row.omaggio>0?row.omaggio:'—'}</td>
                 <td style={s.td}>
                   <div style={{display:'flex',alignItems:'center',gap:10}}>
-                    <div style={{flex:1,height:4,background:'rgba(255,255,255,0.06)',borderRadius:2}}>
+                    <div style={{flex:1,height:4,background:'rgba(255,255,255,0.1)',borderRadius:2}}>
                       <div style={{height:'100%',width:`${Math.round(row.pieces/totalPieces*100)}%`,background:CAT_COLORS[row.category]||GOLD,borderRadius:2}}/>
                     </div>
                     <span style={{fontSize:11,color:MUTED,width:32}}>{Math.round(row.pieces/totalPieces*100)}%</span>

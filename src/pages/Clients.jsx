@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { s, badgeStyle, btnStyle, btnGoldStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
 import SampleTimeline from '../components/SampleTimeline.jsx'
@@ -15,24 +15,24 @@ import { PAYER_LEVELS, MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
 
 
 const TIER_COLORS = {
-  ANCHOR: { bg: 'rgba(184,150,90,0.18)', color: GOLD,      border: 'rgba(184,150,90,0.35)' },
-  ALLIED: { bg: 'rgba(90,130,184,0.18)', color: '#7aaee8', border: 'rgba(90,130,184,0.35)' },
-  SCOUT:  { bg: 'rgba(196,98,58,0.15)',  color: CLAY,      border: 'rgba(196,98,58,0.3)'  },
+  ANCHOR: { bg: 'rgba(184,150,90,0.25)', color: GOLD,      border: 'rgba(184,150,90,0.45)' },
+  ALLIED: { bg: 'rgba(90,130,184,0.25)', color: '#8fbcf0', border: 'rgba(90,130,184,0.45)' },
+  SCOUT:  { bg: 'rgba(196,98,58,0.21)',  color: CLAY_TEXT,      border: 'rgba(196,98,58,0.39)'  },
 }
 const chipStyle = (active, tc) => ({
   padding:'7px 12px', borderRadius:4, fontSize:9, letterSpacing:1.5, textTransform:'uppercase',
   cursor:'pointer', fontWeight:600, transition:'all 0.15s', whiteSpace:'nowrap',
-  background: active ? (tc?.bg || 'rgba(184,150,90,0.18)') : 'rgba(255,255,255,0.04)',
+  background: active ? (tc?.bg || 'rgba(184,150,90,0.25)') : 'rgba(255,255,255,0.06)',
   color:      active ? (tc?.color || GOLD) : MUTED,
-  border:     `1px solid ${active ? (tc?.border || 'rgba(184,150,90,0.35)') : BORDER}`,
+  border:     `1px solid ${active ? (tc?.border || 'rgba(184,150,90,0.45)') : BORDER}`,
 })
 
 const CAT_COLORS = {
-  club:          { bg: 'rgba(90,130,184,0.15)', color: '#7aaee8', border: 'rgba(90,130,184,0.3)' },
-  retailer:      { bg: 'rgba(184,150,90,0.15)', color: GOLD,      border: 'rgba(184,150,90,0.3)' },
-  distributor:   { bg: 'rgba(74,158,110,0.15)', color: GREEN,     border: 'rgba(74,158,110,0.3)' },
-  private_label: { bg: 'rgba(180,140,50,0.15)', color: '#e8c96e', border: 'rgba(180,140,50,0.3)' },
-  partnership:   { bg: 'rgba(196,98,58,0.15)',  color: CLAY,      border: 'rgba(196,98,58,0.3)'  },
+  club:          { bg: 'rgba(90,130,184,0.21)', color: '#8fbcf0', border: 'rgba(90,130,184,0.39)' },
+  retailer:      { bg: 'rgba(184,150,90,0.21)', color: GOLD,      border: 'rgba(184,150,90,0.39)' },
+  distributor:   { bg: 'rgba(74,158,110,0.21)', color: GREEN_TEXT,     border: 'rgba(74,158,110,0.39)' },
+  private_label: { bg: 'rgba(180,140,50,0.21)', color: '#f0d47e', border: 'rgba(180,140,50,0.39)' },
+  partnership:   { bg: 'rgba(196,98,58,0.21)',  color: CLAY_TEXT,      border: 'rgba(196,98,58,0.39)'  },
 }
 const DB_CATEGORIES = ['club', 'retailer', 'distributor', 'private_label', 'partnership']
 
@@ -49,11 +49,11 @@ function TierBadge({ tier }) {
 // aggiorna da se'. L'etichetta serve a scorrere, il numero di giorni accanto
 // dice quanto — "+18gg su 6 incassi" fa decidere, "due stelle" no.
 const PAYER_COLORS = {
-  sconosciuto: { bg:'rgba(138,143,156,0.10)', color:MUTED,     border:'rgba(138,143,156,0.25)' },
-  puntuale:    { bg:'rgba(74,158,110,0.15)',  color:GREEN,     border:'rgba(74,158,110,0.3)'   },
-  lieve:       { bg:'rgba(184,150,90,0.12)',  color:GOLD,      border:'rgba(184,150,90,0.3)'   },
-  sistematico: { bg:'rgba(196,98,58,0.15)',   color:CLAY,      border:'rgba(196,98,58,0.3)'    },
-  critico:     { bg:'rgba(239,68,68,0.15)',   color:'#ef4444', border:'rgba(239,68,68,0.35)'   },
+  sconosciuto: { bg:'rgba(138,143,156,0.14)', color:MUTED,     border:'rgba(138,143,156,0.33)' },
+  puntuale:    { bg:'rgba(74,158,110,0.21)',  color:GREEN_TEXT,     border:'rgba(74,158,110,0.39)'   },
+  lieve:       { bg:'rgba(184,150,90,0.17)',  color:GOLD,      border:'rgba(184,150,90,0.39)'   },
+  sistematico: { bg:'rgba(196,98,58,0.21)',   color:CLAY_TEXT,      border:'rgba(196,98,58,0.39)'    },
+  critico:     { bg:'rgba(239,68,68,0.21)',   color:'#ff8585', border:'rgba(239,68,68,0.45)'   },
 }
 
 function PayerBadge({ payer, compact = false }) {
@@ -76,7 +76,7 @@ function CatChip({ cat }) {
   if (!cat) return null
   const cc = CAT_COLORS[cat] || {}
   return (
-    <span style={{ display:'inline-block', padding:'2px 8px', borderRadius:2, fontSize:9, letterSpacing:1, background:cc.bg||'rgba(255,255,255,0.06)', color:cc.color||MUTED, border:`1px solid ${cc.border||BORDER}` }}>
+    <span style={{ display:'inline-block', padding:'2px 8px', borderRadius:2, fontSize:9, letterSpacing:1, background:cc.bg||'rgba(255,255,255,0.1)', color:cc.color||MUTED, border:`1px solid ${cc.border||BORDER}` }}>
       {cat}
     </span>
   )
@@ -316,10 +316,10 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
               <option value="ALL">Tutte le categorie</option>
               {DB_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <button onClick={() => setShopOnly(v => !v)} style={chipStyle(shopOnly, { bg:'rgba(74,158,110,0.18)', color:GREEN, border:'rgba(74,158,110,0.35)' })}>
+            <button onClick={() => setShopOnly(v => !v)} style={chipStyle(shopOnly, { bg:'rgba(74,158,110,0.25)', color:GREEN_TEXT, border:'rgba(74,158,110,0.45)' })}>
               ● Shop attivo
             </button>
-            <button onClick={() => setOverdueOnly(v => !v)} style={chipStyle(overdueOnly, { bg:'rgba(239,68,68,0.15)', color:'#ef4444', border:'rgba(239,68,68,0.35)' })}>
+            <button onClick={() => setOverdueOnly(v => !v)} style={chipStyle(overdueOnly, { bg:'rgba(239,68,68,0.21)', color:'#ff8585', border:'rgba(239,68,68,0.45)' })}>
               ● Con crediti scaduti
             </button>
             {(noOrdersCount > 0 || noOrders) && (
@@ -341,7 +341,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
               </select>
               <button onClick={() => setSortDir(d => d === 'asc' ? 'desc' : 'asc')}
                 title={sortDir === 'asc' ? 'Crescente' : 'Decrescente'}
-                style={{ ...chipStyle(false), padding:'7px 11px', fontSize:12, color:GOLD, borderColor:'rgba(184,150,90,0.35)' }}>
+                style={{ ...chipStyle(false), padding:'7px 11px', fontSize:12, color:GOLD, borderColor:'rgba(184,150,90,0.45)' }}>
                 {sortDir === 'asc' ? '▲' : '▼'}
               </button>
             </div>
@@ -359,7 +359,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                 const sub  = [zona, c.email].filter(Boolean).join('  ·  ')
                 return (
                   <div key={c.id} className="du-card" onClick={() => setSelectedId(c.id)}
-                    style={{ display:'flex', alignItems:'center', gap:20, padding:'16px 22px', background:'rgba(255,255,255,0.03)', border:`1px solid ${BORDER}`, borderRadius:10, cursor:'pointer', flexWrap:'wrap' }}>
+                    style={{ display:'flex', alignItems:'center', gap:20, padding:'16px 22px', background:'rgba(255,255,255,0.05)', border:`1px solid ${BORDER}`, borderRadius:10, cursor:'pointer', flexWrap:'wrap' }}>
 
                     {/* Nome + badge + dettagli */}
                     <div style={{ flex:'1 1 260px', minWidth:0 }}>
@@ -372,12 +372,12 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                             rumore, un credito scaduto no. */}
                         {(c.payer.level !== 'sconosciuto' || c.payer.hasOverdue) && <PayerBadge payer={c.payer}/>}
                         {c.shop_attivo && (
-                          <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontSize:9, letterSpacing:1, color:GREEN, background:'rgba(74,158,110,0.12)', border:'1px solid rgba(74,158,110,0.3)', padding:'2px 8px', borderRadius:2 }}>
+                          <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontSize:9, letterSpacing:1, color:GREEN_TEXT, background:'rgba(74,158,110,0.17)', border:'1px solid rgba(74,158,110,0.39)', padding:'2px 8px', borderRadius:2 }}>
                             <span style={{ width:6, height:6, borderRadius:'50%', background:GREEN }}/>SHOP
                           </span>
                         )}
                         {c.unlinkable.length > 0 && (
-                          <span style={{ fontSize:9, letterSpacing:1, color:CLAY, background:'rgba(196,98,58,0.1)', border:'1px solid rgba(196,98,58,0.3)', padding:'2px 6px', borderRadius:2 }}>
+                          <span style={{ fontSize:9, letterSpacing:1, color:CLAY_TEXT, background:'rgba(196,98,58,0.14)', border:'1px solid rgba(196,98,58,0.39)', padding:'2px 6px', borderRadius:2 }}>
                             {c.unlinkable.length} da collegare
                           </span>
                         )}
@@ -431,7 +431,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
           <div style={{ background:'#1e2d50', border:`1px solid ${BORDER}`, borderRadius:14, overflow:'hidden' }}>
 
             {/* Header */}
-            <div style={{ background:'rgba(255,255,255,0.04)', padding:'24px 32px', borderBottom:`1px solid ${BORDER}`, display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+            <div style={{ background:'rgba(255,255,255,0.06)', padding:'24px 32px', borderBottom:`1px solid ${BORDER}`, display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
               <div>
                 <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:28, color:CREAM, letterSpacing:2 }}>{selected.name}</div>
                 <div style={{ display:'flex', alignItems:'center', gap:10, marginTop:8, flexWrap:'wrap' }}>
@@ -446,7 +446,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     <span style={{ fontSize:11, color:MUTED }}>{selected.country}</span>
                   )}
                   {selected.shop_attivo && (
-                    <span style={{ fontSize:9, letterSpacing:2, color:GREEN, background:'rgba(74,158,110,0.12)', border:'1px solid rgba(74,158,110,0.3)', padding:'2px 8px', borderRadius:2 }}>SHOP ATTIVO</span>
+                    <span style={{ fontSize:9, letterSpacing:2, color:GREEN_TEXT, background:'rgba(74,158,110,0.17)', border:'1px solid rgba(74,158,110,0.39)', padding:'2px 8px', borderRadius:2 }}>SHOP ATTIVO</span>
                   )}
                 </div>
               </div>
@@ -458,7 +458,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     onNewSample(shipmentFromClient(client))
                   }}>+ Campioni</button>
                 )}
-                <button style={{ ...btnStyle(false), border:`1px solid ${CLAY}`, color:CLAY }} onClick={() => {
+                <button style={{ ...btnStyle(false), border:`1px solid ${CLAY}`, color:CLAY_TEXT }} onClick={() => {
                   closeModal()
                   onNewQuoteFromClient(clientPrefill(selected))
                 }}>+ Preventivo</button>
@@ -533,7 +533,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                       </div>
                       <div style={{ gridColumn:'span 2', display:'flex', alignItems:'center', gap:12, paddingTop:4 }}>
                         <div onClick={() => setEditForm(f => ({ ...f, shop_attivo: !f.shop_attivo }))}
-                          style={{ width:40, height:22, borderRadius:11, position:'relative', cursor:'pointer', background: editForm.shop_attivo ? GREEN : 'rgba(255,255,255,0.12)', transition:'background 0.2s', flexShrink:0 }}>
+                          style={{ width:40, height:22, borderRadius:11, position:'relative', cursor:'pointer', background: editForm.shop_attivo ? GREEN : 'rgba(255,255,255,0.17)', transition:'background 0.2s', flexShrink:0 }}>
                           <div style={{ position:'absolute', top:3, left: editForm.shop_attivo ? 21 : 3, width:16, height:16, borderRadius:'50%', background:'white', transition:'left 0.2s' }}/>
                         </div>
                         <span style={{ fontSize:12, color: editForm.shop_attivo ? GREEN : MUTED }}>Shop Online Attivo</span>
@@ -564,7 +564,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     )}
                     <div style={{ gridColumn:'span 2', display:'flex', alignItems:'center', gap:12, paddingTop:4, borderTop:`1px solid ${BORDER}`, marginTop:4 }}>
                       <div onClick={() => onUpdateClient(selected.id, { shop_attivo: !selected.shop_attivo })}
-                        style={{ width:40, height:22, borderRadius:11, position:'relative', cursor:'pointer', background: selected.shop_attivo ? GREEN : 'rgba(255,255,255,0.12)', transition:'background 0.2s', flexShrink:0 }}>
+                        style={{ width:40, height:22, borderRadius:11, position:'relative', cursor:'pointer', background: selected.shop_attivo ? GREEN : 'rgba(255,255,255,0.17)', transition:'background 0.2s', flexShrink:0 }}>
                         <div style={{ position:'absolute', top:3, left: selected.shop_attivo ? 21 : 3, width:16, height:16, borderRadius:'50%', background:'white', transition:'left 0.2s' }}/>
                       </div>
                       <span style={{ fontSize:12, color: selected.shop_attivo ? GREEN : MUTED }}>Shop Online Attivo</span>
@@ -702,17 +702,17 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                   </div>
                   <div>
                     <div style={{ fontSize:9, color:MUTED, letterSpacing:2, marginBottom:4 }}>SCADUTO OGGI</div>
-                    <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, color: selected.payer.hasOverdue ? '#ef4444' : MUTED }}>
+                    <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, color: selected.payer.hasOverdue ? '#ff8585' : MUTED }}>
                       {selected.payer.hasOverdue ? `€ ${selected.payer.openAmount.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}` : '—'}
                     </div>
                     {selected.payer.hasOverdue && (
-                      <div style={{ fontSize:9, color:'#ef4444', letterSpacing:1, marginTop:3 }}>da {selected.payer.openDays}gg</div>
+                      <div style={{ fontSize:9, color:'#ff8585', letterSpacing:1, marginTop:3 }}>da {selected.payer.openDays}gg</div>
                     )}
                   </div>
                 </div>
 
                 {selected.payer.suspect > 0 && (
-                  <div style={{ fontSize:10, color:CLAY, letterSpacing:1, lineHeight:1.6, marginBottom:12 }}>
+                  <div style={{ fontSize:10, color:CLAY_TEXT, letterSpacing:1, lineHeight:1.6, marginBottom:12 }}>
                     {selected.payer.suspect} {selected.payer.suspect === 1 ? 'rata ha' : 'rate hanno'} una scadenza
                     incoerente con la data dell'ordine — quasi sempre un anno digitato male:
                     {selected.payer.suspect === 1 ? ' resta fuori' : ' restano fuori'} dal calcolo finche' non
@@ -721,7 +721,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                 )}
 
                 {selected.installmentOrders > 0 && (
-                  <div style={{ fontSize:10, color:CLAY, letterSpacing:1, lineHeight:1.6, marginBottom:12 }}>
+                  <div style={{ fontSize:10, color:CLAY_TEXT, letterSpacing:1, lineHeight:1.6, marginBottom:12 }}>
                     Dilazione concessa su {selected.installmentOrders} {selected.installmentOrders === 1 ? 'ordine' : 'ordini'} su {selected.confirmed.length}:
                     la puntualita' qui sopra e' misurata sulle tranche concordate, non sul saldo pieno.
                   </div>
@@ -742,11 +742,11 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                 {[
                   { l:'Fatturato',     v: selected.total    > 0 ? `€ ${selected.total.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}` : '—', color:GOLD },
                   { l:'Istituzionale', v: selected.totalIst > 0 ? `€ ${selected.totalIst.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—', color:CREAM },
-                  { l:'Soci / Shop',   v: selected.totalSoci > 0 ? `€ ${selected.totalSoci.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—', color:'#7aaee8' },
+                  { l:'Soci / Shop',   v: selected.totalSoci > 0 ? `€ ${selected.totalSoci.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—', color:'#8fbcf0' },
                   { l:'Pezzi',         v: selected.pieces || 0, color:CREAM },
                   { l:'Campioni',      v: selected.sampleInv > 0 ? euro(selected.sampleInv) : '—', color: selected.sampleInv > 0 ? CLAY : MUTED },
                 ].map(item => (
-                  <div key={item.l} style={{ background:'rgba(255,255,255,0.03)', border:`1px solid ${BORDER}`, borderRadius:8, padding:'14px 16px' }}>
+                  <div key={item.l} style={{ background:'rgba(255,255,255,0.05)', border:`1px solid ${BORDER}`, borderRadius:8, padding:'14px 16px' }}>
                     <div style={{ fontSize:9, letterSpacing:2, color:MUTED, marginBottom:6 }}>{item.l}</div>
                     <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, color:item.color }}>{item.v}</div>
                   </div>
@@ -755,8 +755,8 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
 
               {/* Ordini da collegare */}
               {selected.unlinkable.length > 0 && (
-                <div style={{ ...s.card, marginBottom:20, borderColor:'rgba(196,98,58,0.4)' }}>
-                  <div style={{ ...s.cardTitle, color:CLAY }}>
+                <div style={{ ...s.card, marginBottom:20, borderColor:'rgba(196,98,58,0.52)' }}>
+                  <div style={{ ...s.cardTitle, color:CLAY_TEXT }}>
                     Ordini da Collegare ({selected.unlinkable.length})
                   </div>
                   <div style={{ fontSize:12, color:MUTED, marginBottom:12 }}>
@@ -792,7 +792,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                   </table>
                   {selected.unlinkable.length > 1 && (
                     <button
-                      style={{ ...btnStyle(false), marginTop:12, fontSize:9, border:`1px solid ${CLAY}`, color:CLAY }}
+                      style={{ ...btnStyle(false), marginTop:12, fontSize:9, border:`1px solid ${CLAY}`, color:CLAY_TEXT }}
                       disabled={linking}
                       onClick={handleLinkAll}>
                       {linking ? 'Collegamento…' : `Collega tutti (${selected.unlinkable.length})`}
@@ -831,7 +831,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                   {actsOpen && (
                   <div style={{ display:'flex', flexDirection:'column', gap:8, marginTop:10 }}>
                     {linkedActs.map(act => (
-                      <div key={act.id} style={{ padding:'10px 14px', background:'rgba(255,255,255,0.02)', borderRadius:6, borderLeft:'3px solid rgba(138,154,181,0.3)' }}>
+                      <div key={act.id} style={{ padding:'10px 14px', background:'rgba(255,255,255,0.03)', borderRadius:6, borderLeft:'3px solid rgba(138,154,181,0.39)' }}>
                         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10 }}>
                           <span style={{ fontSize:11, color:GOLD, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7 }}>
                             <ActIcon type={act.type}/>{activityLabel(act)}

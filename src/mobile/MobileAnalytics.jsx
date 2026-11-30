@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { orderTotal, getAllArticles, artPieceCount, isConfirmed } from '../utils/helpers.js'
 
 function fmt(n) {
@@ -90,7 +90,7 @@ function MonthlyChart({ monthlyByYear }) {
                       onMouseLeave={hideTip}
                       style={{
                         width: barW, height: h,
-                        background: val > 0 ? st.bar : 'rgba(255,255,255,0.05)',
+                        background: val > 0 ? st.bar : 'rgba(255,255,255,0.08)',
                         opacity: val > 0 ? st.opacity : 1,
                         borderRadius: '2px 2px 0 0', alignSelf: 'flex-end', transition: 'height 0.5s',
                       }}
@@ -192,10 +192,10 @@ export default function MobileAnalytics({ orders }) {
           <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Pezzi Prodotti</div>
           <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, color: CREAM, lineHeight: 1 }}>{totalPieces}</div>
         </div>
-        <div style={{ background: SURFACE, border: `1px solid rgba(196,98,58,0.35)`, borderRadius: 10, padding: '16px', gridColumn: '1 / -1' }}>
-          <div style={{ fontSize: 12, letterSpacing: 1.5, color: CLAY, textTransform: 'uppercase', marginBottom: 4 }}>Pezzi in Omaggio</div>
+        <div style={{ background: SURFACE, border: `1px solid rgba(196,98,58,0.45)`, borderRadius: 10, padding: '16px', gridColumn: '1 / -1' }}>
+          <div style={{ fontSize: 12, letterSpacing: 1.5, color: CLAY_TEXT, textTransform: 'uppercase', marginBottom: 4 }}>Pezzi in Omaggio</div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: CLAY, lineHeight: 1 }}>{totalOmaggio}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: CLAY_TEXT, lineHeight: 1 }}>{totalOmaggio}</div>
             {totalPieces > 0 && <div style={{ fontSize: 13, color: MUTED }}>{Math.round(totalOmaggio / totalPieces * 100)}% del totale prodotto</div>}
           </div>
         </div>
@@ -209,14 +209,14 @@ export default function MobileAnalytics({ orders }) {
         <SectionTitle>Split Ordini {currentYear}</SectionTitle>
         <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'hidden' }}>
           <div style={{ display: 'flex' }}>
-            <div style={{ flex: 1, padding: '16px', borderRight: `1px solid rgba(184,150,90,0.12)` }}>
+            <div style={{ flex: 1, padding: '16px', borderRight: `1px solid rgba(184,150,90,0.17)` }}>
               <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Istituzionale</div>
               <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GOLD }}>{fmt(istituzionale)}</div>
               <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{pctIst}%</div>
             </div>
             <div style={{ flex: 1, padding: '16px' }}>
               <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Soci / Shop</div>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CLAY }}>{fmt(sociShop)}</div>
+              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CLAY_TEXT }}>{fmt(sociShop)}</div>
               <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{pctSoci}%</div>
             </div>
           </div>
@@ -234,41 +234,41 @@ export default function MobileAnalytics({ orders }) {
           <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
             <div style={{ display: 'flex', marginBottom: 14 }}>
               <div style={{ flex: 1, textAlign: 'center' }}>
-                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GREEN, lineHeight: 1 }}>{convertedCount}</div>
+                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GREEN_TEXT, lineHeight: 1 }}>{convertedCount}</div>
                 <div style={{ fontSize: 12, letterSpacing: 1, color: MUTED, textTransform: 'uppercase', marginTop: 4 }}>Convertiti</div>
               </div>
               <div style={{ flex: 1, textAlign: 'center' }}>
-                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: '#ef4444', lineHeight: 1 }}>{lostCount}</div>
+                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: '#ff8585', lineHeight: 1 }}>{lostCount}</div>
                 <div style={{ fontSize: 12, letterSpacing: 1, color: MUTED, textTransform: 'uppercase', marginTop: 4 }}>Persi</div>
               </div>
               <div style={{ flex: 1, textAlign: 'center' }}>
-                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CLAY, lineHeight: 1 }}>{openCount}</div>
+                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CLAY_TEXT, lineHeight: 1 }}>{openCount}</div>
                 <div style={{ fontSize: 12, letterSpacing: 1, color: MUTED, textTransform: 'uppercase', marginTop: 4 }}>Aperti</div>
               </div>
             </div>
             {decidedCount > 0 && (
               <>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ flex: 1, height: 8, background: 'rgba(255,255,255,0.06)', borderRadius: 4, overflow: 'hidden', display: 'flex' }}>
+                  <div style={{ flex: 1, height: 8, background: 'rgba(255,255,255,0.1)', borderRadius: 4, overflow: 'hidden', display: 'flex' }}>
                     <div style={{ width: `${conversionRate}%`, background: GREEN, transition: 'width 0.5s' }} />
                     <div style={{ width: `${lostRate}%`, background: 'rgba(239,68,68,0.5)', transition: 'width 0.5s' }} />
                   </div>
-                  <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: conversionRate >= 50 ? GREEN : '#ef4444' }}>{conversionRate}%</span>
+                  <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: conversionRate >= 50 ? GREEN : '#ff8585' }}>{conversionRate}%</span>
                 </div>
                 <div style={{ fontSize: 12, letterSpacing: 1, color: MUTED, marginTop: 6 }}>tasso di conversione sui preventivi decisi</div>
               </>
             )}
             {lossReasonRows.length > 0 && (
-              <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid rgba(255,255,255,0.06)` }}>
+              <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid rgba(255,255,255,0.1)` }}>
                 <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 10 }}>Motivi di perdita</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {lossReasonRows.map(([reason, count]) => (
                     <div key={reason}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
                         <span style={{ fontSize: 13, color: CREAM }}>{reason}</span>
-                        <span style={{ fontSize: 13, color: '#ef4444' }}>{count}</span>
+                        <span style={{ fontSize: 13, color: '#ff8585' }}>{count}</span>
                       </div>
-                      <div style={{ height: 4, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden' }}>
+                      <div style={{ height: 4, background: 'rgba(255,255,255,0.1)', borderRadius: 2, overflow: 'hidden' }}>
                         <div style={{ height: '100%', width: `${Math.round((count / maxLossReason) * 100)}%`, background: 'rgba(239,68,68,0.6)', borderRadius: 2 }} />
                       </div>
                     </div>
@@ -288,13 +288,13 @@ export default function MobileAnalytics({ orders }) {
             {topClients.map(([name, val], i) => (
               <div key={name} style={{
                 padding: '12px 16px',
-                borderBottom: i < topClients.length - 1 ? `1px solid rgba(255,255,255,0.04)` : 'none',
+                borderBottom: i < topClients.length - 1 ? `1px solid rgba(255,255,255,0.06)` : 'none',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: CREAM }}>{name}</div>
                   <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: GOLD }}>{fmt(val)}</div>
                 </div>
-                <div style={{ height: 3, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden' }}>
+                <div style={{ height: 3, background: 'rgba(255,255,255,0.1)', borderRadius: 2, overflow: 'hidden' }}>
                   <div style={{ height: '100%', width: `${Math.round((val / maxClientVal) * 100)}%`, background: `linear-gradient(90deg,${GOLD},${CLAY})`, borderRadius: 2, transition: 'width 0.6s' }} />
                 </div>
               </div>

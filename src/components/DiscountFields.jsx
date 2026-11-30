@@ -3,7 +3,7 @@ import { GOLD, MUTED, BORDER, s } from '../tokens.js'
 // Campi sconto riutilizzabili: selettore % / € + valore.
 // Usati sia per lo sconto sull'intero ordine sia per quello di riga
 // (per articolo in pricing singolo, per kit in pricing kit).
-export default function DiscountFields({ type, value, onChange, accent = GOLD, accentBg = 'rgba(184,150,90,0.12)', label = 'Sconto', compact = false }) {
+export default function DiscountFields({ type, value, onChange, accent = GOLD, accentBg = 'rgba(184,150,90,0.17)', label = 'Sconto', compact = false }) {
   const active = type === 'importo' ? 'importo' : 'percentuale'
   const btn = (val) => ({
     padding: compact ? '8px 14px' : '10px 28px',

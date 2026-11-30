@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { orderTotal, parseDate, isConfirmed } from '../utils/helpers.js'
 
@@ -8,9 +8,9 @@ function fmt(n) {
 }
 
 const CATEGORY_STYLE = {
-  ANCHOR: { color: '#b8965a', border: 'rgba(184,150,90,0.4)', bg: 'rgba(184,150,90,0.1)' },
-  ALLIED: { color: '#7aaee8', border: 'rgba(90,130,184,0.4)', bg: 'rgba(90,130,184,0.1)' },
-  SCOUT:  { color: '#a7b7d6', border: 'rgba(138,154,181,0.3)', bg: 'rgba(138,154,181,0.07)' },
+  ANCHOR: { color: '#b8965a', border: 'rgba(184,150,90,0.52)', bg: 'rgba(184,150,90,0.14)' },
+  ALLIED: { color: '#8fbcf0', border: 'rgba(90,130,184,0.52)', bg: 'rgba(90,130,184,0.14)' },
+  SCOUT:  { color: '#a7b7d6', border: 'rgba(138,154,181,0.39)', bg: 'rgba(138,154,181,0.11)' },
 }
 
 function getCategory(clientObj, orders) {
@@ -37,7 +37,7 @@ function CategoryBadge({ category }) {
 function inputStyle(focused) {
   return {
     width: '100%', boxSizing: 'border-box',
-    background: focused ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.04)',
+    background: focused ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.06)',
     border: `1px solid ${focused ? GOLD : BORDER}`,
     borderRadius: 6, padding: '12px 14px',
     color: CREAM, fontSize: 16, letterSpacing: 0.3,
@@ -86,7 +86,7 @@ function NewClientForm({ onSave, onCancel }) {
           style={inputStyle(focused === 'name')}
           autoCapitalize="words"
         />
-        {error ? <div style={{ fontSize: 13, color: CLAY, marginTop: 5 }}>{error}</div> : null}
+        {error ? <div style={{ fontSize: 13, color: CLAY_TEXT, marginTop: 5 }}>{error}</div> : null}
       </div>
 
       <div style={{ marginBottom: 14 }}>
@@ -167,7 +167,7 @@ function NewClientForm({ onSave, onCancel }) {
         }}>Annulla</button>
         <button onClick={handleSave} disabled={saving} style={{
           flex: 2, padding: '13px', borderRadius: 6,
-          background: saving ? 'rgba(184,150,90,0.3)' : GOLD,
+          background: saving ? 'rgba(184,150,90,0.39)' : GOLD,
           border: 'none', color: NAVY,
           fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase',
           cursor: saving ? 'default' : 'pointer',
@@ -269,9 +269,9 @@ function mChip(active, tc) {
     padding: '7px 12px', minHeight: 44, borderRadius: 6, fontSize: 12, letterSpacing: 1.5, textTransform: 'uppercase',
     fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: "'Josefin Sans', sans-serif",
     WebkitTapHighlightColor: 'transparent',
-    background: active ? (tc?.bg || 'rgba(184,150,90,0.14)') : 'rgba(255,255,255,0.04)',
+    background: active ? (tc?.bg || 'rgba(184,150,90,0.2)') : 'rgba(255,255,255,0.06)',
     color:      active ? (tc?.color || GOLD) : MUTED,
-    border:     `1px solid ${active ? (tc?.border || 'rgba(184,150,90,0.35)') : BORDER}`,
+    border:     `1px solid ${active ? (tc?.border || 'rgba(184,150,90,0.45)') : BORDER}`,
   }
 }
 
@@ -346,7 +346,7 @@ export default function MobileClients({ clients, orders, onSelectOrder, onUpsert
         </div>
         {!showForm && (
           <button onClick={() => setShowForm(true)} style={{
-            background: 'rgba(184,150,90,0.12)',
+            background: 'rgba(184,150,90,0.17)',
             border: `1px solid ${GOLD}`,
             borderRadius: 6,
             color: GOLD,
@@ -395,7 +395,7 @@ export default function MobileClients({ clients, orders, onSelectOrder, onUpsert
                 {t === 'ALL' ? 'Tutti' : t}
               </button>
             ))}
-            <button onClick={() => setShopOnly(v => !v)} style={mChip(shopOnly, { bg: 'rgba(74,158,110,0.16)', color: GREEN, border: 'rgba(74,158,110,0.35)' })}>
+            <button onClick={() => setShopOnly(v => !v)} style={mChip(shopOnly, { bg: 'rgba(74,158,110,0.22)', color: GREEN_TEXT, border: 'rgba(74,158,110,0.45)' })}>
               ● Shop
             </button>
           </div>
@@ -404,11 +404,11 @@ export default function MobileClients({ clients, orders, onSelectOrder, onUpsert
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
             <span style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase' }}>Ordina</span>
             <select value={sortKey} onChange={e => setSortKey(e.target.value)}
-              style={{ flex: 1, background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`, borderRadius: 6, padding: '9px 12px', minHeight: 44, color: CREAM, fontSize: 16, outline: 'none', fontFamily: "'Josefin Sans', sans-serif" }}>
+              style={{ flex: 1, background: 'rgba(255,255,255,0.06)', border: `1px solid ${BORDER}`, borderRadius: 6, padding: '9px 12px', minHeight: 44, color: CREAM, fontSize: 16, outline: 'none', fontFamily: "'Josefin Sans', sans-serif" }}>
               {Object.entries(SORT_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
             <button onClick={() => setSortDir(d => d === 'asc' ? 'desc' : 'asc')}
-              style={{ padding: '9px 13px', minWidth: 44, minHeight: 44, fontSize: 16, color: GOLD, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(184,150,90,0.35)', borderRadius: 6, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>
+              style={{ padding: '9px 13px', minWidth: 44, minHeight: 44, fontSize: 16, color: GOLD, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(184,150,90,0.45)', borderRadius: 6, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>
               {sortDir === 'asc' ? '▲' : '▼'}
             </button>
           </div>

@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { isPhoneViewport } from './lib/viewport.js'
 import MobileApp from './mobile/MobileApp.jsx'
 import { saveProspectActivity, removeProspectActivity, retireOpenSteps } from './lib/prospectActivities.js'
-import { GOLD, MUTED, BORDER, CLAY } from './tokens.js'
+import { GOLD, MUTED, BORDER, CLAY, CLAY_TEXT } from './tokens.js'
 import { s } from './tokens.js'
 import Dashboard from './pages/Dashboard.jsx'
 import Orders    from './pages/Orders.jsx'
@@ -68,7 +68,7 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
           <div key={item.key} style={s.navItem(view === item.key)}
             onClick={() => setView(item.key)} role="button" tabIndex={0}
             onKeyDown={e => e.key === 'Enter' && setView(item.key)}>
-            <span style={{ opacity: 0.65, color: item.accent || undefined, display: 'inline-flex' }}><NavIcon name={item.icon}/></span>
+            <span style={{ opacity: 0.9, color: item.accent || undefined, display: 'inline-flex' }}><NavIcon name={item.icon}/></span>
             <span style={{ flex: 1, color: item.accent && view !== item.key ? item.accent : undefined }}>{item.label}</span>
             {item.badge && (
               <span style={{ background: item.badgeColor || CLAY, color: 'white', borderRadius: '50%', width: 18, height: 18, fontSize: 9, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -84,7 +84,7 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
         <button onClick={onChangePassword} style={{ marginTop: 16, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 4, color: MUTED, fontSize: 9, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
           Cambia password
         </button>
-        <button onClick={onLogout} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'rgba(196,98,58,0.1)', border: `1px solid rgba(196,98,58,0.3)`, borderRadius: 4, color: CLAY, fontSize: 9, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
+        <button onClick={onLogout} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'rgba(196,98,58,0.14)', border: `1px solid rgba(196,98,58,0.39)`, borderRadius: 4, color: CLAY_TEXT, fontSize: 9, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
           Esci
         </button>
       </div>

@@ -1,6 +1,6 @@
 import { askConfirm } from './ConfirmDialog.jsx'
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT } from '../tokens.js'
 import { btnGoldStyle } from '../tokens.js'
 import { fetchContactRequests, setContactRequestStatus } from '../lib/dataService.js'
 import { syncWebLeadToProspectFinder, webLeadSyncMessage } from '../lib/prospectFinder.js'
@@ -43,16 +43,16 @@ function RequestCard({ r, prospects, busy, mobile, onConvert, onArchive, onResto
   const text   = open || !long ? r.message : r.message.slice(0, 220).trimEnd() + '…'
 
   return (
-    <div style={{ padding: mobile ? '14px 14px' : '16px 22px', background:'rgba(255,255,255,0.03)', border:`1px solid ${r.status === 'nuova' ? 'rgba(184,150,90,0.45)' : BORDER}`, borderRadius:10 }}>
+    <div style={{ padding: mobile ? '14px 14px' : '16px 22px', background:'rgba(255,255,255,0.05)', border:`1px solid ${r.status === 'nuova' ? 'rgba(184,150,90,0.59)' : BORDER}`, borderRadius:10 }}>
       <div style={{ display:'flex', justifyContent:'space-between', gap:12, flexWrap:'wrap', alignItems:'flex-start' }}>
         <div style={{ minWidth:0, flex:'1 1 240px' }}>
           <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
             <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: pfs(mobile ? 18 : 20), color:CREAM }}>
               {r.name}{r.club ? <span style={{ color:MUTED }}>{'  ·  '}{r.club}</span> : null}
             </span>
-            {r.status === 'nuova'      && <span style={chip(GOLD, 'rgba(184,150,90,0.15)', 'rgba(184,150,90,0.35)')}>nuova</span>}
-            {r.status === 'convertita' && <span style={chip(GREEN, 'rgba(74,158,110,0.15)', 'rgba(74,158,110,0.35)')}>in pipeline</span>}
-            {r.status === 'archiviata' && <span style={chip(MUTED, 'rgba(138,154,181,0.12)', 'rgba(138,154,181,0.3)')}>archiviata</span>}
+            {r.status === 'nuova'      && <span style={chip(GOLD, 'rgba(184,150,90,0.21)', 'rgba(184,150,90,0.45)')}>nuova</span>}
+            {r.status === 'convertita' && <span style={chip(GREEN, 'rgba(74,158,110,0.21)', 'rgba(74,158,110,0.45)')}>in pipeline</span>}
+            {r.status === 'archiviata' && <span style={chip(MUTED, 'rgba(138,154,181,0.17)', 'rgba(138,154,181,0.39)')}>archiviata</span>}
           </div>
           <div style={{ fontSize:pfs(11), color:MUTED, marginTop:5, display:'flex', gap:10, flexWrap:'wrap' }}>
             <span>{fmtDate(r.created_at)}</span>
@@ -191,7 +191,7 @@ export default function WebRequests({ prospects, onUpsert, onAddActivity, onOpen
 
       {expanded && (
         <>
-          {error && <div style={{ fontSize:pfs(12), color:CLAY, marginBottom:10 }}>{error}</div>}
+          {error && <div style={{ fontSize:pfs(12), color:CLAY_TEXT, marginBottom:10 }}>{error}</div>}
           {notice && (
             <div style={{ fontSize:pfs(12), color: notice.warn ? CLAY : GREEN, marginBottom:10, lineHeight:1.5 }}>
               {notice.text}

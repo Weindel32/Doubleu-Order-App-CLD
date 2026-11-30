@@ -9,7 +9,7 @@ import { getPublicForm, savePublicForm, reopenPublicForm, requestPublicChange, l
 
 const C = {
   bg: '#f6f2ea', card: '#ffffff', ink: '#111d38', muted: '#5f6a80', faint: '#9aa3b5',
-  line: '#e4dccd', gold: '#8c6d3a', goldSoft: 'rgba(184,150,90,0.14)',
+  line: '#e4dccd', gold: '#8c6d3a', goldSoft: 'rgba(184,150,90,0.2)',
   clay: '#b4532c', green: '#2f7a51', greenSoft: 'rgba(47,122,81,0.1)',
 }
 const serif = "'Cormorant Garamond', serif"

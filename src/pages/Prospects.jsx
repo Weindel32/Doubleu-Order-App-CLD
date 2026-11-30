@@ -1,6 +1,6 @@
 import { askConfirm } from '../components/ConfirmDialog.jsx'
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
 import ProspectActivities, { ActivitySummary } from '../components/ProspectActivities.jsx'
@@ -14,18 +14,18 @@ import { ChannelOptions, channelLabel } from '../utils/channels.jsx'
 
 // ─── Config ──────────────────────────────────────────────────────
 const STAGE_CFG = {
-  contatto:     { color: MUTED,     border: 'rgba(138,154,181,0.3)',  bg: 'rgba(138,154,181,0.12)' },
-  sample:       { color: '#7aaee8', border: 'rgba(90,130,184,0.35)',  bg: 'rgba(90,130,184,0.15)'  },
-  negoziazione: { color: GOLD,      border: 'rgba(184,150,90,0.35)',  bg: 'rgba(184,150,90,0.15)'  },
-  won:          { color: GREEN,     border: 'rgba(74,158,110,0.35)',  bg: 'rgba(74,158,110,0.15)'  },
-  lost:         { color: CLAY,      border: 'rgba(196,98,58,0.3)',    bg: 'rgba(196,98,58,0.12)'   },
+  contatto:     { color: MUTED,     border: 'rgba(138,154,181,0.39)',  bg: 'rgba(138,154,181,0.17)' },
+  sample:       { color: '#8fbcf0', border: 'rgba(90,130,184,0.45)',  bg: 'rgba(90,130,184,0.21)'  },
+  negoziazione: { color: GOLD,      border: 'rgba(184,150,90,0.45)',  bg: 'rgba(184,150,90,0.21)'  },
+  won:          { color: GREEN_TEXT,     border: 'rgba(74,158,110,0.45)',  bg: 'rgba(74,158,110,0.21)'  },
+  lost:         { color: CLAY_TEXT,      border: 'rgba(196,98,58,0.39)',    bg: 'rgba(196,98,58,0.17)'   },
 }
 const STAGES = ['contatto','sample','negoziazione','won','lost']
 
 const CT_CFG = {
-  cliente:     { color: GOLD,     border: 'rgba(184,150,90,0.3)',  bg: 'rgba(184,150,90,0.15)'  },
-  ambassador:  { color: '#7aaee8',border: 'rgba(90,130,184,0.35)', bg: 'rgba(90,130,184,0.15)'  },
-  segnalatore: { color: GREEN,    border: 'rgba(74,158,110,0.3)',  bg: 'rgba(74,158,110,0.15)'  },
+  cliente:     { color: GOLD,     border: 'rgba(184,150,90,0.39)',  bg: 'rgba(184,150,90,0.21)'  },
+  ambassador:  { color: '#8fbcf0',border: 'rgba(90,130,184,0.45)', bg: 'rgba(90,130,184,0.21)'  },
+  segnalatore: { color: GREEN_TEXT,    border: 'rgba(74,158,110,0.39)',  bg: 'rgba(74,158,110,0.21)'  },
 }
 const CONTACT_TYPES   = ['cliente','ambassador','segnalatore']
 // Etichette mostrate in UI (il valore 'segnalatore' resta invariato nel database)
@@ -56,9 +56,9 @@ function QuoteStatusBadge({ orders }) {
   const active  = orders.find(o => o.status === 'PREVENTIVO' && !o.lost && !o.standby)
   const standby = orders.find(o => o.standby && !o.lost)
   const lost    = orders.find(o => o.lost)
-  const cfg = active  ? { label:'Preventivo attivo',        color:'#7aaee8', bg:'rgba(90,130,184,0.15)', border:'rgba(90,130,184,0.35)' }
-    :        standby ? { label:'Preventivo in standby',     color:GOLD,      bg:'rgba(184,150,90,0.15)', border:'rgba(184,150,90,0.35)' }
-    :        lost    ? { label:'Preventivo perso',          color:CLAY,      bg:'rgba(196,98,58,0.15)',  border:'rgba(196,98,58,0.3)'   }
+  const cfg = active  ? { label:'Preventivo attivo',        color:'#8fbcf0', bg:'rgba(90,130,184,0.21)', border:'rgba(90,130,184,0.45)' }
+    :        standby ? { label:'Preventivo in standby',     color:GOLD,      bg:'rgba(184,150,90,0.21)', border:'rgba(184,150,90,0.45)' }
+    :        lost    ? { label:'Preventivo perso',          color:CLAY_TEXT,      bg:'rgba(196,98,58,0.21)',  border:'rgba(196,98,58,0.39)'   }
     :        null
   if (!cfg) return null
   return (
@@ -93,7 +93,7 @@ function ProspectForm({ form, setForm, prospects, onSave, onCancel, saving, titl
   const others = prospects.filter(p => p.id !== form.id)
   return (
     <div>
-      <div style={{ background:'rgba(255,255,255,0.04)', padding:'20px 28px', borderBottom:`1px solid ${BORDER}`, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+      <div style={{ background:'rgba(255,255,255,0.06)', padding:'20px 28px', borderBottom:`1px solid ${BORDER}`, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
         <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:22, color:CREAM, letterSpacing:2 }}>{title}</div>
         <button onClick={onCancel} style={{ background:'none', border:'none', color:MUTED, fontSize:24, cursor:'pointer', lineHeight:1 }}>×</button>
       </div>
@@ -386,7 +386,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
           <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
             {['all','ambassador','segnalatore'].map(ct => (
               <button key={ct} onClick={() => setFilterCT(ct)}
-                style={{ padding:'5px 12px', borderRadius:3, fontSize:9, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterCT===ct ? (CT_CFG[ct]?.border||GOLD) : BORDER}`, background: filterCT===ct ? (CT_CFG[ct]?.bg||'rgba(184,150,90,0.12)') : 'transparent', color: filterCT===ct ? (CT_CFG[ct]?.color||GOLD) : MUTED }}>
+                style={{ padding:'5px 12px', borderRadius:3, fontSize:9, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterCT===ct ? (CT_CFG[ct]?.border||GOLD) : BORDER}`, background: filterCT===ct ? (CT_CFG[ct]?.bg||'rgba(184,150,90,0.17)') : 'transparent', color: filterCT===ct ? (CT_CFG[ct]?.color||GOLD) : MUTED }}>
                 {ct === 'all' ? 'Tutti' : (CT_LABELS[ct] || ct)}
               </button>
             ))}
@@ -395,7 +395,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
           <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
             {['all',...STAGES,...(hibernatedCount ? ['ibernati'] : [])].map(st => (
               <button key={st} onClick={() => setFilterStage(st)}
-                style={{ padding:'5px 12px', borderRadius:3, fontSize:9, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterStage===st ? (STAGE_CFG[st]?.border||GOLD) : BORDER}`, background: filterStage===st ? (STAGE_CFG[st]?.bg||'rgba(184,150,90,0.12)') : 'transparent', color: filterStage===st ? (STAGE_CFG[st]?.color||GOLD) : MUTED }}>
+                style={{ padding:'5px 12px', borderRadius:3, fontSize:9, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterStage===st ? (STAGE_CFG[st]?.border||GOLD) : BORDER}`, background: filterStage===st ? (STAGE_CFG[st]?.bg||'rgba(184,150,90,0.17)') : 'transparent', color: filterStage===st ? (STAGE_CFG[st]?.color||GOLD) : MUTED }}>
                 {st === 'all' ? 'Tutti' : st === 'ibernati' ? `ibernati (${hibernatedCount})` : st}
               </button>
             ))}
@@ -422,7 +422,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
             const rewProd  = isRete ? rewardsOf(p,'prodotto') : 0
             return (
               <div key={p.id} className="du-card" onClick={() => setSelectedId(p.id)}
-                style={{ display:'flex', alignItems:'center', gap:20, padding:'16px 22px', background:'rgba(255,255,255,0.03)', border:`1px solid ${BORDER}`, borderRadius:10, cursor:'pointer', flexWrap:'wrap' }}>
+                style={{ display:'flex', alignItems:'center', gap:20, padding:'16px 22px', background:'rgba(255,255,255,0.05)', border:`1px solid ${BORDER}`, borderRadius:10, cursor:'pointer', flexWrap:'wrap' }}>
 
                 {/* Nome + badge + dettagli */}
                 <div style={{ flex:'1 1 260px', minWidth:0 }}>
@@ -431,7 +431,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                     {isRete ? <CTChip ct={p.contact_type}/> : <StageBadge stage={p.stage}/>}
                     {!isRete && <QuoteStatusBadge orders={ordersOf(p)}/>}
                     {p.hibernated_at && (
-                      <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:9, letterSpacing:2, background:'rgba(184,150,90,0.15)', color:GOLD, border:'1px solid rgba(184,150,90,0.3)' }}>
+                      <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:9, letterSpacing:2, background:'rgba(184,150,90,0.21)', color:GOLD, border:'1px solid rgba(184,150,90,0.39)' }}>
                         ibernato
                       </span>
                     )}
@@ -464,7 +464,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                     {rewProd > 0 && (
                       <div style={{ textAlign:'right', flexShrink:0, minWidth:90 }}>
                         <div style={{ fontSize:9, color:MUTED, letterSpacing:2, marginBottom:2 }}>PRODOTTO</div>
-                        <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color:'#7aaee8' }}>
+                        <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color:'#8fbcf0' }}>
                           € {rewProd.toLocaleString('it-IT',{maximumFractionDigits:0})}
                         </div>
                       </div>
@@ -486,7 +486,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                 <div onClick={e => e.stopPropagation()} style={{ display:'flex', gap:6, flexShrink:0, marginLeft:'auto' }}>
                   <button style={{ ...btnGoldStyle, padding:'6px 16px', fontSize:9 }} onClick={() => setSelectedId(p.id)}>Apri</button>
                   <button disabled={deleting}
-                    style={{ padding:'6px 16px', fontSize:9, letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:'1px solid rgba(196,98,58,0.35)', color:CLAY }}
+                    style={{ padding:'6px 16px', fontSize:9, letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:'1px solid rgba(196,98,58,0.45)', color:CLAY_TEXT }}
                     onClick={() => handleDelete(p)}>
                     Elimina
                   </button>
@@ -509,7 +509,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
           <div style={{ background:'#1e2d50', border:`1px solid ${BORDER}`, borderRadius:14, overflow:'hidden' }}>
 
             {/* Header */}
-            <div style={{ background:'rgba(255,255,255,0.04)', padding:'22px 32px', borderBottom:`1px solid ${BORDER}`, display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+            <div style={{ background:'rgba(255,255,255,0.06)', padding:'22px 32px', borderBottom:`1px solid ${BORDER}`, display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
               <div>
                 <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:28, color:CREAM, letterSpacing:2 }}>{selected.name}</div>
                 <div style={{ display:'flex', gap:10, marginTop:8, flexWrap:'wrap', alignItems:'center' }}>
@@ -517,7 +517,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                   <CTChip ct={selected.contact_type}/>
                   {selected.channel_origin && <span style={{ fontSize:11, color:MUTED }}>{channelLabel(selected.channel_origin)}</span>}
                   {selected.vincolo_altro_brand && (
-                    <span style={{ fontSize:9, letterSpacing:1, color:CLAY, background:'rgba(196,98,58,0.1)', border:'1px solid rgba(196,98,58,0.3)', padding:'2px 8px', borderRadius:2 }}>VINCOLO BRAND</span>
+                    <span style={{ fontSize:9, letterSpacing:1, color:CLAY_TEXT, background:'rgba(196,98,58,0.14)', border:'1px solid rgba(196,98,58,0.39)', padding:'2px 8px', borderRadius:2 }}>VINCOLO BRAND</span>
                   )}
                 </div>
               </div>
@@ -539,7 +539,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                   Modifica
                 </button>
                 <button disabled={deleting}
-                  style={{ padding:'7px 18px', fontSize:9, letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:'1px solid rgba(196,98,58,0.35)', color:CLAY }}
+                  style={{ padding:'7px 18px', fontSize:9, letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:'1px solid rgba(196,98,58,0.45)', color:CLAY_TEXT }}
                   onClick={() => handleDelete(selected)}>
                   {deleting ? 'Eliminazione…' : 'Elimina'}
                 </button>
@@ -580,7 +580,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                       <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
                         {referredBy(selected.id).map(c => (
                           <div key={c.id} onClick={() => setSelectedId(c.id)}
-                            style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, padding:'10px 14px', background:'rgba(255,255,255,0.03)', borderRadius:6, border:`1px solid ${BORDER}`, cursor:'pointer' }}>
+                            style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, padding:'10px 14px', background:'rgba(255,255,255,0.05)', borderRadius:6, border:`1px solid ${BORDER}`, cursor:'pointer' }}>
                             <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:16, color:CREAM, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.name}</span>
                             <StageBadge stage={c.stage}/>
                           </div>
@@ -623,7 +623,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                     per ora, lo invii come ibernato a Prospect Finder così
                     non lo ricontatta in automatico mentre lo gestisci tu. */}
                 {selected.contact_type === 'cliente' && (
-                  <div style={{ ...s.card, marginBottom:16, border:`1px solid ${GOLD}`, background:'rgba(184,150,90,0.08)' }}>
+                  <div style={{ ...s.card, marginBottom:16, border:`1px solid ${GOLD}`, background:'rgba(184,150,90,0.13)' }}>
                     <div style={s.cardTitle}>Prospect Finder</div>
                     {selected.hibernated_at ? (
                       <>
@@ -681,7 +681,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                       <InfoRow label="SEGNALATO DA" value={prospects.find(p => p.id === selected.referred_by)?.name || '—'}/>
                     )}
                     {selected.vincolo_altro_brand && (
-                      <div style={{ fontSize:12, color:CLAY, marginTop:8 }}>⚠ Vincolo con altro brand attivo</div>
+                      <div style={{ fontSize:12, color:CLAY_TEXT, marginTop:8 }}>⚠ Vincolo con altro brand attivo</div>
                     )}
                     {selected.relazione_pregressa && (
                       <div style={{ marginTop:10 }}>

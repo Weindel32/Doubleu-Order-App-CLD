@@ -12,7 +12,7 @@ export default function StatCard({ label, value, sub, accent, onClick }) {
       <div style={{ ...s.statLabel, color: accent ? 'rgba(255,255,255,0.6)' : MUTED }}>{label}</div>
       <div style={s.statValue}>{value}</div>
       {sub && <div style={{ ...s.statSub, color: accent ? 'rgba(255,255,255,0.75)' : GOLD }}>{sub}</div>}
-      {onClick && <div style={{ fontSize: 8, letterSpacing: 2, color: accent ? 'rgba(255,255,255,0.4)' : 'rgba(184,150,90,0.5)', marginTop: 8 }}>VEDI ORDINI →</div>}
+      {onClick && <div style={{ fontSize: 8, letterSpacing: 2, color: accent ? 'rgba(255,255,255,0.85)' : GOLD, marginTop: 8 }}>VEDI ORDINI →</div>}
     </div>
   )
 }

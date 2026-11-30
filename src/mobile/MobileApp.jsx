@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { fetchOrderForms } from '../lib/orderForms.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, CLAY_TEXT } from '../tokens.js'
 import MobileHome        from './MobileHome.jsx'
 import MobileOrders      from './MobileOrders.jsx'
 import MobileClients     from './MobileClients.jsx'
@@ -138,7 +138,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
             <div style={{ height: 1, background: BORDER, margin: '6px 14px' }}/>
             {[
               { label: 'Cambia password', icon: 'key', color: CREAM, onClick: () => { setMoreOpen(false); onChangePassword() } },
-              { label: 'Esci', icon: 'logout', color: CLAY, onClick: () => { setMoreOpen(false); onLogout() } },
+              { label: 'Esci', icon: 'logout', color: CLAY_TEXT, onClick: () => { setMoreOpen(false); onLogout() } },
             ].map(a => (
               <button key={a.label} onClick={a.onClick} style={{
                 width: '100%', background: 'none', border: 'none',

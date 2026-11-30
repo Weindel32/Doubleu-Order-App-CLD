@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, ORDER_STATUSES } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, ORDER_STATUSES, CLAY_TEXT } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { daysUntilDelivery, paymentSummary } from '../utils/helpers.js'
 
@@ -34,7 +34,7 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
           placeholder="Cerca club, n. ordine, referente…" autoCapitalize="none" autoCorrect="off" enterKeyHint="search"
           style={{
             width: '100%', minHeight: 46, boxSizing: 'border-box', padding: '12px 40px 12px 14px',
-            background: 'rgba(255,255,255,0.04)', border: `1px solid ${query ? GOLD : BORDER}`, borderRadius: 10,
+            background: 'rgba(255,255,255,0.06)', border: `1px solid ${query ? GOLD : BORDER}`, borderRadius: 10,
             color: CREAM, fontSize: 16, outline: 'none', fontFamily: "'Josefin Sans', sans-serif",
             WebkitAppearance: 'none', appearance: 'none',
           }}/>
@@ -64,7 +64,7 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
               padding: '7px 14px', minHeight: 44,
               borderRadius: 22,
               border: `1px solid ${active ? GOLD : BORDER}`,
-              background: active ? 'rgba(184,150,90,0.12)' : 'transparent',
+              background: active ? 'rgba(184,150,90,0.17)' : 'transparent',
               color: active ? GOLD : MUTED,
               fontSize: 13,
               letterSpacing: 1.5,
@@ -112,7 +112,7 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
 
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
                 {pending > 0 && <span style={{ fontSize: 15, color: GOLD }}>Atteso {fmt(pending)}</span>}
-                {residual > 0 && <span style={{ fontSize: 15, color: CLAY }}>Residuo {fmt(residual)}</span>}
+                {residual > 0 && <span style={{ fontSize: 15, color: CLAY_TEXT }}>Residuo {fmt(residual)}</span>}
               </div>
             </div>
           </div>

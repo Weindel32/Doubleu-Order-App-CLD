@@ -1,4 +1,4 @@
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { s, btnGoldStyle } from '../tokens.js'
 import {
   PURPOSE_LABELS, PURPOSE_CFG, GIFT_CFG, isGift, OUTCOME_LABELS, OUTCOME_CFG, fmtDate, euro,
@@ -50,11 +50,11 @@ export function ReturnBadge({ sh }) {
   const back = items.filter(it => it.returned).length
   const done = !!sh.returned_date || (items.length > 0 && back === items.length)
   const look = done
-    ? { c: GREEN, bg: 'rgba(74,158,110,0.15)', bd: 'rgba(74,158,110,0.35)',
+    ? { c: GREEN, bg: 'rgba(74,158,110,0.21)', bd: 'rgba(74,158,110,0.45)',
         t: `✓ RIENTRATO${sh.returned_date ? ` IL ${fmtDate(sh.returned_date)}` : ''}` }
     : sh.return_due_date && sh.return_due_date < todayISO()
-      ? { c: CLAY, bg: 'rgba(196,98,58,0.15)', bd: 'rgba(196,98,58,0.35)', t: `⚠ RESO SCADUTO IL ${fmtDate(sh.return_due_date)}` }
-      : { c: GOLD, bg: 'rgba(184,150,90,0.12)', bd: 'rgba(184,150,90,0.35)',
+      ? { c: CLAY, bg: 'rgba(196,98,58,0.21)', bd: 'rgba(196,98,58,0.45)', t: `⚠ RESO SCADUTO IL ${fmtDate(sh.return_due_date)}` }
+      : { c: GOLD, bg: 'rgba(184,150,90,0.17)', bd: 'rgba(184,150,90,0.45)',
           t: `↩ DA RIENTRARE${sh.return_due_date ? ` ENTRO IL ${fmtDate(sh.return_due_date)}` : ''}` }
   const partial = !done && back > 0 ? ` · ${back}/${items.length} RIENTRATI` : ''
   return (
@@ -68,8 +68,8 @@ export function ReturnBadge({ sh }) {
 export function FollowUpBadge({ overdue }) {
   return (
     <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 2, fontSize: pfs(11),
-      letterSpacing: 1, fontWeight: 600, color: CLAY,
-      background: 'rgba(196,98,58,0.15)', border: '1px solid rgba(196,98,58,0.35)' }}>
+      letterSpacing: 1, fontWeight: 600, color: CLAY_TEXT,
+      background: 'rgba(196,98,58,0.21)', border: '1px solid rgba(196,98,58,0.45)' }}>
       {overdue ? '⚠ RESO SCADUTO' : '⚠ DA SOLLECITARE'}
     </span>
   )
@@ -86,7 +86,7 @@ function ItemOutcomeRow({ it }) {
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '4px 0' }}>
       <span style={{ fontSize: pfs(13), color: MUTED }}>{label || '—'}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-        {it.revision_requested && <span style={{ fontSize: pfs(11), color: '#e8c96e' }} title="Richiede modifiche">✎</span>}
+        {it.revision_requested && <span style={{ fontSize: pfs(11), color: '#f0d47e' }} title="Richiede modifiche">✎</span>}
         <OutcomeBadge outcome={outcome}/>
       </div>
     </div>
@@ -125,7 +125,7 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
               {outstanding > 0 && (
                 <div>
                   <div style={{ fontSize: pfs(9), letterSpacing: 2, color: MUTED }}>DA RIENTRARE</div>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: pfs(20), color: CLAY }}>{euro(outstanding, 2)}</div>
+                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: pfs(20), color: CLAY_TEXT }}>{euro(outstanding, 2)}</div>
                 </div>
               )}
             </div>
@@ -138,7 +138,7 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
               const days     = daysSince(followUpBaseDate(sh))
               return (
                 <div key={sh.id} onClick={onOpen ? () => onOpen(sh) : undefined}
-                  style={{ padding: '12px 14px', background: 'rgba(255,255,255,0.02)', borderRadius: 6,
+                  style={{ padding: '12px 14px', background: 'rgba(255,255,255,0.03)', borderRadius: 6,
                     borderLeft: `3px solid ${GOLD}`, cursor: onOpen ? 'pointer' : 'default' }}>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -175,15 +175,15 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
 
                   <div style={{ display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap' }}>
                     {returnPending(sh) && !overdue && (
-                      <span style={{ fontSize: pfs(12), color: '#e8c96e' }}>
+                      <span style={{ fontSize: pfs(12), color: '#f0d47e' }}>
                         Da rientrare{sh.return_due_date ? ` entro il ${fmtDate(sh.return_due_date)}` : ''}
                       </span>
                     )}
                     {overdue && (
-                      <span style={{ fontSize: pfs(12), color: CLAY }}>Scaduto il {fmtDate(sh.return_due_date)}</span>
+                      <span style={{ fontSize: pfs(12), color: CLAY_TEXT }}>Scaduto il {fmtDate(sh.return_due_date)}</span>
                     )}
                     {sh.returned_date && (
-                      <span style={{ fontSize: pfs(12), color: GREEN }}>Rientrato il {fmtDate(sh.returned_date)}</span>
+                      <span style={{ fontSize: pfs(12), color: GREEN_TEXT }}>Rientrato il {fmtDate(sh.returned_date)}</span>
                     )}
                     {followUp && (
                       <span style={{ fontSize: pfs(12), color: MUTED }}>Nessun esito da {days} giorni</span>

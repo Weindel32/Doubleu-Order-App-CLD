@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, ADULT_SIZES, KIDS_SIZES, CATEGORIES, LINES, ORDER_STATUSES, withCurrent } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, ADULT_SIZES, KIDS_SIZES, CATEGORIES, LINES, ORDER_STATUSES, withCurrent, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle, badgeStyle } from '../tokens.js'
 import { artPieceCount, orderSubtotal, orderIVA, orderShipping, orderDiscount, orderTotal as calcOrderTotal,
          artLineBase, artLineDiscount, kitLineBase, kitLineDiscount, kitProductionQty, grossUnitPrice, applyDeliveryUpdate } from '../utils/helpers.js'
@@ -53,8 +53,8 @@ function ClientSearch({ clients, onSelect, inputStyle }) {
         <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1000, background: '#1e2d50', border: `1px solid ${BORDER}`, borderRadius: 6, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', maxHeight: 240, overflowY: 'auto' }}>
           {filtered.map(c => (
             <div key={c.name} onMouseDown={() => { onSelect(c); setQuery(''); setOpen(false) }}
-              style={{ padding: '10px 16px', cursor: 'pointer', borderBottom: `1px solid rgba(255,255,255,0.05)` }}
-              onMouseEnter={e => e.currentTarget.style.background = 'rgba(184,150,90,0.1)'}
+              style={{ padding: '10px 16px', cursor: 'pointer', borderBottom: `1px solid rgba(255,255,255,0.08)` }}
+              onMouseEnter={e => e.currentTarget.style.background = 'rgba(184,150,90,0.14)'}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
               <div style={{ fontSize: 13, color: CREAM }}>{c.name}</div>
               {(c.city || c.email) && <div style={{ fontSize: 10, color: MUTED, marginTop: 2 }}>{[c.city, c.email].filter(Boolean).join(' · ')}</div>}
@@ -300,7 +300,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
     return {
       ...inp, width:58, textAlign:'center', padding:'8px 4px', fontSize:15,
       ...(filled
-        ? { background:'rgba(184,150,90,0.16)', border:`1px solid ${GOLD}`, color:GOLD, fontWeight:700 }
+        ? { background:'rgba(184,150,90,0.22)', border:`1px solid ${GOLD}`, color:GOLD, fontWeight:700 }
         : { color:MUTED, fontWeight:400 }),
     }
   }
@@ -341,7 +341,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
 
   const NavBtns = ({prev,next,nextLabel='Continua →',nextDisabled=false,withSave=false}) => (
     <div style={{display:'flex',flexDirection:'column',gap:8,marginTop:8}}>
-      {withSave && saveError && <div style={{padding:'10px 16px',background:'rgba(239,68,68,0.1)',border:'1px solid rgba(239,68,68,0.3)',borderRadius:6,color:'#ef4444',fontSize:12}}>{saveError}</div>}
+      {withSave && saveError && <div style={{padding:'10px 16px',background:'rgba(239,68,68,0.14)',border:'1px solid rgba(239,68,68,0.39)',borderRadius:6,color:'#ff8585',fontSize:12}}>{saveError}</div>}
       <div style={{display:'flex',justifyContent:'space-between'}}>
         <button style={btnStyle(false)} onClick={prev}>← Indietro</button>
         <div style={{display:'flex',gap:10}}>
@@ -353,7 +353,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   )
 
   const TotalBox = () => (
-    <div style={{ ...s.card, background:'rgba(184,150,90,0.07)', border:`1px solid rgba(184,150,90,0.2)` }}>
+    <div style={{ ...s.card, background:'rgba(184,150,90,0.11)', border:`1px solid rgba(184,150,90,0.28)` }}>
       <div style={s.cardTitle}>Riepilogo Importi</div>
       <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
         {pricingMode==='kit' && kits.map((kit,ki)=>{
@@ -378,7 +378,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
               {kitDisc > 0 && (
                 <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:MUTED, paddingLeft:14 }}>
                   <span>sconto{kit.discountType!=='importo' ? ` ${parseFloat(kit.discountValue)||0}%` : ''}</span>
-                  <span style={{ color:'#ef4444' }}>− € {kitDisc.toFixed(2)}</span>
+                  <span style={{ color:'#ff8585' }}>− € {kitDisc.toFixed(2)}</span>
                 </div>
               )}
               {kitOmaggio > 0 && (
@@ -406,13 +406,13 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
               {artOmaggio > 0 && (
                 <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:MUTED, paddingLeft:14 }}>
                   <span>omaggio {artOmaggio} pz</span>
-                  <span style={{ color:'#ef4444' }}>− € {(price*artOmaggio).toFixed(2)}</span>
+                  <span style={{ color:'#ff8585' }}>− € {(price*artOmaggio).toFixed(2)}</span>
                 </div>
               )}
               {disc > 0 && (
                 <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:MUTED, paddingLeft:14 }}>
                   <span>sconto{art.discountType!=='importo' ? ` ${parseFloat(art.discountValue)||0}%` : ''}</span>
-                  <span style={{ color:'#ef4444' }}>− € {disc.toFixed(2)}</span>
+                  <span style={{ color:'#ff8585' }}>− € {disc.toFixed(2)}</span>
                 </div>
               )}
             </div>
@@ -427,7 +427,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
         {discAmount > 0 && (
           <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, color:MUTED }}>
             <span>{discountMode==='articolo' ? 'Sconto totale' : `Sconto${discountType==='percentuale' ? ` ${parseFloat(discountValue)||0}%` : ''}`}</span>
-            <span style={{ color:'#ef4444' }}>− € {discAmount.toFixed(2)}</span>
+            <span style={{ color:'#ff8585' }}>− € {discAmount.toFixed(2)}</span>
           </div>
         )}
         {discAmount > 0 && (
@@ -475,7 +475,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
       <div style={{display:'flex',marginBottom:36}}>
         {STEPS.map((label,i)=>(
           <div key={label} style={{flex:1,cursor:'pointer'}} onClick={()=>setStep(i+1)}>
-            <div style={{height:2,background:i+1<=step?GOLD:'rgba(255,255,255,0.08)',marginBottom:6,transition:'all 0.3s'}}/>
+            <div style={{height:2,background:i+1<=step?GOLD:'rgba(255,255,255,0.13)',marginBottom:6,transition:'all 0.3s'}}/>
             <div style={{fontSize:9,letterSpacing:2,color:i+1<=step?GOLD:MUTED,textTransform:'uppercase'}}>{label}</div>
           </div>
         ))}
@@ -499,7 +499,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
             <div style={{fontSize:10,color:MUTED,marginTop:8}}>Seleziona un cliente per pre-compilare i campi — puoi modificarli prima di salvare</div>
           </div>
         )}
-        <div style={{...s.card, background:'rgba(184,150,90,0.07)', border:`1px solid rgba(184,150,90,0.25)`}}>
+        <div style={{...s.card, background:'rgba(184,150,90,0.11)', border:`1px solid rgba(184,150,90,0.33)`}}>
           <div style={s.cardTitle}>Nota Ordine</div>
           <input style={inp} value={orderNote} onChange={e=>setOrderNote(e.target.value)} placeholder="Es. Ordine effettuato da Fabian Arnold per conto di MTC"/>
           <div style={{fontSize:10,color:MUTED,marginTop:8}}>Nota in evidenza sul singolo ordine — compare nel riepilogo, nel dettaglio e nei PDF. Il campo Referente qui sotto resta invece salvato sulla scheda cliente.</div>
@@ -569,7 +569,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
             )
           })()}
           {shippedDate && actualDeliveryDate && shippedDate > actualDeliveryDate && (
-            <div style={{fontSize:9,color:CLAY,letterSpacing:1,marginTop:10}}>La spedizione risulta successiva alla consegna. Controlla le date.</div>
+            <div style={{fontSize:9,color:CLAY_TEXT,letterSpacing:1,marginTop:10}}>La spedizione risulta successiva alla consegna. Controlla le date.</div>
           )}
           <div style={{fontSize:9,color:MUTED,letterSpacing:1,marginTop:10}}>Date reali, modificabili anche a posteriori — non vengono forzate a oggi.</div>
         </div>
@@ -577,13 +577,13 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
           <div style={s.cardTitle}>Stato Ordine</div>
           <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
             {ORDER_STATUSES.map(st=>(
-              <button key={st} onClick={()=>handleStatusChange(st)} style={{ padding:'8px 16px', borderRadius:3, border:'none', cursor:'pointer', fontFamily:"'Josefin Sans',sans-serif", fontSize:9, letterSpacing:2, textTransform:'uppercase', background:status===st?'rgba(184,150,90,0.2)':'rgba(255,255,255,0.05)', color:status===st?GOLD:MUTED, outline:status===st?`1px solid ${GOLD}`:'none' }}>{st}</button>
+              <button key={st} onClick={()=>handleStatusChange(st)} style={{ padding:'8px 16px', borderRadius:3, border:'none', cursor:'pointer', fontFamily:"'Josefin Sans',sans-serif", fontSize:9, letterSpacing:2, textTransform:'uppercase', background:status===st?'rgba(184,150,90,0.28)':'rgba(255,255,255,0.08)', color:status===st?GOLD:MUTED, outline:status===st?`1px solid ${GOLD}`:'none' }}>{st}</button>
             ))}
           </div>
           <div style={{marginTop:12}}><span style={badgeStyle(status)}>{status}</span></div>
           {status==='ANNULLATO' && (
-            <div style={{marginTop:16,padding:'14px 16px',background:'rgba(138,143,156,0.08)',border:'1px solid rgba(138,143,156,0.3)',borderRadius:6}}>
-              <label style={{...s.label,color:'#9298a6'}}>Motivo annullamento{cancelDate?` · ${cancelDate}`:''}</label>
+            <div style={{marginTop:16,padding:'14px 16px',background:'rgba(138,143,156,0.13)',border:'1px solid rgba(138,143,156,0.39)',borderRadius:6}}>
+              <label style={{...s.label,color:'#a3abba'}}>Motivo annullamento{cancelDate?` · ${cancelDate}`:''}</label>
               <textarea rows={2} style={{...inp,resize:'vertical'}} value={cancelReason} onChange={e=>setCancelReason(e.target.value)} placeholder="Es. Cliente ha rinunciato — errore nostro sui tempi di consegna..."/>
               <div style={{fontSize:9,color:MUTED,letterSpacing:1,marginTop:8}}>Promemoria interno · escluso da fatturato e pezzi prodotti</div>
             </div>
@@ -595,14 +595,14 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
         </div>
         <div style={s.card}>
           <div style={s.cardTitle}>⚠ Note Produzione (uso interno)</div>
-          <textarea rows={3} style={{...inp,resize:'vertical',borderColor:'rgba(196,98,58,0.35)'}} value={productionNotes} onChange={e=>setPN(e.target.value)} placeholder="Es. Piping bianco manica raglan..."/>
-          <div style={{fontSize:9,color:CLAY,letterSpacing:1,marginTop:8}}>Solo nel PDF Produzione</div>
+          <textarea rows={3} style={{...inp,resize:'vertical',borderColor:'rgba(196,98,58,0.45)'}} value={productionNotes} onChange={e=>setPN(e.target.value)} placeholder="Es. Piping bianco manica raglan..."/>
+          <div style={{fontSize:9,color:CLAY_TEXT,letterSpacing:1,marginTop:8}}>Solo nel PDF Produzione</div>
         </div>
         <div style={s.card}>
           <div style={s.cardTitle}>Tipo Ordine</div>
           <div style={{display:'flex',gap:10}}>
             {[['istituzionale','Istituzionale'],['soci','Soci / Shop']].map(([val,label])=>(
-              <button key={val} onClick={()=>setOrderType(val)} style={{padding:'10px 28px',borderRadius:3,border:`1px solid ${orderType===val?GOLD:BORDER}`,background:orderType===val?'rgba(184,150,90,0.12)':'transparent',color:orderType===val?GOLD:MUTED,cursor:'pointer',fontSize:10,letterSpacing:2,textTransform:'uppercase',fontWeight:600}}>
+              <button key={val} onClick={()=>setOrderType(val)} style={{padding:'10px 28px',borderRadius:3,border:`1px solid ${orderType===val?GOLD:BORDER}`,background:orderType===val?'rgba(184,150,90,0.17)':'transparent',color:orderType===val?GOLD:MUTED,cursor:'pointer',fontSize:10,letterSpacing:2,textTransform:'uppercase',fontWeight:600}}>
                 {label}
               </button>
             ))}
@@ -611,7 +611,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
         <div style={s.card}>
           <div style={s.cardTitle}>Opzioni PDF Cliente</div>
           <label style={{display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
-            <div onClick={()=>setShowTotal(!showTotal)} style={{width:40,height:22,borderRadius:11,position:'relative',cursor:'pointer',background:showTotal?GOLD:'rgba(255,255,255,0.12)',transition:'background 0.2s'}}>
+            <div onClick={()=>setShowTotal(!showTotal)} style={{width:40,height:22,borderRadius:11,position:'relative',cursor:'pointer',background:showTotal?GOLD:'rgba(255,255,255,0.17)',transition:'background 0.2s'}}>
               <div style={{position:'absolute',top:3,left:showTotal?21:3,width:16,height:16,borderRadius:'50%',background:'white',transition:'left 0.2s'}}/>
             </div>
             <span style={{fontSize:12,color:CREAM}}>Mostra totale nel PDF Cliente</span>
@@ -627,7 +627,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
       {/* ── STEP 2 ── */}
       {step===2 && <div>
         {reorderFrom && (
-          <div style={{...s.card, background:'rgba(184,150,90,0.07)', border:`1px solid rgba(184,150,90,0.25)`}}>
+          <div style={{...s.card, background:'rgba(184,150,90,0.11)', border:`1px solid rgba(184,150,90,0.33)`}}>
             <div style={{fontSize:12,color:CREAM}}>
               Articoli, colori e prezzi ripresi dall'ordine <strong>{reorderFrom.sourceId}</strong> — verifica i prezzi prima di confermare, potrebbero essere cambiati nel frattempo. Quantità e taglie sono vuote: vanno compilate per questo riordino.
             </div>
@@ -637,7 +637,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
           <div style={s.cardTitle}>Modalità Pricing</div>
           <div style={{display:'flex',gap:10,marginBottom:16}}>
             {['singolo','kit'].map(mode=>(
-              <button key={mode} style={{padding:'10px 28px',borderRadius:3,border:`1px solid ${pricingMode===mode?GOLD:BORDER}`,background:pricingMode===mode?'rgba(184,150,90,0.12)':'transparent',color:pricingMode===mode?GOLD:MUTED,cursor:'pointer',fontSize:10,letterSpacing:2,textTransform:'uppercase',fontWeight:600}}
+              <button key={mode} style={{padding:'10px 28px',borderRadius:3,border:`1px solid ${pricingMode===mode?GOLD:BORDER}`,background:pricingMode===mode?'rgba(184,150,90,0.17)':'transparent',color:pricingMode===mode?GOLD:MUTED,cursor:'pointer',fontSize:10,letterSpacing:2,textTransform:'uppercase',fontWeight:600}}
                 onClick={()=>setPM(mode)}>{mode==='singolo'?'Articolo singolo':'Prezzo per Kit'}</button>
             ))}
           </div>
@@ -645,7 +645,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
         <div style={s.card}>
           <div style={s.cardTitle}>IVA</div>
           <label style={{display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
-            <div onClick={()=>setIvaEnabled(!ivaEnabled)} style={{width:40,height:22,borderRadius:11,position:'relative',cursor:'pointer',background:ivaEnabled?GOLD:'rgba(255,255,255,0.12)',transition:'background 0.2s'}}>
+            <div onClick={()=>setIvaEnabled(!ivaEnabled)} style={{width:40,height:22,borderRadius:11,position:'relative',cursor:'pointer',background:ivaEnabled?GOLD:'rgba(255,255,255,0.17)',transition:'background 0.2s'}}>
               <div style={{position:'absolute',top:3,left:ivaEnabled?21:3,width:16,height:16,borderRadius:'50%',background:'white',transition:'left 0.2s'}}/>
             </div>
             <span style={{fontSize:12,color:CREAM}}>Applica IVA 22%</span>
@@ -656,7 +656,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
           <div style={s.cardTitle}>Sconto</div>
           <div style={{display:'flex',gap:10,marginBottom:discountMode==='nessuno'?0:16,flexWrap:'wrap'}}>
             {[['nessuno','Nessuno'],['ordine','Intero ordine'],['articolo',pricingMode==='kit'?'Per kit':'Per articolo']].map(([val,label])=>(
-              <button key={val} onClick={()=>setDiscountMode(val)} style={{padding:'10px 28px',borderRadius:3,border:`1px solid ${discountMode===val?GOLD:BORDER}`,background:discountMode===val?'rgba(184,150,90,0.12)':'transparent',color:discountMode===val?GOLD:MUTED,cursor:'pointer',fontSize:10,letterSpacing:2,textTransform:'uppercase',fontWeight:600}}>
+              <button key={val} onClick={()=>setDiscountMode(val)} style={{padding:'10px 28px',borderRadius:3,border:`1px solid ${discountMode===val?GOLD:BORDER}`,background:discountMode===val?'rgba(184,150,90,0.17)':'transparent',color:discountMode===val?GOLD:MUTED,cursor:'pointer',fontSize:10,letterSpacing:2,textTransform:'uppercase',fontWeight:600}}>
                 {label}
               </button>
             ))}
@@ -672,13 +672,13 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
           )}
           {discAmount > 0 && (
             <div style={{marginTop:12,fontSize:11,color:MUTED}}>
-              Sconto applicato sul subtotale (imponibile): <span style={{color:'#ef4444'}}>− € {discAmount.toFixed(2)}</span>
+              Sconto applicato sul subtotale (imponibile): <span style={{color:'#ff8585'}}>− € {discAmount.toFixed(2)}</span>
             </div>
           )}
         </div>
 
         {kits.map((kit,ki)=>(
-          <div key={ki} style={{...s.card,border:`1px solid rgba(184,150,90,0.25)`}}>
+          <div key={ki} style={{...s.card,border:`1px solid rgba(184,150,90,0.33)`}}>
             {pricingMode==='kit' && <div style={{display:'grid',gridTemplateColumns:'1fr 140px 140px 140px',gap:16,marginBottom:20,alignItems:'end'}}>
               <div><label style={s.label}>Nome Kit</label><input style={inp} value={kit.name} onChange={e=>updateKit(ki,'name',e.target.value)} placeholder="Es. Kit Scuola Tennis"/></div>
               <div><label style={s.label}>Prezzo €</label><input type="number" style={inp} value={kit.price} onChange={e=>updateKit(ki,'price',e.target.value)} placeholder="85"/>
@@ -690,7 +690,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
               <div>
                 <label style={s.label}>Kit omaggio (in più)</label>
                 <input type="number" min="0" step="1" style={{...inp,borderColor:parseFloat(kit.omaggio)>0?'rgba(196,98,58,0.6)':undefined}} value={kit.omaggio} onChange={e=>updateKit(ki,'omaggio',e.target.value)} placeholder="0"/>
-                {parseFloat(kit.omaggio)>0 && <div style={{ fontSize:11, color:CLAY, marginTop:4 }}>Da produrre: {kitProductionQty(currentOrder,kit)} kit</div>}
+                {parseFloat(kit.omaggio)>0 && <div style={{ fontSize:11, color:CLAY_TEXT, marginTop:4 }}>Da produrre: {kitProductionQty(currentOrder,kit)} kit</div>}
               </div>
             </div>}
             {pricingMode==='kit' && discountMode==='articolo' && (
@@ -699,14 +699,14 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                   onChange={(f,v)=>updateKit(ki,f,v)} compact/>
                 {kitLineDiscount(currentOrder,kit) > 0 && (
                   <div style={{marginTop:8,fontSize:11,color:MUTED}}>
-                    € {kitLineBase(currentOrder,kit).toFixed(2)} <span style={{color:'#ef4444'}}>− € {kitLineDiscount(currentOrder,kit).toFixed(2)}</span> = € {(kitLineBase(currentOrder,kit)-kitLineDiscount(currentOrder,kit)).toFixed(2)}
+                    € {kitLineBase(currentOrder,kit).toFixed(2)} <span style={{color:'#ff8585'}}>− € {kitLineDiscount(currentOrder,kit).toFixed(2)}</span> = € {(kitLineBase(currentOrder,kit)-kitLineDiscount(currentOrder,kit)).toFixed(2)}
                   </div>
                 )}
               </div>
             )}
             <div style={{fontSize:9,letterSpacing:3,color:MUTED,marginBottom:14}}>{pricingMode==='kit'?'ARTICOLI NEL KIT':'ARTICOLI'}</div>
             {kit.articles.map((art,ai)=>(
-              <div key={ai} style={{background:'rgba(255,255,255,0.03)',border:`1px solid ${BORDER}`,borderRadius:8,padding:'14px',marginBottom:10}}>
+              <div key={ai} style={{background:'rgba(255,255,255,0.05)',border:`1px solid ${BORDER}`,borderRadius:8,padding:'14px',marginBottom:10}}>
                 <div style={{display:'grid',gridTemplateColumns:'1fr 160px 1fr 1fr 1fr',gap:10,marginBottom:10,alignItems:'end'}}>
                   <div><label style={s.label}>Categoria</label><select style={inp} value={art.category} onChange={e=>updateArt(ki,ai,'category',e.target.value)}>{withCurrent(CATEGORIES, art.category).map(c=><option key={c}>{c}</option>)}</select></div>
                   <SpAutocomplete
@@ -735,7 +735,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                       onChange={(f,v)=>updateArt(ki,ai,f,v)} compact/>
                     {artLineDiscount(art) > 0 && (
                       <div style={{marginTop:8,fontSize:11,color:MUTED}}>
-                        € {artLineBase(art).toFixed(2)} <span style={{color:'#ef4444'}}>− € {artLineDiscount(art).toFixed(2)}</span> = € {(artLineBase(art)-artLineDiscount(art)).toFixed(2)}
+                        € {artLineBase(art).toFixed(2)} <span style={{color:'#ff8585'}}>− € {artLineDiscount(art).toFixed(2)}</span> = € {(artLineBase(art)-artLineDiscount(art)).toFixed(2)}
                       </div>
                     )}
                   </div>
@@ -745,13 +745,13 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                   <button style={{...btnGoldStyle,padding:'5px 14px',fontSize:9}} onClick={()=>duplicateArt(ki,ai)} title="Duplica articolo">
                     ⧉ Duplica
                   </button>
-                  {kit.articles.length>1 && <button style={{...btnStyle(false),padding:'5px 10px',fontSize:9,color:CLAY}} onClick={()=>removeArt(ki,ai)}>Rimuovi</button>}
+                  {kit.articles.length>1 && <button style={{...btnStyle(false),padding:'5px 10px',fontSize:9,color:CLAY_TEXT}} onClick={()=>removeArt(ki,ai)}>Rimuovi</button>}
                 </div>
               </div>
             ))}
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:6}}>
               <button style={{...btnGoldStyle,padding:'7px 16px',fontSize:9}} onClick={()=>addArt(ki)}>+ Articolo</button>
-              {kits.length>1 && <button style={{...btnStyle(false),padding:'7px 14px',fontSize:9,color:CLAY}} onClick={()=>removeKit(ki)}>Rimuovi kit</button>}
+              {kits.length>1 && <button style={{...btnStyle(false),padding:'7px 14px',fontSize:9,color:CLAY_TEXT}} onClick={()=>removeKit(ki)}>Rimuovi kit</button>}
             </div>
           </div>
         ))}
@@ -773,7 +773,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                   <span style={{background:'rgba(26,39,68,0.9)',color:GOLD,padding:'5px 14px',fontSize:11,letterSpacing:2,borderRadius:2,border:`1px solid ${BORDER}`}}>{art.sp||'—'}</span>
                   <div>
                     <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:20,color:CREAM}}>{art.description}</div>
-                    <div style={{fontSize:10,color:CLAY,marginTop:2}}>{art.color}</div>
+                    <div style={{fontSize:10,color:CLAY_TEXT,marginTop:2}}>{art.color}</div>
                     {art.notes && <div style={{fontSize:10,color:MUTED,marginTop:2,fontStyle:'italic'}}>{art.notes}</div>}
                   </div>
                 </div>
@@ -835,7 +835,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
         <div style={s.card}>
           <div style={s.cardTitle}>Riepilogo Ordine</div>
           {orderNote && (
-            <div style={{marginBottom:20,padding:'12px 16px',background:'rgba(184,150,90,0.1)',border:`1px solid rgba(184,150,90,0.35)`,borderRadius:6}}>
+            <div style={{marginBottom:20,padding:'12px 16px',background:'rgba(184,150,90,0.14)',border:`1px solid rgba(184,150,90,0.45)`,borderRadius:6}}>
               <div style={{fontSize:9,letterSpacing:2,color:GOLD,marginBottom:6}}>NOTA ORDINE</div>
               <div style={{fontSize:13,color:CREAM}}>{orderNote}</div>
             </div>
@@ -853,16 +853,16 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
               </div>
             ))}
           </div>
-          <div style={{marginBottom:20,paddingTop:16,borderTop:'1px solid rgba(255,255,255,0.06)'}}>
+          <div style={{marginBottom:20,paddingTop:16,borderTop:'1px solid rgba(255,255,255,0.1)'}}>
             <div style={{fontSize:9,color:MUTED,letterSpacing:2,marginBottom:10}}>MODIFICA STATO ORDINE</div>
             <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
               {ORDER_STATUSES.map(st=>(
-                <button key={st} onClick={()=>handleStatusChange(st)} style={{ padding:'8px 16px', borderRadius:3, border:'none', cursor:'pointer', fontFamily:"'Josefin Sans',sans-serif", fontSize:9, letterSpacing:2, textTransform:'uppercase', background:status===st?'rgba(184,150,90,0.2)':'rgba(255,255,255,0.05)', color:status===st?GOLD:MUTED, outline:status===st?`1px solid ${GOLD}`:'none' }}>{st}</button>
+                <button key={st} onClick={()=>handleStatusChange(st)} style={{ padding:'8px 16px', borderRadius:3, border:'none', cursor:'pointer', fontFamily:"'Josefin Sans',sans-serif", fontSize:9, letterSpacing:2, textTransform:'uppercase', background:status===st?'rgba(184,150,90,0.28)':'rgba(255,255,255,0.08)', color:status===st?GOLD:MUTED, outline:status===st?`1px solid ${GOLD}`:'none' }}>{st}</button>
               ))}
             </div>
             {status==='ANNULLATO' && (
-              <div style={{marginTop:16,padding:'14px 16px',background:'rgba(138,143,156,0.08)',border:'1px solid rgba(138,143,156,0.3)',borderRadius:6}}>
-                <label style={{...s.label,color:'#9298a6'}}>Motivo annullamento{cancelDate?` · ${cancelDate}`:''}</label>
+              <div style={{marginTop:16,padding:'14px 16px',background:'rgba(138,143,156,0.13)',border:'1px solid rgba(138,143,156,0.39)',borderRadius:6}}>
+                <label style={{...s.label,color:'#a3abba'}}>Motivo annullamento{cancelDate?` · ${cancelDate}`:''}</label>
                 <textarea rows={2} style={{...inp,resize:'vertical'}} value={cancelReason} onChange={e=>setCancelReason(e.target.value)} placeholder="Es. Cliente ha rinunciato — errore nostro sui tempi di consegna..."/>
                 <div style={{fontSize:9,color:MUTED,letterSpacing:1,marginTop:8}}>Promemoria interno · escluso da fatturato e pezzi prodotti</div>
               </div>
@@ -870,21 +870,21 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
           </div>
           <TotalBox/>
           {payments.length>0 && (
-            <div style={{marginTop:12,padding:'12px 16px',background:'rgba(74,158,110,0.07)',border:`1px solid rgba(74,158,110,0.18)`,borderRadius:6}}>
-              <div style={{fontSize:9,letterSpacing:2,color:GREEN,marginBottom:8}}>SITUAZIONE PAGAMENTI</div>
+            <div style={{marginTop:12,padding:'12px 16px',background:'rgba(74,158,110,0.11)',border:`1px solid rgba(74,158,110,0.25)`,borderRadius:6}}>
+              <div style={{fontSize:9,letterSpacing:2,color:GREEN_TEXT,marginBottom:8}}>SITUAZIONE PAGAMENTI</div>
               <div style={{display:'flex',gap:24}}>
-                <div><div style={{fontSize:9,color:MUTED}}>Incassato</div><div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:GREEN}}>€ {totalPaid.toFixed(2)}</div></div>
+                <div><div style={{fontSize:9,color:MUTED}}>Incassato</div><div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:GREEN_TEXT}}>€ {totalPaid.toFixed(2)}</div></div>
                 <div><div style={{fontSize:9,color:MUTED}}>In sospeso</div><div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:GOLD}}>€ {totalPend.toFixed(2)}</div></div>
                 <div><div style={{fontSize:9,color:MUTED}}>Residuo</div><div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:residual>0?CLAY:MUTED}}>€ {residual.toFixed(2)}</div></div>
               </div>
             </div>
           )}
           {showDelivery && (
-            <div style={{marginTop:12,padding:'14px 16px',background:'rgba(90,130,184,0.07)',border:'1px solid rgba(90,130,184,0.25)',borderRadius:6}}>
-              <div style={{fontSize:9,letterSpacing:2,color:'#7aaee8',marginBottom:12}}>CONSEGNE ARTICOLI</div>
+            <div style={{marginTop:12,padding:'14px 16px',background:'rgba(90,130,184,0.11)',border:'1px solid rgba(90,130,184,0.33)',borderRadius:6}}>
+              <div style={{fontSize:9,letterSpacing:2,color:'#8fbcf0',marginBottom:12}}>CONSEGNE ARTICOLI</div>
               <div style={{display:'flex',flexDirection:'column',gap:2,marginBottom:12}}>
                 {deliveryArtList.map(({art,ki,ai})=>(
-                  <div key={`${ki}-${ai}`} style={{display:'flex',alignItems:'center',gap:12,padding:'8px 0',borderBottom:'1px solid rgba(255,255,255,0.05)'}}>
+                  <div key={`${ki}-${ai}`} style={{display:'flex',alignItems:'center',gap:12,padding:'8px 0',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>
                     <div onClick={()=>toggleDelivered(ki,ai)} style={{width:22,height:22,borderRadius:'50%',cursor:'pointer',border:`2px solid ${art.delivered?GREEN:BORDER}`,background:art.delivered?GREEN:'transparent',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,transition:'all 0.2s'}}>
                       {art.delivered&&<span style={{color:'white',fontSize:12,lineHeight:1}}>✓</span>}
                     </div>
@@ -896,18 +896,18 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                   </div>
                 ))}
               </div>
-              <div style={{display:'flex',gap:24,paddingTop:10,borderTop:'1px solid rgba(255,255,255,0.06)'}}>
-                <div><div style={{fontSize:9,color:MUTED}}>Articoli consegnati</div><div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:GREEN}}>{deliveredCount}/{deliveryArtList.length}</div></div>
-                <div><div style={{fontSize:9,color:MUTED}}>Pz consegnate</div><div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:GREEN}}>{deliveredPieces}</div></div>
+              <div style={{display:'flex',gap:24,paddingTop:10,borderTop:'1px solid rgba(255,255,255,0.1)'}}>
+                <div><div style={{fontSize:9,color:MUTED}}>Articoli consegnati</div><div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:GREEN_TEXT}}>{deliveredCount}/{deliveryArtList.length}</div></div>
+                <div><div style={{fontSize:9,color:MUTED}}>Pz consegnate</div><div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:GREEN_TEXT}}>{deliveredPieces}</div></div>
                 <div><div style={{fontSize:9,color:MUTED}}>Pz rimanenti</div><div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:pendingPieces>0?GOLD:MUTED}}>{pendingPieces}</div></div>
               </div>
               {deliveries.length > 0 && (
-                <div style={{marginTop:14,paddingTop:12,borderTop:'1px solid rgba(255,255,255,0.06)'}}>
-                  <div style={{fontSize:9,letterSpacing:2,color:'#7aaee8',marginBottom:6}}>SPEDIZIONI REGISTRATE</div>
+                <div style={{marginTop:14,paddingTop:12,borderTop:'1px solid rgba(255,255,255,0.1)'}}>
+                  <div style={{fontSize:9,letterSpacing:2,color:'#8fbcf0',marginBottom:6}}>SPEDIZIONI REGISTRATE</div>
                   {[...deliveries].sort((a,b)=>(fromItalianDate(b.date)||'').localeCompare(fromItalianDate(a.date)||'')).map(d=>{
                     const arts = allArticles.filter(a=>(d.articles||[]).includes(a.id))
                     return (
-                      <div key={d.id} style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',padding:'8px 0',borderBottom:'1px solid rgba(255,255,255,0.05)'}}>
+                      <div key={d.id} style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',padding:'8px 0',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>
                         <div style={{flex:1,minWidth:180,fontSize:13,color:CREAM}}>
                           Spedita il {d.date} <span style={{fontSize:11,color:MUTED}}>· {arts.length} articol{arts.length===1?'o':'i'} · {arts.reduce((s,a)=>s+artPieceCount(a),0)} pz</span>
                         </div>
@@ -918,7 +918,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                         </div>
                         {/* La bolla di quella spedizione, con la sua data: identica a quella consegnata */}
                         <button disabled={!arts.length} onClick={()=>buildDeliveryPdf(currentOrder, arts, d.date).then(b=>shareOrDownload(b, deliveryPdfName(currentOrder))).catch(e => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })}
-                          style={{padding:'4px 10px',fontSize:10,background:'transparent',border:'1px solid rgba(122,174,232,0.4)',color:'#7aaee8',borderRadius:4,cursor:arts.length?'pointer':'default'}}>↓ Bolla</button>
+                          style={{padding:'4px 10px',fontSize:10,background:'transparent',border:'1px solid rgba(122,174,232,0.52)',color:'#8fbcf0',borderRadius:4,cursor:arts.length?'pointer':'default'}}>↓ Bolla</button>
                       </div>
                     )
                   })}
@@ -926,16 +926,16 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
               )}
             </div>
           )}
-          {saveError && <div style={{marginTop:12,padding:'10px 16px',background:'rgba(239,68,68,0.1)',border:'1px solid rgba(239,68,68,0.3)',borderRadius:6,color:'#ef4444',fontSize:12}}>{saveError}</div>}
+          {saveError && <div style={{marginTop:12,padding:'10px 16px',background:'rgba(239,68,68,0.14)',border:'1px solid rgba(239,68,68,0.39)',borderRadius:6,color:'#ff8585',fontSize:12}}>{saveError}</div>}
         </div>
         <div style={{display:'flex',gap:10,justifyContent:'space-between',marginTop:8,flexWrap:'wrap'}}>
           <button style={btnStyle(false)} onClick={()=>setStep(4)}>← Indietro</button>
           <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
-            <button style={{...btnStyle(false),color:'#7aaee8',border:'1px solid rgba(122,174,232,0.3)',background:'rgba(122,174,232,0.06)'}} onClick={()=>exportSizesCSV(currentOrder)}>↓ CSV</button>
-            <button style={{...btnGoldStyle,borderColor:CLAY,color:CLAY}} onClick={()=>buildProductionPdf(currentOrder).then(b=>shareOrDownload(b, productionPdfName(currentOrder))).catch(e => { console.error('Scheda produzione:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })}>↓ PDF Prod.</button>
+            <button style={{...btnStyle(false),color:'#8fbcf0',border:'1px solid rgba(122,174,232,0.39)',background:'rgba(122,174,232,0.1)'}} onClick={()=>exportSizesCSV(currentOrder)}>↓ CSV</button>
+            <button style={{...btnGoldStyle,borderColor:CLAY,color:CLAY_TEXT}} onClick={()=>buildProductionPdf(currentOrder).then(b=>shareOrDownload(b, productionPdfName(currentOrder))).catch(e => { console.error('Scheda produzione:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })}>↓ PDF Prod.</button>
             <button style={btnGoldStyle} onClick={()=>buildClientPdf(currentOrder).then(b=>shareOrDownload(b, clientPdfName(currentOrder))).catch(e=>{ console.error('PDF cliente:', e); showAlert({ title:'PDF non creato', body:['Riprova tra poco.'] }) })}>↓ PDF Cliente</button>
             <button style={btnGoldStyle} onClick={()=>buildRecapPdf(currentOrder, sizesSubmittedAt).then(b=>shareOrDownload(b, recapPdfName(currentOrder))).catch(e=>{ console.error('Riepilogo taglie:', e); showAlert({ title:'PDF non creato', body:['Riprova tra poco.'] }) })}>↓ Riepilogo taglie</button>
-            <button style={{...btnGoldStyle,borderColor:'#7aaee8',color:'#7aaee8'}} onClick={()=>status==='CONSEGNA PARZIALE'?setShowBollaModal(true):buildDeliveryPdf(currentOrder).then(b=>shareOrDownload(b, deliveryPdfName(currentOrder))).catch(e => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })}>↓ Bolla</button>
+            <button style={{...btnGoldStyle,borderColor:'#8fbcf0',color:'#8fbcf0'}} onClick={()=>status==='CONSEGNA PARZIALE'?setShowBollaModal(true):buildDeliveryPdf(currentOrder).then(b=>shareOrDownload(b, deliveryPdfName(currentOrder))).catch(e => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })}>↓ Bolla</button>
             <button style={{...btnStyle(false),opacity:saving?0.5:1}} onClick={()=>handleSave(false)} disabled={saving}>{saving?'Salvataggio...':'Salva'}</button>
             <button style={{...btnStyle(true),opacity:saving?0.5:1}} onClick={()=>handleSave(true)} disabled={saving}>{saving?'Salvataggio...':'✓ Conferma Ordine'}</button>
           </div>

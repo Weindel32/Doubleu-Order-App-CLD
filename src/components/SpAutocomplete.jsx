@@ -83,12 +83,12 @@ export default function SpAutocomplete({ value, category, onSelect, inputStyle }
               style={{
                 padding: '9px 14px',
                 cursor: 'pointer',
-                borderBottom: `1px solid rgba(184,150,90,0.1)`,
+                borderBottom: `1px solid rgba(184,150,90,0.14)`,
                 display: 'flex',
                 alignItems: 'baseline',
                 gap: 12,
               }}
-              onMouseEnter={e => e.currentTarget.style.background = 'rgba(184,150,90,0.1)'}
+              onMouseEnter={e => e.currentTarget.style.background = 'rgba(184,150,90,0.14)'}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
             >
               <span style={{ fontSize: 11, fontWeight: 700, color: GOLD, letterSpacing: 1, whiteSpace: 'nowrap' }}>

@@ -1,4 +1,4 @@
-import { GOLD, CLAY, GREEN } from '../tokens.js'
+import { GOLD, CLAY, GREEN, CLAY_TEXT } from '../tokens.js'
 import { daysUntilDelivery, needsAlert, isConfirmed, isQuote, hasMissingSizes, missingSizeArticles, hasOverduePayment, parseDate } from '../utils/helpers.js'
 import { overdueSummary } from '../utils/payments.js'
 import { needsFollowUp, returnOverdue, fmtDate, daysSince, recipientLabel, followUpBaseDate } from '../utils/samples.js'
@@ -12,7 +12,7 @@ import { formStage } from './formStatus.js'
 
 export const QUOTE_STALE_DAYS = 7   // preventivo senza movimento da almeno 7 giorni
 
-const RED = '#ef4444', BLUE = '#7aaee8', YELLOW = '#e8c96e'
+const RED = '#ff8585', BLUE = '#8fbcf0', YELLOW = '#f0d47e'
 // Punto delle migliaia a mano: toLocaleString('it-IT') non lo mette sotto 10.000 (1800,00).
 const eur2 = (n) => {
   const [int, dec] = Math.abs(n).toFixed(2).split('.')
@@ -69,7 +69,7 @@ export function buildTodo({ orders = [], forms = {}, shipments = [], clients = [
     if (forms[o.id] && ['received', 'request'].includes(formStage(forms[o.id]).key)) return
     const missing = missingSizeArticles(o)
     const stage = forms[o.id] ? formStage(forms[o.id]) : null
-    add({ key: `size-${o.id}`, prio: 3, color: CLAY, kind: 'Taglie mancanti',
+    add({ key: `size-${o.id}`, prio: 3, color: CLAY_TEXT, kind: 'Taglie mancanti',
       title: o.client, sub: `${o.id} · ${missing.map(a => a.description).filter(Boolean).slice(0, 2).join(', ') || 'da completare'}`,
       right: plural(missing.length, 'articolo senza taglie', 'articoli senza taglie'),
       rightSub: stage ? `modulo: ${stage.badge.toLowerCase()}` : 'nessun modulo inviato', target: { type: 'order', id: o.id } })

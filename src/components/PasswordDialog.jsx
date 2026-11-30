@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER } from '../tokens.js'
+import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT } from '../tokens.js'
 import { supabase } from '../lib/supabase.js'
 
 // Cambio password, nello stile di ConfirmDialog.
@@ -16,7 +16,7 @@ import { supabase } from '../lib/supabase.js'
 const MIN_LEN = 10
 
 const inp = {
-  width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, borderRadius: 4,
+  width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.08)', border: `1px solid ${BORDER}`, borderRadius: 4,
   padding: '10px 12px', color: CREAM, fontSize: 14, fontFamily: 'inherit', outline: 'none',
 }
 const lbl = { fontSize: 9, letterSpacing: 2, color: MUTED, textTransform: 'uppercase', display: 'block', margin: '12px 0 6px' }
@@ -108,7 +108,7 @@ function Dialog({ mode, email, onClose }) {
               Almeno {MIN_LEN} caratteri. Meglio tre o quattro parole a caso più un numero, usata solo qui.
             </div>
             {error && (
-              <div style={{ background: 'rgba(196,98,58,0.14)', border: '1px solid rgba(196,98,58,0.45)', borderRadius: 6, padding: '10px 12px', fontSize: 12, color: CLAY, lineHeight: 1.5, marginTop: 12 }}>
+              <div style={{ background: 'rgba(196,98,58,0.2)', border: '1px solid rgba(196,98,58,0.59)', borderRadius: 6, padding: '10px 12px', fontSize: 12, color: CLAY_TEXT, lineHeight: 1.5, marginTop: 12 }}>
                 {error}
               </div>
             )}

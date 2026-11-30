@@ -1,6 +1,6 @@
 import { askConfirm } from './ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import ActIcon from './ActIcon.jsx'
 import DatePicker from './DatePicker.jsx'
@@ -73,7 +73,7 @@ function styles(mobile) {
       label: s.label,
       input: { ...s.input, boxSizing:'border-box' },
       triggerStyle: { boxSizing:'border-box' },
-      box: { marginBottom:16, padding:14, background:'rgba(255,255,255,0.03)', borderRadius:8, border:`1px solid ${BORDER}` },
+      box: { marginBottom:16, padding:14, background:'rgba(255,255,255,0.05)', borderRadius:8, border:`1px solid ${BORDER}` },
       primary: { ...btnGoldStyle, padding:'6px 18px', fontSize:pfs(9) },
       ghost:   { ...btnStyle(false), padding:'6px 14px', fontSize:pfs(9) },
       small:   { ...btnGoldStyle, padding:'3px 10px', fontSize:pfs(9) },
@@ -81,7 +81,7 @@ function styles(mobile) {
     }
   }
   const input = {
-    width:'100%', boxSizing:'border-box', background:'rgba(255,255,255,0.04)', border:`1px solid ${BORDER}`,
+    width:'100%', boxSizing:'border-box', background:'rgba(255,255,255,0.06)', border:`1px solid ${BORDER}`,
     borderRadius:6, padding:'12px 14px', color:CREAM, fontSize:pfs(14), letterSpacing:0.3,
     outline:'none', fontFamily:"'Josefin Sans', sans-serif", colorScheme:'dark',
   }
@@ -90,10 +90,10 @@ function styles(mobile) {
     label: { fontSize:pfs(11), letterSpacing:2, color:MUTED, textTransform:'uppercase', marginBottom:6, display:'block' },
     input,
     triggerStyle: input,
-    box: { background:'rgba(255,255,255,0.03)', border:`1px solid ${BORDER}`, borderRadius:10, padding:14, marginBottom:14 },
+    box: { background:'rgba(255,255,255,0.05)', border:`1px solid ${BORDER}`, borderRadius:10, padding:14, marginBottom:14 },
     primary: { ...btn, flex:2, background:GOLD, border:'none', color:NAVY, fontWeight:600 },
     ghost:   { ...btn, background:'transparent', border:`1px solid ${BORDER}`, color:MUTED },
-    small:   { background:'rgba(184,150,90,0.12)', border:`1px solid ${GOLD}`, borderRadius:5, color:GOLD, fontSize:pfs(11), letterSpacing:1.5, textTransform:'uppercase', padding:'6px 10px', cursor:'pointer', fontFamily:"'Josefin Sans', sans-serif", WebkitTapHighlightColor:'transparent' },
+    small:   { background:'rgba(184,150,90,0.17)', border:`1px solid ${GOLD}`, borderRadius:5, color:GOLD, fontSize:pfs(11), letterSpacing:1.5, textTransform:'uppercase', padding:'6px 10px', cursor:'pointer', fontFamily:"'Josefin Sans', sans-serif", WebkitTapHighlightColor:'transparent' },
     text: 13, meta: 12, section: 11,
   }
 }
@@ -239,7 +239,7 @@ function ActivityForm({ prospect, initial, showReward, mobile, onSave, onCancel 
         </label>
       )}
 
-      {error && <div style={{ fontSize: pfs(st.meta + 1), color:'#ef4444', marginBottom:10 }}>{error}</div>}
+      {error && <div style={{ fontSize: pfs(st.meta + 1), color:'#ff8585', marginBottom:10 }}>{error}</div>}
       <div style={{ display:'flex', gap: mobile ? 10 : 8 }}>
         {mobile && <button style={st.ghost} onClick={onCancel}>Annulla</button>}
         <button style={st.primary} onClick={handleSave} disabled={saving}>{saving ? 'Salvataggio…' : 'Salva'}</button>
@@ -336,12 +336,12 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
       </div>
 
       {suggest && (
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, flexWrap:'wrap', padding:'10px 12px', marginBottom:12, borderRadius:6, background:'rgba(74,158,110,0.12)', border:'1px solid rgba(74,158,110,0.35)' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, flexWrap:'wrap', padding:'10px 12px', marginBottom:12, borderRadius:6, background:'rgba(74,158,110,0.17)', border:'1px solid rgba(74,158,110,0.45)' }}>
           <span style={{ fontSize: pfs(st.text), color:CREAM }}>
             Esito positivo. Avanzare da <b>{prospect.stage}</b> a <b>{suggest}</b>?
           </span>
           <span style={{ display:'flex', gap:6 }}>
-            <button style={{ ...st.small, color:GREEN, borderColor:GREEN, background:'transparent' }}
+            <button style={{ ...st.small, color:GREEN_TEXT, borderColor:GREEN, background:'transparent' }}
               onClick={async () => { const to = suggest; setSuggest(null); await onAdvanceStage(to) }}>
               Avanza a {suggest}
             </button>
@@ -351,7 +351,7 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
       )}
 
       {warnings.length > 0 && (
-        <div style={{ fontSize: pfs(st.meta + 1), color:CLAY, marginBottom:12, lineHeight:1.5 }}>
+        <div style={{ fontSize: pfs(st.meta + 1), color:CLAY_TEXT, marginBottom:12, lineHeight:1.5 }}>
           {warnings.map((w, i) => <div key={i}>⚠ {w}</div>)}
           <button onClick={() => setWarnings([])} style={{ background:'none', border:'none', color:MUTED, cursor:'pointer', padding:0, fontSize: pfs(st.meta), textDecoration:'underline' }}>Chiudi avviso</button>
         </div>
@@ -370,7 +370,7 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
               const due = actDay(act)
               const late = due <= today
               return (
-                <div key={act.id} style={{ padding:12, borderRadius:6, background:'rgba(184,150,90,0.06)', borderLeft:`3px solid ${late ? CLAY : GOLD}` }}>
+                <div key={act.id} style={{ padding:12, borderRadius:6, background:'rgba(184,150,90,0.1)', borderLeft:`3px solid ${late ? CLAY : GOLD}` }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8 }}>
                     <span style={{ fontSize: pfs(st.text - 1), color:GOLD, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7 }}>
                       <ActIcon type={act.type}/>{TYPE_LABELS[act.type] || act.type}
@@ -379,7 +379,7 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
                       <span style={{ fontSize: pfs(st.meta), color: late ? CLAY : MUTED, whiteSpace:'nowrap' }}>entro {fmtDay(due)}</span>
                       <button style={st.small} onClick={() => openComplete(act)}>Fatta</button>
                       <button title="Modifica" onClick={() => openEdit(act)} style={{ ...iconBtn, color:MUTED }}><ActIcon type="note" size={12}/></button>
-                      <button title="Elimina" onClick={() => handleDelete(act)} style={{ ...iconBtn, color:CLAY, fontSize: pfs(mobile ? 17 : 15) }}>×</button>
+                      <button title="Elimina" onClick={() => handleDelete(act)} style={{ ...iconBtn, color:CLAY_TEXT, fontSize: pfs(mobile ? 17 : 15) }}>×</button>
                     </div>
                   </div>
                   {act.content && <div style={{ fontSize: pfs(st.text), color:CREAM, lineHeight:1.6, marginTop:4 }}>{act.content}</div>}
@@ -401,7 +401,7 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
             {history.map(act => {
               const replaced = isReplaced(act)
               return (
-                <div key={act.id} style={{ padding:12, background:'rgba(255,255,255,0.02)', borderRadius:6, borderLeft:`3px solid ${OUTCOME_CFG[act.outcome]?.border || 'rgba(138,154,181,0.3)'}`, opacity: replaced ? 0.5 : 1 }}>
+                <div key={act.id} style={{ padding:12, background:'rgba(255,255,255,0.03)', borderRadius:6, borderLeft:`3px solid ${OUTCOME_CFG[act.outcome]?.border || 'rgba(138,154,181,0.39)'}`, opacity: replaced ? 0.5 : 1 }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8, marginBottom:4 }}>
                     <span style={{ fontSize: pfs(st.text - 1), color:GOLD, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7, flexWrap:'wrap' }}>
                       <ActIcon type={act.type}/>{replaced ? (TYPE_LABELS[act.type] || act.type) : activityLabel(act)}
@@ -413,12 +413,12 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
                       {!replaced && (
                         <button title="Modifica attività" onClick={() => openEdit(act)} style={{ ...iconBtn, color:MUTED }}><ActIcon type="note" size={12}/></button>
                       )}
-                      <button title="Elimina attività" onClick={() => handleDelete(act)} style={{ ...iconBtn, color:CLAY, fontSize: pfs(mobile ? 17 : 15) }}>×</button>
+                      <button title="Elimina attività" onClick={() => handleDelete(act)} style={{ ...iconBtn, color:CLAY_TEXT, fontSize: pfs(mobile ? 17 : 15) }}>×</button>
                     </div>
                   </div>
                   {act.content && <div style={{ fontSize: pfs(st.text), color:CREAM, lineHeight:1.6 }}>{act.content}</div>}
                   {act.reward_type && (
-                    <div style={{ marginTop:6, fontSize: pfs(st.meta), color:GREEN }}>
+                    <div style={{ marginTop:6, fontSize: pfs(st.meta), color:GREEN_TEXT }}>
                       Riconoscimento: {act.reward_type}{act.reward_value != null ? ` · € ${parseFloat(act.reward_value).toLocaleString('it-IT',{maximumFractionDigits:0})}` : ''}
                     </div>
                   )}

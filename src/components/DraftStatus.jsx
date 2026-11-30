@@ -15,7 +15,7 @@ export function DraftBanner({ pendingDraft, onAccept, onDiscard }) {
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
       padding: '14px 20px', marginBottom: 20, borderRadius: 8,
-      background: 'rgba(184,150,90,0.1)', border: `1px solid rgba(184,150,90,0.35)`,
+      background: 'rgba(184,150,90,0.14)', border: `1px solid rgba(184,150,90,0.45)`,
     }}>
       <div style={{ fontSize: 12, color: CREAM }}>
         Trovata una bozza non salvata{club ? ` — ${club}` : ''}, delle {fmtTime(pendingDraft.savedAt)}.

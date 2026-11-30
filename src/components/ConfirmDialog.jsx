@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER } from '../tokens.js'
+import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT } from '../tokens.js'
 import { pfs } from '../lib/viewport.js'
 
 // Finestre nello stile dell'app al posto di window.confirm / alert / prompt,
@@ -21,7 +21,7 @@ import { pfs } from '../lib/viewport.js'
 // Esc o clic fuori = annulla. askText accetta anche value, placeholder,
 // multiline e required (OK disattivato finche' il campo e' vuoto).
 
-const TONES = { green: GREEN, gold: GOLD, danger: '#ef4444' }
+const TONES = { green: GREEN, gold: GOLD, danger: '#ff8585' }
 
 function Dialog({ title, body = [], warning, list = [], confirmLabel = 'Conferma', cancelLabel = 'Annulla', tone = 'gold',
   mode = 'confirm', value = '', placeholder = '', multiline = false, required = false, onClose }) {
@@ -60,15 +60,15 @@ function Dialog({ title, body = [], warning, list = [], confirmLabel = 'Conferma
           </ul>
         )}
         {warning && (
-          <div style={{ background: 'rgba(196,98,58,0.14)', border: '1px solid rgba(196,98,58,0.45)', borderRadius: 6, padding: '10px 12px', fontSize: pfs(12), color: CREAM, lineHeight: 1.55, margin: '4px 0 12px' }}>
-            <span style={{ color: CLAY, fontWeight: 700, letterSpacing: 1 }}>ATTENZIONE · </span>{warning}
+          <div style={{ background: 'rgba(196,98,58,0.2)', border: '1px solid rgba(196,98,58,0.59)', borderRadius: 6, padding: '10px 12px', fontSize: pfs(12), color: CREAM, lineHeight: 1.55, margin: '4px 0 12px' }}>
+            <span style={{ color: CLAY_TEXT, fontWeight: 700, letterSpacing: 1 }}>ATTENZIONE · </span>{warning}
           </div>
         )}
         {isPrompt && (() => {
           const Field = multiline ? 'textarea' : 'input'
           return <Field ref={inputRef} value={text} placeholder={placeholder} onChange={e => setText(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !multiline && !okDisabled) finish(true) }}
-            style={{ width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, borderRadius: 4,
+            style={{ width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.08)', border: `1px solid ${BORDER}`, borderRadius: 4,
               padding: '10px 12px', color: CREAM, fontSize: pfs(14), fontFamily: 'inherit', outline: 'none', margin: '4px 0 4px',
               ...(multiline ? { minHeight: 80, resize: 'vertical' } : {}) }}/>
         })()}
