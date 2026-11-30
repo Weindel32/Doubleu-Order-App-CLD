@@ -6,6 +6,7 @@ import './index.css'
 // il resto e' l'app interna. Caricati separatamente: chi apre il link dal
 // telefono non scarica l'intera app.
 const App             = lazy(() => import('./App.jsx'))
+const ReloadNotice    = lazy(() => import('./components/ReloadApp.jsx').then(m => ({ default: m.ReloadNotice })))
 const ClientOrderForm = lazy(() => import('./pages/ClientOrderForm.jsx'))
 const Courtesy        = lazy(() => import('./pages/Courtesy.jsx'))
 
@@ -39,7 +40,7 @@ function Root() {
     document.title = 'DOUBLEU · Order App'
     setCourtesy(false)
   }} />
-  return <App />
+  return <><App /><ReloadNotice /></>
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
