@@ -12,6 +12,7 @@ import Clients    from './pages/Clients.jsx'
 import Prospects  from './pages/Prospects.jsx'
 import Samples    from './pages/Samples.jsx'
 import NavIcon    from './components/NavIcon.jsx'
+import { ReloadButton } from './components/ReloadApp.jsx'
 import GlobalSearch from './components/GlobalSearch.jsx'
 import NewOrder  from './pages/NewOrder.jsx'
 import NewQuote  from './pages/NewQuote.jsx'
@@ -81,7 +82,8 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
       <div style={{ marginTop: 'auto', padding: '0 24px', borderTop: `1px solid ${BORDER}`, paddingTop: 20 }}>
         <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>BUILD</div>
         <div style={{ fontSize: 11, color: GOLD, marginTop: 4 }}>v{__APP_VERSION__} · Supabase</div>
-        <button onClick={onChangePassword} style={{ marginTop: 16, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 4, color: MUTED, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
+        <ReloadButton/>
+        <button onClick={onChangePassword} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 4, color: MUTED, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
           Cambia password
         </button>
         <button onClick={onLogout} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'rgba(196,98,58,0.14)', border: `1px solid rgba(196,98,58,0.39)`, borderRadius: 4, color: CLAY_TEXT, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>

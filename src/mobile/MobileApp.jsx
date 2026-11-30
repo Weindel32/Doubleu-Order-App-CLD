@@ -11,6 +11,7 @@ import MobileQuoteDetail from './MobileQuoteDetail.jsx'
 import MobileProspects   from './MobileProspects.jsx'
 import MobileSamples     from './MobileSamples.jsx'
 import NavIcon           from '../components/NavIcon.jsx'
+import { reloadApp }     from '../components/ReloadApp.jsx'
 
 // Cinque schede in basso, come vuole iOS. Statistiche, Prospect, Campioni
 // e account stanno in "Altro".
@@ -137,6 +138,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
             ))}
             <div style={{ height: 1, background: BORDER, margin: '6px 14px' }}/>
             {[
+              { label: 'Aggiorna app', icon: 'refresh', color: GOLD, onClick: () => { setMoreOpen(false); reloadApp() } },
               { label: 'Cambia password', icon: 'key', color: CREAM, onClick: () => { setMoreOpen(false); onChangePassword() } },
               { label: 'Esci', icon: 'logout', color: CLAY_TEXT, onClick: () => { setMoreOpen(false); onLogout() } },
             ].map(a => (
