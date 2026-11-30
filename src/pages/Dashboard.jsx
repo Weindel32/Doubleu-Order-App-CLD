@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, GREEN } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, GREEN, GREEN_TEXT } from '../tokens.js'
 import { s, btnStyle } from '../tokens.js'
 import { orderTotal, paymentSummary, isConfirmed } from '../utils/helpers.js'
 import { fetchOrderForms, formStage, formActivity, lastSendText } from '../lib/orderForms.js'
@@ -15,7 +15,7 @@ import { buildTodo } from '../lib/todo.js'
 
 const TODO_VISIBLE = 8
 
-const YELLOW = '#e8c96e'
+const YELLOW = '#f0d47e'
 const eur  = (n) => `€ ${n.toLocaleString('it-IT', { maximumFractionDigits: 0 })}`
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
@@ -92,7 +92,7 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
       {yearRow && (
         <div onClick={() => setView('analytics')} title="Dettaglio per anno in Analytics" style={{
           display: 'flex', alignItems: 'baseline', gap: 18, flexWrap: 'wrap', cursor: 'pointer',
-          padding: '14px 4px 18px', marginBottom: 8, borderBottom: '1px solid rgba(255,255,255,0.06)',
+          padding: '14px 4px 18px', marginBottom: 8, borderBottom: '1px solid rgba(255,255,255,0.1)',
         }}>
           <span style={{ fontSize: 10, letterSpacing: 3, color: MUTED, textTransform: 'uppercase' }}>Fatturato {thisYear}</span>
           <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: GOLD }}>{eur(yearRow.value)}</span>
@@ -114,16 +114,16 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
           <div style={{ fontSize: 11, color: MUTED, letterSpacing: 1 }}>{todo.length ? plural(todo.length, 'cosa', 'cose') : ''}</div>
         </div>
         {todo.length === 0 ? (
-          <div style={{ fontSize: 13, color: GREEN, padding: '6px 0 2px' }}>✓ Niente in sospeso.</div>
+          <div style={{ fontSize: 13, color: GREEN_TEXT, padding: '6px 0 2px' }}>✓ Niente in sospeso.</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {visible.map(t => (
               <div key={t.key} onClick={t.onClick} style={{
-                display: 'flex', alignItems: 'center', gap: 14, background: 'rgba(255,255,255,0.03)',
+                display: 'flex', alignItems: 'center', gap: 14, background: 'rgba(255,255,255,0.05)',
                 borderRadius: 6, padding: '10px 14px', cursor: 'pointer',
               }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}>
+                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
                 <div style={{ width: 3, alignSelf: 'stretch', minHeight: 34, borderRadius: 2, background: t.color, flexShrink: 0 }}/>
                 <div style={{ width: 150, flexShrink: 0, fontSize: 9, letterSpacing: 1.5, textTransform: 'uppercase', color: t.color, fontWeight: 700 }}>{t.kind}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -158,10 +158,10 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
               const pct = act.expected ? Math.min(100, Math.round(act.pieces / act.expected * 100)) : null
               return (
                 <div key={o.id} onClick={() => setFormOrderId(o.id)} style={{
-                  display: 'flex', alignItems: 'center', gap: 14, background: 'rgba(255,255,255,0.03)', borderRadius: 6, padding: '10px 14px', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', gap: 14, background: 'rgba(255,255,255,0.05)', borderRadius: 6, padding: '10px 14px', cursor: 'pointer',
                 }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}>
+                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
                   <div style={{ width: 3, alignSelf: 'stretch', minHeight: 34, borderRadius: 2, background: c, flexShrink: 0 }}/>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 16, color: CREAM }}>{o.client}</div>
@@ -169,7 +169,7 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
                   </div>
                   {pct !== null && act.pieces > 0 && (
                     <div style={{ width: 90, flexShrink: 0 }}>
-                      <div style={{ height: 4, background: 'rgba(255,255,255,0.08)', borderRadius: 2, overflow: 'hidden' }}>
+                      <div style={{ height: 4, background: 'rgba(255,255,255,0.13)', borderRadius: 2, overflow: 'hidden' }}>
                         <div style={{ width: `${pct}%`, height: '100%', background: c }}/>
                       </div>
                       <div style={{ fontSize: 9, color: MUTED, marginTop: 3, textAlign: 'right' }}>{pct}%</div>

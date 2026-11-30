@@ -33,7 +33,7 @@ export function YearlyRevenueCard({ orders }) {
               <span style={{ fontSize: 11, color: MUTED, letterSpacing: 2 }}>{year}</span>
               <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, color: GOLD }}>{eur0(data.value)}</span>
             </div>
-            <div style={{ height: 8, background: 'rgba(255,255,255,0.06)', borderRadius: 4, overflow: 'hidden' }}>
+            <div style={{ height: 8, background: 'rgba(255,255,255,0.1)', borderRadius: 4, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${(data.value / maxRev) * 100}%`, background: `linear-gradient(90deg,${GOLD},${CLAY})`, borderRadius: 4, transition: 'width 0.6s' }}/>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 10, color: MUTED }}>
@@ -61,7 +61,7 @@ export function TopClubsCard({ orders }) {
     <div style={{ ...s.card, marginBottom: 16 }}>
       <div style={s.cardTitle}>Top 3 Club per Fatturato</div>
       {top3.map((item, i) => (
-        <div key={item.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', borderBottom: i < top3.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
+        <div key={item.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', borderBottom: i < top3.length - 1 ? '1px solid rgba(255,255,255,0.08)' : 'none' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
             <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 13, color: GOLD, letterSpacing: 2, opacity: 0.5 }}>0{i + 1}</span>
             <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 19, color: CREAM }}>{item.name}</span>

@@ -1,6 +1,6 @@
 import { askConfirm } from '../components/ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import ProspectActivities, { ActivitySummary } from '../components/ProspectActivities.jsx'
 import { fmtDay } from '../lib/activities.js'
 import WebRequests from '../components/WebRequests.jsx'
@@ -9,18 +9,18 @@ import { ChannelOptions, channelLabel } from '../utils/channels.jsx'
 
 // ─── Config (allineata alla pagina desktop) ──────────────────────
 const STAGE_CFG = {
-  contatto:     { color: MUTED,     border: 'rgba(138,154,181,0.3)',  bg: 'rgba(138,154,181,0.12)' },
-  sample:       { color: '#7aaee8', border: 'rgba(90,130,184,0.35)',  bg: 'rgba(90,130,184,0.15)'  },
-  negoziazione: { color: GOLD,      border: 'rgba(184,150,90,0.35)',  bg: 'rgba(184,150,90,0.15)'  },
-  won:          { color: GREEN,     border: 'rgba(74,158,110,0.35)',  bg: 'rgba(74,158,110,0.15)'  },
-  lost:         { color: CLAY,      border: 'rgba(196,98,58,0.3)',    bg: 'rgba(196,98,58,0.12)'   },
+  contatto:     { color: MUTED,     border: 'rgba(138,154,181,0.39)',  bg: 'rgba(138,154,181,0.17)' },
+  sample:       { color: '#8fbcf0', border: 'rgba(90,130,184,0.45)',  bg: 'rgba(90,130,184,0.21)'  },
+  negoziazione: { color: GOLD,      border: 'rgba(184,150,90,0.45)',  bg: 'rgba(184,150,90,0.21)'  },
+  won:          { color: GREEN_TEXT,     border: 'rgba(74,158,110,0.45)',  bg: 'rgba(74,158,110,0.21)'  },
+  lost:         { color: CLAY_TEXT,      border: 'rgba(196,98,58,0.39)',    bg: 'rgba(196,98,58,0.17)'   },
 }
 const STAGES = ['contatto','sample','negoziazione','won','lost']
 
 const CT_CFG = {
-  cliente:     { color: GOLD,     border: 'rgba(184,150,90,0.3)',  bg: 'rgba(184,150,90,0.15)'  },
-  ambassador:  { color: '#7aaee8',border: 'rgba(90,130,184,0.35)', bg: 'rgba(90,130,184,0.15)'  },
-  segnalatore: { color: GREEN,    border: 'rgba(74,158,110,0.3)',  bg: 'rgba(74,158,110,0.15)'  },
+  cliente:     { color: GOLD,     border: 'rgba(184,150,90,0.39)',  bg: 'rgba(184,150,90,0.21)'  },
+  ambassador:  { color: '#8fbcf0',border: 'rgba(90,130,184,0.45)', bg: 'rgba(90,130,184,0.21)'  },
+  segnalatore: { color: GREEN_TEXT,    border: 'rgba(74,158,110,0.39)',  bg: 'rgba(74,158,110,0.21)'  },
 }
 const CT_LABELS = { cliente:'cliente', ambassador:'ambassador', segnalatore:'referral' }
 
@@ -31,7 +31,7 @@ const labelStyle = { fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransfo
 
 const inputStyle = {
   width: '100%', boxSizing: 'border-box',
-  background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`,
+  background: 'rgba(255,255,255,0.06)', border: `1px solid ${BORDER}`,
   borderRadius: 6, padding: '12px 14px',
   color: CREAM, fontSize: 16, letterSpacing: 0.3,
   outline: 'none', fontFamily: "'Josefin Sans', sans-serif", colorScheme: 'dark',
@@ -49,7 +49,7 @@ function BtnGold({ children, onClick, disabled, flex }) {
   return (
     <button onClick={onClick} disabled={disabled} style={{
       flex: flex || 'none', padding: '13px', borderRadius: 6,
-      background: disabled ? 'rgba(184,150,90,0.3)' : GOLD,
+      background: disabled ? 'rgba(184,150,90,0.39)' : GOLD,
       border: 'none', color: NAVY, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase',
       cursor: disabled ? 'default' : 'pointer', fontFamily: "'Josefin Sans', sans-serif", fontWeight: 600,
       WebkitTapHighlightColor: 'transparent',
@@ -62,7 +62,7 @@ function BtnGhost({ children, onClick, flex, danger, solid }) {
     <button onClick={onClick} style={{
       flex: flex || 'none', padding: '13px', borderRadius: 6,
       background: solid ? GOLD : 'transparent',
-      border: solid ? 'none' : `1px solid ${danger ? 'rgba(196,98,58,0.35)' : BORDER}`,
+      border: solid ? 'none' : `1px solid ${danger ? 'rgba(196,98,58,0.45)' : BORDER}`,
       color: solid ? NAVY : (danger ? CLAY : MUTED),
       fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase',
       fontWeight: solid ? 600 : 400,
@@ -98,7 +98,7 @@ function ProspectForm({ initial, isRete, prospects, onSave, onCancel }) {
         <label style={labelStyle}>Nome{isRete ? '' : ' Club'} *</label>
         <input style={inputStyle} value={f.name} autoCapitalize="words"
           onChange={e => { set('name', e.target.value); setError('') }}/>
-        {error ? <div style={{ fontSize: 13, color: CLAY, marginTop: 5 }}>{error}</div> : null}
+        {error ? <div style={{ fontSize: 13, color: CLAY_TEXT, marginTop: 5 }}>{error}</div> : null}
       </div>
 
       {isRete && (
@@ -304,7 +304,7 @@ function ProspectDetail({ prospect: p, prospects, onBack, onSelectProspect, onUp
           ) : referred.map(c => (
             <div key={c.id} onClick={() => onSelectProspect(c.id)} style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10,
-              padding: '11px 12px', background: 'rgba(255,255,255,0.03)', borderRadius: 6,
+              padding: '11px 12px', background: 'rgba(255,255,255,0.05)', borderRadius: 6,
               border: `1px solid ${BORDER}`, marginBottom: 8, cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
             }}>
               <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: CREAM }}>{c.name}</span>
@@ -351,7 +351,7 @@ function ProspectDetail({ prospect: p, prospects, onBack, onSelectProspect, onUp
       {/* Prospect Finder — solo club: se si ferma, lo invii come
           ibernato così non lo ricontatta in automatico */}
       {!isRete && (
-        <div style={{ background: 'rgba(184,150,90,0.08)', border: `1px solid ${GOLD}`, borderRadius: 10, padding: 16, marginBottom: 14 }}>
+        <div style={{ background: 'rgba(184,150,90,0.13)', border: `1px solid ${GOLD}`, borderRadius: 10, padding: 16, marginBottom: 14 }}>
           <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 12 }}>Prospect Finder</div>
           {p.hibernated_at ? (
             <>
@@ -447,11 +447,11 @@ export default function MobileProspects({ prospects, onUpsert, onAddActivity, on
         onOpenProspect={id => { setTab('club'); setSelectedId(id) }}/>
 
       {/* Segmented control */}
-      <div style={{ display: 'flex', background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`, borderRadius: 8, padding: 3, marginBottom: 16 }}>
+      <div style={{ display: 'flex', background: 'rgba(255,255,255,0.06)', border: `1px solid ${BORDER}`, borderRadius: 8, padding: 3, marginBottom: 16 }}>
         {[{ k:'club', label:`Club (${allClubs.filter(p => !p.hibernated_at).length})` }, { k:'rete', label:`Ambassador / Referral (${rete.length})` }].map(t => (
           <button key={t.k} onClick={() => { setTab(t.k); setShowForm(false) }} style={{
             flex: 1, padding: '10px 6px', borderRadius: 6, border: 'none',
-            background: tab === t.k ? 'rgba(184,150,90,0.18)' : 'transparent',
+            background: tab === t.k ? 'rgba(184,150,90,0.25)' : 'transparent',
             color: tab === t.k ? GOLD : MUTED, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase',
             cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif", fontWeight: tab === t.k ? 700 : 400,
             WebkitTapHighlightColor: 'transparent',
@@ -467,7 +467,7 @@ export default function MobileProspects({ prospects, onUpsert, onAddActivity, on
           </div>
           {!isRete && hibCount > 0 && (
             <button onClick={() => setShowHib(v => !v)} style={{
-              background: showHib ? 'rgba(184,150,90,0.18)' : 'transparent',
+              background: showHib ? 'rgba(184,150,90,0.25)' : 'transparent',
               border: `1px solid ${showHib ? GOLD : BORDER}`, borderRadius: 5,
               color: showHib ? GOLD : MUTED, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase',
               padding: '5px 10px', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif",
@@ -477,7 +477,7 @@ export default function MobileProspects({ prospects, onUpsert, onAddActivity, on
         </div>
         {!showForm && (
           <button onClick={() => setShowForm(true)} style={{
-            background: 'rgba(184,150,90,0.12)', border: `1px solid ${GOLD}`, borderRadius: 6,
+            background: 'rgba(184,150,90,0.17)', border: `1px solid ${GOLD}`, borderRadius: 6,
             color: GOLD, fontSize: 12, letterSpacing: 1.5, textTransform: 'uppercase', padding: '8px 14px', minHeight: 44,
             cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif", WebkitTapHighlightColor: 'transparent',
           }}>+ Nuovo</button>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import ContactActions from './ContactActions.jsx'
 import { eur2 } from './format.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, ADULT_SIZES, KIDS_SIZES } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { getAllArticles, artPieceCount, orderSubtotal, orderIVA, orderShipping, orderDiscount, orderTotal, paymentSummary, daysUntilDelivery, artDiscountApplied } from '../utils/helpers.js'
 import { paymentDue, paymentDelay, formatItalian, orderInvoices } from '../utils/payments.js'
@@ -45,7 +45,7 @@ function OrderFormCard({ order, onOrderUpdated }) {
     <>
       <button onClick={openModal} style={{
         width: '100%', marginTop: 16, display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left',
-        background: req ? 'rgba(196,98,58,0.14)' : got ? 'rgba(74,158,110,0.14)' : SURFACE,
+        background: req ? 'rgba(196,98,58,0.2)' : got ? 'rgba(74,158,110,0.2)' : SURFACE,
         border: `1px solid ${req ? 'rgba(196,98,58,0.5)' : got ? 'rgba(74,158,110,0.5)' : BORDER}`,
         borderRadius: 10, padding: '14px 16px', cursor: 'pointer', color: CREAM,
         fontFamily: "'Josefin Sans', sans-serif", WebkitTapHighlightColor: 'transparent',
@@ -83,7 +83,7 @@ function InfoRow({ label, value, valueColor, href }) {
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingBottom: 10,
-      borderBottom: '1px solid rgba(255,255,255,0.05)',
+      borderBottom: '1px solid rgba(255,255,255,0.08)',
       marginBottom: 10,
     }}>
       <span style={{ fontSize: 13, color: '#a8b8d0', letterSpacing: 1, flexShrink: 0, marginRight: 12 }}>{label}</span>
@@ -152,13 +152,13 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
         {/* Alert banner */}
         {(isOverdue || isUrgent) && (
           <div style={{
-            background: 'rgba(196,98,58,0.12)',
-            border: '1px solid rgba(196,98,58,0.35)',
+            background: 'rgba(196,98,58,0.17)',
+            border: '1px solid rgba(196,98,58,0.45)',
             borderRadius: 8,
             padding: '12px 16px',
             marginTop: 16,
             fontSize: 13,
-            color: CLAY,
+            color: CLAY_TEXT,
             lineHeight: 1.4,
           }}>
             {isOverdue
@@ -186,7 +186,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
 
         {/* Nota ordine */}
         {order.orderNote && (
-          <div style={{ background: 'rgba(184,150,90,0.1)', border: '1px solid rgba(184,150,90,0.35)', borderRadius: 10, padding: '12px 16px', marginBottom: 8 }}>
+          <div style={{ background: 'rgba(184,150,90,0.14)', border: '1px solid rgba(184,150,90,0.45)', borderRadius: 10, padding: '12px 16px', marginBottom: 8 }}>
             <div style={{ fontSize: 12, letterSpacing: 1.5, color: GOLD, marginBottom: 4 }}>NOTA ORDINE</div>
             <div style={{ fontSize: 16, color: CREAM }}>{order.orderNote}</div>
           </div>
@@ -249,7 +249,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                     {art.sp && <div style={{ fontSize: 13, color: MUTED, marginTop: 2, letterSpacing: 1 }}>{art.sp}</div>}
                     {art.notes && <div style={{ fontSize: 15, color: MUTED, marginTop: 4, fontStyle: 'italic' }}>{art.notes}</div>}
                     {artDiscountApplied(order, art) > 0 && (
-                      <div style={{ fontSize: 13, color: CLAY, marginTop: 4 }}>
+                      <div style={{ fontSize: 13, color: CLAY_TEXT, marginTop: 4 }}>
                         sconto{art.discountType !== 'importo' ? ` ${parseFloat(art.discountValue) || 0}%` : ''} · − {fmt(artDiscountApplied(order, art))}
                       </div>
                     )}
@@ -262,23 +262,23 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                         <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                           {adultEntries.map(sz => (
                             <span key={sz} style={{
-                              fontSize: 12, background: 'rgba(184,150,90,0.12)',
-                              border: '1px solid rgba(184,150,90,0.28)',
+                              fontSize: 12, background: 'rgba(184,150,90,0.17)',
+                              border: '1px solid rgba(184,150,90,0.36)',
                               borderRadius: 3, padding: '2px 6px', color: GOLD, letterSpacing: 0.5,
                             }}>{sz} · {art.sizes.adult[sz]}</span>
                           ))}
                           {kidsEntries.map(sz => (
                             <span key={`k${sz}`} style={{
-                              fontSize: 12, background: 'rgba(138,154,181,0.1)',
-                              border: '1px solid rgba(138,154,181,0.28)',
+                              fontSize: 12, background: 'rgba(138,154,181,0.14)',
+                              border: '1px solid rgba(138,154,181,0.36)',
                               borderRadius: 3, padding: '2px 6px', color: MUTED, letterSpacing: 0.5,
                             }}>{sz} · {art.sizes.kids[sz]}</span>
                           ))}
                           {uni > 0 && (
                             <span style={{
-                              fontSize: 12, background: 'rgba(74,158,110,0.12)',
-                              border: '1px solid rgba(74,158,110,0.28)',
-                              borderRadius: 3, padding: '2px 6px', color: GREEN, letterSpacing: 0.5,
+                              fontSize: 12, background: 'rgba(74,158,110,0.17)',
+                              border: '1px solid rgba(74,158,110,0.36)',
+                              borderRadius: 3, padding: '2px 6px', color: GREEN_TEXT, letterSpacing: 0.5,
                             }}>TU · {uni}</span>
                           )}
                         </div>
@@ -291,7 +291,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                   </div>
                 </div>
                 {art.delivered && (
-                  <div style={{ marginTop: 8, fontSize: 13, color: GREEN, letterSpacing: 1.5, textTransform: 'uppercase' }}>✓ Consegnato</div>
+                  <div style={{ marginTop: 8, fontSize: 13, color: GREEN_TEXT, letterSpacing: 1.5, textTransform: 'uppercase' }}>✓ Consegnato</div>
                 )}
               </div>
             ))}
@@ -314,7 +314,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
           {shipping > 0 && (
             <InfoRow label="Spese di spedizione" value={fmt(shipping)} />
           )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid rgba(184,150,90,0.2)', marginTop: 4 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid rgba(184,150,90,0.28)', marginTop: 4 }}>
             <span style={{ fontSize: 15, letterSpacing: 1.5, textTransform: 'uppercase', color: GOLD }}>Totale</span>
             <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GOLD }}>{fmt(total)}</span>
           </div>
@@ -337,7 +337,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                   alignItems: 'center',
                   marginBottom: isLast ? 0 : 12,
                   paddingBottom: isLast ? 0 : 12,
-                  borderBottom: isLast ? 'none' : '1px solid rgba(255,255,255,0.05)',
+                  borderBottom: isLast ? 'none' : '1px solid rgba(255,255,255,0.08)',
                 }}>
                   <div>
                     <div style={{ fontSize: 15, color: p.paid ? GREEN : MUTED, textTransform: 'uppercase', letterSpacing: 1 }}>
@@ -348,10 +348,10 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                       const delay = paymentDelay(order, p)
                       const late  = !p.paid && delay !== null && delay > 0
                       return (<>
-                        {due.date && <div style={{ fontSize: 13, color: late ? '#ef4444' : MUTED, marginTop: 2 }}>
+                        {due.date && <div style={{ fontSize: 13, color: late ? '#ff8585' : MUTED, marginTop: 2 }}>
                           {formatItalian(due.date)}{late ? ` · scaduto da ${delay}gg` : ''}
                         </div>}
-                        {p.paid && p.paidDate && <div style={{ fontSize: 13, color: GREEN, marginTop: 2 }}>Incassato il {p.paidDate}</div>}
+                        {p.paid && p.paidDate && <div style={{ fontSize: 13, color: GREEN_TEXT, marginTop: 2 }}>Incassato il {p.paidDate}</div>}
                       </>)
                     })()}
                     {p.method && <div style={{ fontSize: 13, color: MUTED }}>{p.method}</div>}
@@ -365,10 +365,10 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                 </div>
               )
             })}
-            <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(184,150,90,0.15)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-              <span style={{ fontSize: 15, color: GREEN }}>Pagato: {fmt(paid)}</span>
+            <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(184,150,90,0.21)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+              <span style={{ fontSize: 15, color: GREEN_TEXT }}>Pagato: {fmt(paid)}</span>
               {pending > 0 && <span style={{ fontSize: 15, color: GOLD }}>Atteso: {fmt(pending)}</span>}
-              {residual > 0 && <span style={{ fontSize: 15, color: CLAY }}>Residuo: {fmt(residual)}</span>}
+              {residual > 0 && <span style={{ fontSize: 15, color: CLAY_TEXT }}>Residuo: {fmt(residual)}</span>}
             </div>
           </div>
         )}

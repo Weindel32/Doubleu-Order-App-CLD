@@ -80,7 +80,7 @@ export default function DatePicker({ value, onChange, label, placeholder = 'Sele
             {years.map(y => (
               <button key={y} onClick={() => setViewYear(y)}
                 style={{ padding: '3px 10px', borderRadius: 3, border: `1px solid ${y === viewYear ? GOLD : BORDER}`,
-                  background: y === viewYear ? 'rgba(184,150,90,0.2)' : 'transparent',
+                  background: y === viewYear ? 'rgba(184,150,90,0.28)' : 'transparent',
                   color: y === viewYear ? GOLD : MUTED, cursor: 'pointer', fontSize: pfs(10) }}>{y}</button>
             ))}
           </div>
@@ -96,7 +96,7 @@ export default function DatePicker({ value, onChange, label, placeholder = 'Sele
               return (
                 <button key={day} onClick={() => selectDay(day)}
                   style={{ padding: '6px 2px', borderRadius: 4, border: 'none', cursor: 'pointer', textAlign: 'center', fontSize: pfs(12),
-                    fontWeight: isSel ? 700 : 400, background: isSel ? GOLD : isTod ? 'rgba(184,150,90,0.15)' : 'transparent',
+                    fontWeight: isSel ? 700 : 400, background: isSel ? GOLD : isTod ? 'rgba(184,150,90,0.21)' : 'transparent',
                     color: isSel ? '#1a2744' : isTod ? GOLD : CREAM }}>{day}</button>
               )
             })}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, LOSS_REASONS } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, LOSS_REASONS, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import { orderTotal } from '../utils/helpers.js'
 import { buildQuotePdf, quotePdfName } from '../utils/pdfQuote.js'
@@ -8,7 +8,7 @@ import NegotiationModal from '../components/NegotiationModal.jsx'
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import { stageOf } from '../utils/negotiation.js'
 
-const RED = '#ef4444'
+const RED = '#ff8585'
 
 // ── Modale: scegli il motivo per cui il preventivo è andato perso ──
 function LostReasonModal({ quote, onConfirm, onClose }) {
@@ -30,7 +30,7 @@ function LostReasonModal({ quote, onConfirm, onClose }) {
               padding: '8px 14px', borderRadius: 4, cursor: 'pointer',
               fontSize: 11, letterSpacing: 0.5,
               border: `1px solid ${reason === r ? CLAY : BORDER}`,
-              background: reason === r ? 'rgba(196,98,58,0.15)' : 'transparent',
+              background: reason === r ? 'rgba(196,98,58,0.21)' : 'transparent',
               color: reason === r ? CLAY : MUTED,
               fontFamily: "'Josefin Sans',sans-serif",
             }}>{r}</button>
@@ -132,7 +132,7 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
 
   const isLostTab = tab === 'persi'
   const isStandbyTab = tab === 'standby'
-  const BLUE = '#7aaee8'
+  const BLUE = '#8fbcf0'
 
   return (
     <div>
@@ -206,7 +206,7 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
                   <td style={{ ...s.td, fontSize: 11, color: MUTED }}>{o.date || '—'}</td>
                   {isLostTab ? (
                     <td style={{ ...s.td }}>
-                      <span style={{ display: 'inline-block', padding: '4px 11px', borderRadius: 3, fontSize: 11, letterSpacing: 0.5, background: 'rgba(239,68,68,0.1)', color: RED, border: '1px solid rgba(239,68,68,0.3)' }}>
+                      <span style={{ display: 'inline-block', padding: '4px 11px', borderRadius: 3, fontSize: 11, letterSpacing: 0.5, background: 'rgba(239,68,68,0.14)', color: RED, border: '1px solid rgba(239,68,68,0.39)' }}>
                         {o.lostReason || 'Non specificato'}
                       </span>
                       {o.lostDate && <div style={{ fontSize: 10, color: MUTED, marginTop: 4 }}>{o.lostDate}</div>}
@@ -228,41 +228,41 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                       {isLostTab ? (
                         <>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(74,158,110,0.4)`, background: 'rgba(74,158,110,0.08)', color: GREEN, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(74,158,110,0.52)`, background: 'rgba(74,158,110,0.13)', color: GREEN_TEXT, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => onRestoreQuote(o.id)}>↩ Ripristina</button>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(196,98,58,0.4)`, background: 'rgba(196,98,58,0.08)', color: CLAY, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(196,98,58,0.52)`, background: 'rgba(196,98,58,0.13)', color: CLAY_TEXT, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => openPDF(o)}>PDF</button>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: '1px solid rgba(239,68,68,0.3)', background: 'rgba(239,68,68,0.06)', color: RED, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: '1px solid rgba(239,68,68,0.39)', background: 'rgba(239,68,68,0.1)', color: RED, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => onDelete(o.id)} title="Elimina definitivamente">✕</button>
                         </>
                       ) : isStandbyTab ? (
                         <>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(90,130,184,0.4)`, background: 'rgba(90,130,184,0.08)', color: BLUE, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(90,130,184,0.52)`, background: 'rgba(90,130,184,0.13)', color: BLUE, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => onRestoreFromStandby(o.id)}>↩ Riattiva</button>
                           <button style={{ ...btnGoldStyle, padding: '7px 13px', fontSize: 10 }}
                             onClick={() => { setEditOrder(o); setView('newQuote') }}>Modifica</button>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(196,98,58,0.4)`, background: 'rgba(196,98,58,0.08)', color: CLAY, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(196,98,58,0.52)`, background: 'rgba(196,98,58,0.13)', color: CLAY_TEXT, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => openPDF(o)}>PDF</button>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: '1px solid rgba(239,68,68,0.35)', background: 'rgba(239,68,68,0.08)', color: RED, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: '1px solid rgba(239,68,68,0.45)', background: 'rgba(239,68,68,0.13)', color: RED, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => setLostModal(o)} title="Il preventivo non è diventato ordine">Perso</button>
-                          <button style={{ padding: '6px 9px', fontSize: 13, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: MUTED, borderRadius: 3, cursor: 'pointer', opacity: 0.75 }}
+                          <button style={{ padding: '6px 9px', fontSize: 13, border: '1px solid rgba(255,255,255,0.13)', background: 'transparent', color: MUTED, borderRadius: 3, cursor: 'pointer', opacity: 0.75 }}
                             onClick={() => onDelete(o.id)} title="Elimina definitivamente">🗑</button>
                         </>
                       ) : (
                         <>
                           <button style={{ ...btnGoldStyle, padding: '7px 13px', fontSize: 10 }}
                             onClick={() => { setEditOrder(o); setView('newQuote') }}>Modifica</button>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(196,98,58,0.4)`, background: 'rgba(196,98,58,0.08)', color: CLAY, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(196,98,58,0.52)`, background: 'rgba(196,98,58,0.13)', color: CLAY_TEXT, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => openPDF(o)}>PDF</button>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(184,150,90,0.4)`, background: 'rgba(184,150,90,0.08)', color: GOLD, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(184,150,90,0.52)`, background: 'rgba(184,150,90,0.13)', color: GOLD, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => setNegModal(o)} title="Stato della trattativa e condizioni concordate">Trattativa</button>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(74,158,110,0.4)`, background: 'rgba(74,158,110,0.08)', color: GREEN, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(74,158,110,0.52)`, background: 'rgba(74,158,110,0.13)', color: GREEN_TEXT, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => onConvertToOrder(o)}>→ Ordine</button>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(90,130,184,0.4)`, background: 'rgba(90,130,184,0.08)', color: BLUE, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: `1px solid rgba(90,130,184,0.52)`, background: 'rgba(90,130,184,0.13)', color: BLUE, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => setStandbyModal(o)} title="In attesa per un fattore esterno, non ora">Standby</button>
-                          <button style={{ padding: '7px 13px', fontSize: 10, border: '1px solid rgba(239,68,68,0.35)', background: 'rgba(239,68,68,0.08)', color: RED, borderRadius: 3, cursor: 'pointer' }}
+                          <button style={{ padding: '7px 13px', fontSize: 10, border: '1px solid rgba(239,68,68,0.45)', background: 'rgba(239,68,68,0.13)', color: RED, borderRadius: 3, cursor: 'pointer' }}
                             onClick={() => setLostModal(o)} title="Il preventivo non è diventato ordine">Perso</button>
-                          <button style={{ padding: '6px 9px', fontSize: 13, border: '1px solid rgba(255,255,255,0.08)', background: 'transparent', color: MUTED, borderRadius: 3, cursor: 'pointer', opacity: 0.75 }}
+                          <button style={{ padding: '6px 9px', fontSize: 13, border: '1px solid rgba(255,255,255,0.13)', background: 'transparent', color: MUTED, borderRadius: 3, cursor: 'pointer', opacity: 0.75 }}
                             onClick={() => onDelete(o.id)} title="Elimina definitivamente">🗑</button>
                         </>
                       )}

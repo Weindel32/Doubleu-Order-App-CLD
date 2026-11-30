@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, WHITE } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, WHITE, CLAY_TEXT } from '../tokens.js'
 
 export default function Login() {
   const [email, setEmail]       = useState('')
@@ -79,7 +79,7 @@ export default function Login() {
 
         {/* Login card */}
         <div style={{
-          background: 'rgba(255,255,255,0.04)',
+          background: 'rgba(255,255,255,0.06)',
           border: `1px solid ${BORDER}`,
           borderRadius: 12,
           padding: '36px 32px',
@@ -115,7 +115,7 @@ export default function Login() {
                 placeholder="marco@doubleutennis.com"
                 style={{
                   width: '100%',
-                  background: 'rgba(255,255,255,0.05)',
+                  background: 'rgba(255,255,255,0.08)',
                   border: `1px solid ${BORDER}`,
                   borderRadius: 4,
                   padding: '12px 16px',
@@ -147,7 +147,7 @@ export default function Login() {
                 placeholder="••••••••"
                 style={{
                   width: '100%',
-                  background: 'rgba(255,255,255,0.05)',
+                  background: 'rgba(255,255,255,0.08)',
                   border: `1px solid ${BORDER}`,
                   borderRadius: 4,
                   padding: '12px 16px',
@@ -162,8 +162,8 @@ export default function Login() {
 
             {notice && (
               <div style={{
-                background: 'rgba(184,150,90,0.12)',
-                border: `1px solid rgba(184,150,90,0.4)`,
+                background: 'rgba(184,150,90,0.17)',
+                border: `1px solid rgba(184,150,90,0.52)`,
                 borderRadius: 6,
                 padding: '10px 14px',
                 color: CREAM,
@@ -178,11 +178,11 @@ export default function Login() {
 
             {error && (
               <div style={{
-                background: 'rgba(196,98,58,0.15)',
-                border: `1px solid rgba(196,98,58,0.4)`,
+                background: 'rgba(196,98,58,0.21)',
+                border: `1px solid rgba(196,98,58,0.52)`,
                 borderRadius: 6,
                 padding: '10px 14px',
-                color: CLAY,
+                color: CLAY_TEXT,
                 fontSize: 12,
                 marginBottom: 20,
                 textAlign: 'center',
@@ -197,7 +197,7 @@ export default function Login() {
               style={{
                 width: '100%',
                 padding: '14px',
-                background: loading ? 'rgba(184,150,90,0.4)' : CLAY,
+                background: loading ? 'rgba(184,150,90,0.52)' : CLAY,
                 border: 'none',
                 borderRadius: 4,
                 color: WHITE,
@@ -240,7 +240,7 @@ export default function Login() {
           marginTop: 24,
           fontSize: 9,
           letterSpacing: 2,
-          color: 'rgba(255,255,255,0.2)',
+          color: 'rgba(255,255,255,0.28)',
         }}>
           MADE IN ITALY · PREMIUM CLUBWEAR
         </div>

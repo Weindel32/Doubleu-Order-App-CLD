@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, ADULT_SIZES, KIDS_SIZES, CATEGORIES } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, ADULT_SIZES, KIDS_SIZES, CATEGORIES, CLAY_TEXT } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import SpAutocomplete from './SpAutocomplete.jsx'
 import DatePicker from './DatePicker.jsx'
@@ -189,7 +189,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
             <button key={t.k} onClick={() => chooseTarget(t.k)}
               style={{ padding: '6px 14px', borderRadius: 3, cursor: 'pointer', fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase',
                 border: `1px solid ${target === t.k ? GOLD : BORDER}`,
-                background: target === t.k ? 'rgba(184,150,90,0.15)' : 'transparent',
+                background: target === t.k ? 'rgba(184,150,90,0.21)' : 'transparent',
                 color: target === t.k ? GOLD : MUTED }}>
               {t.label}
             </button>
@@ -261,7 +261,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
           <div onClick={toggleGift}
             style={{ width: 40, height: 22, borderRadius: 11, position: 'relative', flexShrink: 0, cursor: 'pointer',
-              background: form.omaggio ? CLAY : 'rgba(255,255,255,0.12)', transition: 'background 0.2s' }}>
+              background: form.omaggio ? CLAY : 'rgba(255,255,255,0.17)', transition: 'background 0.2s' }}>
             <div style={{ position: 'absolute', top: 3, left: form.omaggio ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: 'white', transition: 'left 0.2s' }}/>
           </div>
           <span style={{ fontSize: 13, color: form.omaggio ? CLAY : MUTED }}>
@@ -297,7 +297,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
           <div onClick={() => { if (!forcedReturn) set('return_required', !form.return_required) }}
             style={{ width: 40, height: 22, borderRadius: 11, position: 'relative', flexShrink: 0,
               cursor: forcedReturn ? 'not-allowed' : 'pointer', opacity: forcedReturn ? 0.6 : 1,
-              background: mustReturn ? GREEN : 'rgba(255,255,255,0.12)', transition: 'background 0.2s' }}>
+              background: mustReturn ? GREEN : 'rgba(255,255,255,0.17)', transition: 'background 0.2s' }}>
             <div style={{ position: 'absolute', top: 3, left: mustReturn ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: 'white', transition: 'left 0.2s' }}/>
           </div>
           <span style={{ fontSize: 12, color: mustReturn ? GREEN : MUTED }}>
@@ -336,7 +336,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
             const label = [it.sp, it.description, it.color, it.size, it.quantity > 1 ? `×${it.quantity}` : null]
               .filter(Boolean).join(' ')
             return (
-            <div key={it._key} style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${BORDER}`, borderLeft: `3px solid ${outCfg.color}`, borderRadius: 8, overflow: 'hidden' }}>
+            <div key={it._key} style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, borderLeft: `3px solid ${outCfg.color}`, borderRadius: 8, overflow: 'hidden' }}>
 
               {/* Intestazione riga: sempre visibile, click per espandere */}
               <div onClick={() => toggleExpanded(it._key)}
@@ -350,7 +350,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
                   {it.revision_requested && (
                     <span title="Richiede modifiche" style={{ fontSize: 11, letterSpacing: 1, padding: '2px 8px', borderRadius: 2,
-                      color: '#e8c96e', background: 'rgba(232,201,110,0.12)', border: '1px solid rgba(232,201,110,0.35)' }}>
+                      color: '#f0d47e', background: 'rgba(232,201,110,0.12)', border: '1px solid rgba(232,201,110,0.35)' }}>
                       ✎ DA RIVEDERE
                     </span>
                   )}
@@ -359,8 +359,8 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
                     title="Rimuovi riga"
                     style={{ padding: '7px 13px', borderRadius: 4, fontSize: 16, lineHeight: 1, marginLeft: 4,
                       cursor: form.items.length === 1 ? 'not-allowed' : 'pointer',
-                      background: 'transparent', border: '1px solid rgba(196,98,58,0.35)',
-                      color: CLAY, opacity: form.items.length === 1 ? 0.35 : 1 }}>×</button>
+                      background: 'transparent', border: '1px solid rgba(196,98,58,0.45)',
+                      color: CLAY_TEXT, opacity: form.items.length === 1 ? 0.35 : 1 }}>×</button>
                 </div>
               </div>
 
@@ -455,8 +455,8 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
                         <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, cursor: 'pointer' }}>
                           <input type="checkbox" checked={!!it.revision_requested}
                             onChange={e => setItem(i, 'revision_requested', e.target.checked)}
-                            style={{ cursor: 'pointer', accentColor: '#e8c96e' }}/>
-                          <span style={{ fontSize: 11, color: it.revision_requested ? '#e8c96e' : MUTED }}>
+                            style={{ cursor: 'pointer', accentColor: '#f0d47e' }}/>
+                          <span style={{ fontSize: 11, color: it.revision_requested ? '#f0d47e' : MUTED }}>
                             Richiede modifiche prima di riproporlo — a prescindere dall'esito
                           </span>
                         </label>
@@ -484,7 +484,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>VALORE AL CLUB</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: '#7aaee8' }}>{euro(priceValue, 2)}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: '#8fbcf0' }}>{euro(priceValue, 2)}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>COSTO CON SPEDIZIONE</div>

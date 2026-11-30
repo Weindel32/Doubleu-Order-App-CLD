@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { intlPhone } from '../lib/phone.js'
-import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, ADULT_SIZES, KIDS_SIZES } from '../tokens.js'
+import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { artPieceCount, orderTotal } from '../utils/helpers.js'
 import { updateOrder } from '../lib/dataService.js'
 import { askConfirm, askText } from './ConfirmDialog.jsx'
@@ -55,7 +55,7 @@ function SendCheck({ order, form, phone, email, onPreview }) {
     count('uni') && `${count('uni')} a quantità`,
   ].filter(Boolean).join(' · ')
   return (
-    <div style={{ background: 'rgba(184,150,90,0.08)', border: `1px solid rgba(184,150,90,0.35)`, borderRadius: 6, padding: '12px 14px' }}>
+    <div style={{ background: 'rgba(184,150,90,0.13)', border: `1px solid rgba(184,150,90,0.45)`, borderRadius: 6, padding: '12px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
         <div style={{ flex: 1, fontSize: pfs(10), letterSpacing: 1.5, color: GOLD, textTransform: 'uppercase' }}>Controllo prima dell'invio</div>
         <button style={btn(GOLD, true)} onClick={onPreview}>Anteprima</button>
@@ -77,7 +77,7 @@ const fmtDateTime = (iso) => iso ? new Date(iso).toLocaleString('it-IT', {
 
 const chip = (on, color = GOLD) => ({
   padding: '4px 10px', borderRadius: 3, fontSize: pfs(10), letterSpacing: 1, cursor: 'pointer',
-  border: `1px solid ${on ? color : BORDER}`, background: on ? 'rgba(184,150,90,0.14)' : 'transparent',
+  border: `1px solid ${on ? color : BORDER}`, background: on ? 'rgba(184,150,90,0.2)' : 'transparent',
   color: on ? CREAM : MUTED,
 })
 const linkBtn = {
@@ -197,9 +197,9 @@ function Setup({ order, onCreated }) {
       </div>
       <div style={{ borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}`, overflowY: 'auto', maxHeight: 340 }}>
         {base.map(l => (
-          <div key={l.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 2px', borderBottom: '1px solid rgba(255,255,255,0.05)', flexWrap: 'wrap' }}>
+          <div key={l.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 2px', borderBottom: '1px solid rgba(255,255,255,0.08)', flexWrap: 'wrap' }}>
             <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-              <div style={{ fontSize: pfs(13), color: CREAM }}>{l.description || l.category || 'Articolo'} <span style={{ color: CLAY }}>{l.color}</span></div>
+              <div style={{ fontSize: pfs(13), color: CREAM }}>{l.description || l.category || 'Articolo'} <span style={{ color: CLAY_TEXT }}>{l.color}</span></div>
               <div style={{ fontSize: pfs(10), color: MUTED }}>{[l.sp, l.kit, l.expected ? `${l.expected} pz previsti` : null].filter(Boolean).join(' · ')}</div>
             </div>
             <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
@@ -213,7 +213,7 @@ function Setup({ order, onCreated }) {
                 <button style={{ ...linkBtn, fontSize: pfs(10) }} onClick={() => toggleOpen(l.key)}>
                   {openSizes.has(l.key) ? 'Chiudi taglie' : 'Taglie disponibili'}
                 </button>
-                {excludeText(l.key) && <span style={{ color: CLAY }}>escluse: {excludeText(l.key)}</span>}
+                {excludeText(l.key) && <span style={{ color: CLAY_TEXT }}>escluse: {excludeText(l.key)}</span>}
               </div>
             )}
             {openSizes.has(l.key) && ['kids', 'adult'].filter(g => grids[l.key].includes(g)).map(g => (
@@ -239,10 +239,10 @@ function Setup({ order, onCreated }) {
       <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: pfs(12), color: MUTED, flexWrap: 'wrap' }}>
         Compilabile fino al
         <input type="date" value={expiry} onChange={e => setExpiry(e.target.value)}
-          style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, borderRadius: 4, padding: '6px 10px', color: CREAM, colorScheme: 'dark', fontSize: pfs(12) }}/>
+          style={{ background: 'rgba(255,255,255,0.08)', border: `1px solid ${BORDER}`, borderRadius: 4, padding: '6px 10px', color: CREAM, colorScheme: 'dark', fontSize: pfs(12) }}/>
         <span style={{ fontSize: pfs(10) }}>{expiry ? '' : 'nessuna scadenza'}</span>
       </label>
-      {err && <div style={{ color: CLAY, fontSize: pfs(12) }}>{err}</div>}
+      {err && <div style={{ color: CLAY_TEXT, fontSize: pfs(12) }}>{err}</div>}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
         <button style={btn(MUTED, false)} onClick={openPreview}>Anteprima</button>
         <button style={btn(GOLD, false)} disabled={busy} onClick={create}>{busy ? 'Creazione…' : 'Crea link per il cliente'}</button>
@@ -263,7 +263,7 @@ function SentLog({ log }) {
     <div style={{ marginBottom: 12 }}>
       {shown.map((e, i) => (
         <div key={i} style={{ fontSize: pfs(11), color: CREAM, lineHeight: 1.6 }}>
-          <span style={{ color: GREEN }}>✓</span> {SEND_CHANNEL_LABEL[e.channel] || e.channel}{e.to ? ` a ${e.to}` : ''}
+          <span style={{ color: GREEN_TEXT }}>✓</span> {SEND_CHANNEL_LABEL[e.channel] || e.channel}{e.to ? ` a ${e.to}` : ''}
           <span style={{ color: MUTED }}> · {fmtDateTime(e.at)}</span>
         </div>
       ))}
@@ -304,13 +304,13 @@ function LinkBox({ order, form, onChange, onPreview }) {
   return (
     <>
     {firstSend && <SendCheck order={order} form={form} phone={phone} email={email} onPreview={onPreview}/>}
-    <div style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`, borderRadius: 6, padding: 12 }}>
+    <div style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${BORDER}`, borderRadius: 6, padding: 12 }}>
       <div style={{ fontSize: pfs(11), color: GOLD, wordBreak: 'break-all', marginBottom: 8 }}>{url}</div>
       <SentLog log={form.sent_log}/>
       <label style={{ display: 'block', fontSize: pfs(10), letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 6 }}>Invia al numero</label>
       <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)}
         placeholder="es. 333 123 4567 oppure +41 79…"
-        style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, borderRadius: 4, padding: '10px 12px', color: CREAM, fontSize: pfs(16), marginBottom: 10, outline: 'none' }}/>
+        style={{ width: '100%', background: 'rgba(255,255,255,0.08)', border: `1px solid ${BORDER}`, borderRadius: 4, padding: '10px 12px', color: CREAM, fontSize: pfs(16), marginBottom: 10, outline: 'none' }}/>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <a style={{ ...btn(GREEN, validPhone), textDecoration: 'none' }} href={whatsappHref(order, url, phone)} target="_blank" rel="noreferrer" onClick={() => log('whatsapp', phone)}>WhatsApp</a>
         <a style={{ ...btn(GREEN, false), textDecoration: 'none' }} href={smsHref(order, url, phone)} onClick={() => log('sms', phone)}>SMS</a>
@@ -318,7 +318,7 @@ function LinkBox({ order, form, onChange, onPreview }) {
       <label style={{ display: 'block', fontSize: pfs(10), letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', margin: '14px 0 6px' }}>Invia all'email</label>
       <input type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}
         placeholder="es. segreteria@tennisclub.it"
-        style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, borderRadius: 4, padding: '10px 12px', color: CREAM, fontSize: pfs(16), marginBottom: 10, outline: 'none' }}/>
+        style={{ width: '100%', background: 'rgba(255,255,255,0.08)', border: `1px solid ${BORDER}`, borderRadius: 4, padding: '10px 12px', color: CREAM, fontSize: pfs(16), marginBottom: 10, outline: 'none' }}/>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
         <button style={btn(GOLD, validEmail && mail.state !== 'sending')} disabled={!validEmail || mail.state === 'sending'} onClick={sendMail}>
           {mail.state === 'sending' ? 'Invio…' : mail.state === 'sent' ? 'Invia di nuovo' : 'Invia email'}
@@ -353,9 +353,9 @@ function Comparison({ order, form }) {
         const n = linePieces(l, form.sizes)
         const cur = arts[l.kitIndex]?.[l.articleIndex]
         return (
-          <div key={l.key} style={{ padding: '10px 2px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+          <div key={l.key} style={{ padding: '10px 2px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-              <div style={{ fontSize: pfs(13), color: CREAM }}>{l.description || l.category} <span style={{ color: CLAY }}>{l.color}</span></div>
+              <div style={{ fontSize: pfs(13), color: CREAM }}>{l.description || l.category} <span style={{ color: CLAY_TEXT }}>{l.color}</span></div>
               <div style={{ fontSize: pfs(13), color: l.expected && n !== l.expected ? CLAY : GOLD, whiteSpace: 'nowrap' }}>
                 {n} pz{l.expected ? <span style={{ color: MUTED, fontSize: pfs(10) }}> / {l.expected}</span> : null}
               </div>
@@ -479,8 +479,8 @@ export default function OrderFormModal({ order, form: initialForm, onClose, onFo
                 l'attesa in una riga, poi le taglie da applicare. I comandi
                 rari stanno nella riga in fondo. */}
             {form.change_request && (
-              <div style={{ background: 'rgba(196,98,58,0.12)', border: '1px solid rgba(196,98,58,0.4)', borderRadius: 6, padding: '12px 14px' }}>
-                <div style={{ fontSize: pfs(10), letterSpacing: 1.5, color: CLAY, textTransform: 'uppercase', marginBottom: 6 }}>
+              <div style={{ background: 'rgba(196,98,58,0.17)', border: '1px solid rgba(196,98,58,0.52)', borderRadius: 6, padding: '12px 14px' }}>
+                <div style={{ fontSize: pfs(10), letterSpacing: 1.5, color: CLAY_TEXT, textTransform: 'uppercase', marginBottom: 6 }}>
                   Richiesta del cliente · {fmtDateTime(form.change_requested_at)}
                 </div>
                 <div style={{ fontSize: pfs(13), color: CREAM, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{form.change_request}</div>
@@ -498,7 +498,7 @@ export default function OrderFormModal({ order, form: initialForm, onClose, onFo
                 )}
               </>
             ) : (
-              <div style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${BORDER}`, borderRadius: 6, padding: '12px 14px' }}>
+              <div style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${BORDER}`, borderRadius: 6, padding: '12px 14px' }}>
                 <div style={{ fontSize: pfs(13), color: CREAM, lineHeight: 1.6 }}>
                   {lastSendText(form) ? <>Inviato via {lastSendText(form)}</> : 'Link creato'}
                   <span style={{ color: MUTED }}>
@@ -508,7 +508,7 @@ export default function OrderFormModal({ order, form: initialForm, onClose, onFo
                 {(() => {
                   const act = formActivity(form)
                   return act && (
-                    <div style={{ fontSize: pfs(12), color: { stale: CLAY, unopened: '#e8c96e', opened: GOLD, filling: GREEN }[act.kind] || MUTED, marginTop: 6 }}>
+                    <div style={{ fontSize: pfs(12), color: { stale: CLAY, unopened: '#f0d47e', opened: GOLD, filling: GREEN }[act.kind] || MUTED, marginTop: 6 }}>
                       {act.text}<span style={{ color: MUTED }}> · {act.when}</span>
                     </div>
                   )
@@ -542,15 +542,15 @@ export default function OrderFormModal({ order, form: initialForm, onClose, onFo
             <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 12, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', fontSize: pfs(11), color: MUTED }}>
               <span style={{ flex: '1 1 220px' }}>
                 {locking
-                  ? <>Modifiche del cliente <b style={{ color: CLAY }}>bloccate</b>: ordine {order.status.toLowerCase()}.</>
+                  ? <>Modifiche del cliente <b style={{ color: CLAY_TEXT }}>bloccate</b>: ordine {order.status.toLowerCase()}.</>
                   : form.locked
-                    ? <>Modifiche del cliente <b style={{ color: CLAY }}>bloccate a mano</b>.</>
+                    ? <>Modifiche del cliente <b style={{ color: CLAY_TEXT }}>bloccate a mano</b>.</>
                     : <>Il cliente può correggere fino a IN PRODUZIONE.</>}
               </span>
               {!locking && <button style={linkBtn} disabled={busy} onClick={toggleLock}>{form.locked ? 'Sblocca' : 'Blocca ora'}</button>}
               <button style={linkBtn} onClick={copyLink}>{copied ? 'Copiato ✓' : 'Copia link'}</button>
               {status !== 'aperto' && <button style={linkBtn} onClick={() => setPreview(true)}>Anteprima</button>}
-              <button style={{ ...linkBtn, color: '#ef4444' }} disabled={busy} onClick={() => setStatus('revocato', { title: 'Revocare il link?', body: ['Il cliente non potrà più aprire il modulo. Le taglie già inviate restano visibili qui.'], confirmLabel: 'Revoca', tone: 'danger' })}>Revoca link</button>
+              <button style={{ ...linkBtn, color: '#ff8585' }} disabled={busy} onClick={() => setStatus('revocato', { title: 'Revocare il link?', body: ['Il cliente non potrà più aprire il modulo. Le taglie già inviate restano visibili qui.'], confirmLabel: 'Revoca', tone: 'danger' })}>Revoca link</button>
             </div>
             {preview && <Preview form={form} onClose={() => setPreview(false)}/>}
           </>

@@ -1,6 +1,6 @@
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
 import SampleModal, { emptyShipment, shipmentToForm } from '../components/SampleModal.jsx'
@@ -137,7 +137,7 @@ export default function Samples({
             <button key={f.k} onClick={() => setFilter(f.k)}
               style={{ padding: '6px 13px', borderRadius: 3, fontSize: 11, letterSpacing: 1.5, cursor: 'pointer',
                 border: `1px solid ${filter === f.k ? GOLD : BORDER}`,
-                background: filter === f.k ? 'rgba(184,150,90,0.12)' : 'transparent',
+                background: filter === f.k ? 'rgba(184,150,90,0.17)' : 'transparent',
                 color: filter === f.k ? GOLD : MUTED }}>
               {f.label}
             </button>
@@ -172,7 +172,7 @@ export default function Samples({
             const followUp = needsFollowUp(sh)
             return (
             <div key={sh.id} className="du-card"
-              style={{ padding: '24px 30px', background: 'rgba(255,255,255,0.03)',
+              style={{ padding: '24px 30px', background: 'rgba(255,255,255,0.05)',
                 border: `1px solid ${BORDER}`, borderLeft: `3px solid ${GOLD}`, borderRadius: 10,
                 display: 'flex', alignItems: 'center', gap: 36, flexWrap: 'wrap' }}>
 
@@ -184,10 +184,10 @@ export default function Samples({
                     {recipientLabel(sh, clients, prospects)}
                   </span>
                   {sh.prospect_id && (
-                    <span style={{ fontSize: 11, letterSpacing: 1.5, color: '#7aaee8' }}>PROSPECT</span>
+                    <span style={{ fontSize: 11, letterSpacing: 1.5, color: '#8fbcf0' }}>PROSPECT</span>
                   )}
                   {shipmentNeedsRevision(sh) && (
-                    <span style={{ fontSize: 11, letterSpacing: 1, color: '#e8c96e' }}>✎ DA RIVEDERE</span>
+                    <span style={{ fontSize: 11, letterSpacing: 1, color: '#f0d47e' }}>✎ DA RIVEDERE</span>
                   )}
                 </div>
 
@@ -207,7 +207,7 @@ export default function Samples({
                     sh.contact_name, sh.carrier,
                   ].filter(Boolean).join('  ·  ')}
                   {foreignCountryLabel(sh, clients, prospects) && (
-                    <span style={{ color: '#7aaee8' }}>
+                    <span style={{ color: '#8fbcf0' }}>
                       {'  ·  '}{foreignCountryLabel(sh, clients, prospects)}
                     </span>
                   )}
@@ -248,7 +248,7 @@ export default function Samples({
                     articolo per articolo dentro l'invio. */}
                 {onMarkReturned && returnPending(sh) && (
                   <button style={{ padding: '7px 14px', fontSize: 11, letterSpacing: 1.5, cursor: 'pointer', borderRadius: 3, textTransform: 'uppercase',
-                    background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN }}
+                    background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN_TEXT }}
                     onClick={async () => {
                       const n = (sh.items || []).length
                       const ok = await askConfirm({
@@ -268,7 +268,7 @@ export default function Samples({
                 </button>
                 <button disabled={deleting}
                   style={{ padding: '7px 16px', fontSize: 11, letterSpacing: 1.5, cursor: 'pointer', borderRadius: 3,
-                    background: 'transparent', border: '1px solid rgba(196,98,58,0.35)', color: CLAY }}
+                    background: 'transparent', border: '1px solid rgba(196,98,58,0.45)', color: CLAY_TEXT }}
                   onClick={() => handleDelete(sh)}>
                   Elimina
                 </button>

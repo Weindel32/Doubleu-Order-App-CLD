@@ -30,12 +30,23 @@ body {
   background: #1a2744;
 }
 ::-webkit-scrollbar-thumb {
-  background: #b8965a;
+  background: #d2ae6f;
   border-radius: 2px;
 }
 
 input[type=number]::-webkit-inner-spin-button,
-input[type=number]::-webkit-outer-spin-button {
+input[type=number]::-webkit-outer-spin-/* Testo d'esempio nei campi leggibile ma chiaramente diverso da un valore inserito. */
+input::placeholder, textarea::placeholder {
+  color: rgba(198,209,232,0.55);
+}
+
+/* Campo attivo ben visibile: bordo oro al posto del bordo grigio. */
+input:focus, select:focus, textarea:focus {
+  border-color: #d2ae6f !important;
+  box-shadow: 0 0 0 1px rgba(210,174,111,0.35);
+}
+
+button {
   -webkit-appearance: none;
 }
 
@@ -49,6 +60,17 @@ select option {
   color: #f5f0e8;
 }
 
+/* Testo d'esempio nei campi leggibile ma chiaramente diverso da un valore inserito. */
+input::placeholder, textarea::placeholder {
+  color: rgba(198,209,232,0.55);
+}
+
+/* Campo attivo ben visibile: bordo oro al posto del bordo grigio. */
+input:focus, select:focus, textarea:focus {
+  border-color: #d2ae6f !important;
+  box-shadow: 0 0 0 1px rgba(210,174,111,0.35);
+}
+
 button {
   font-family: 'Josefin Sans', sans-serif;
   cursor: pointer;
@@ -58,8 +80,8 @@ button {
   transition: background 0.15s, border-color 0.15s;
 }
 .du-card:hover {
-  background: rgba(255,255,255,0.06) !important;
-  border-color: rgba(184,150,90,0.4) !important;
+  background: rgba(255,255,255,0.1) !important;
+  border-color: rgba(184,150,90,0.52) !important;
 }
 
 /* Telefono: campi almeno a 16px, sotto iPhone fa zoom sulla pagina quando li

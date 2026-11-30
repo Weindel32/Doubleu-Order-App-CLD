@@ -1,4 +1,4 @@
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, CLAY_TEXT } from '../tokens.js'
 import { eur2 } from './format.js'
 import { orderTotal } from '../utils/helpers.js'
 
@@ -31,9 +31,9 @@ export default function MobileQuotes({ quotes, onSelectQuote }) {
                 {q.client}
               </div>
               <span style={{
-                fontSize: 12, letterSpacing: 1.5, color: CLAY,
-                border: '1px solid rgba(196,98,58,0.35)',
-                background: 'rgba(196,98,58,0.08)',
+                fontSize: 12, letterSpacing: 1.5, color: CLAY_TEXT,
+                border: '1px solid rgba(196,98,58,0.45)',
+                background: 'rgba(196,98,58,0.13)',
                 padding: '3px 8px', borderRadius: 3,
                 whiteSpace: 'nowrap', flexShrink: 0,
               }}>PREV.</span>
