@@ -71,7 +71,7 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
             <span style={{ opacity: 0.9, color: item.accent || undefined, display: 'inline-flex' }}><NavIcon name={item.icon}/></span>
             <span style={{ flex: 1, color: item.accent && view !== item.key ? item.accent : undefined }}>{item.label}</span>
             {item.badge && (
-              <span style={{ background: item.badgeColor || CLAY, color: 'white', borderRadius: '50%', width: 18, height: 18, fontSize: 9, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <span style={{ background: item.badgeColor || CLAY, color: 'white', borderRadius: '50%', width: 18, height: 18, fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 {item.badge}
               </span>
             )}
@@ -79,12 +79,12 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
         ))}
       </nav>
       <div style={{ marginTop: 'auto', padding: '0 24px', borderTop: `1px solid ${BORDER}`, paddingTop: 20 }}>
-        <div style={{ fontSize: 9, letterSpacing: 2, color: MUTED }}>BUILD</div>
+        <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>BUILD</div>
         <div style={{ fontSize: 11, color: GOLD, marginTop: 4 }}>v{__APP_VERSION__} · Supabase</div>
-        <button onClick={onChangePassword} style={{ marginTop: 16, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 4, color: MUTED, fontSize: 9, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
+        <button onClick={onChangePassword} style={{ marginTop: 16, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 4, color: MUTED, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
           Cambia password
         </button>
-        <button onClick={onLogout} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'rgba(196,98,58,0.14)', border: `1px solid rgba(196,98,58,0.39)`, borderRadius: 4, color: CLAY_TEXT, fontSize: 9, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
+        <button onClick={onLogout} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'rgba(196,98,58,0.14)', border: `1px solid rgba(196,98,58,0.39)`, borderRadius: 4, color: CLAY_TEXT, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
           Esci
         </button>
       </div>
@@ -443,7 +443,7 @@ export default function App() {
       <div style={{ minHeight: '100vh', background: '#1a2744', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: GOLD, letterSpacing: 6, marginBottom: 16 }}>DOUBLEU</div>
-          <div style={{ fontSize: 10, letterSpacing: 3, color: MUTED }}>CARICAMENTO...</div>
+          <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED }}>CARICAMENTO...</div>
         </div>
       </div>
     )
@@ -456,7 +456,7 @@ export default function App() {
       <div style={{ ...s.app, alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: GOLD, letterSpacing: 6, marginBottom: 16 }}>DOUBLEU</div>
-          <div style={{ fontSize: 10, letterSpacing: 3, color: MUTED }}>CARICAMENTO ORDINI...</div>
+          <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED }}>CARICAMENTO ORDINI...</div>
         </div>
       </div>
     )

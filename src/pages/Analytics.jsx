@@ -79,7 +79,7 @@ function MonthlyRevenueChart({ monthlyByYear }) {
           {years.map(year => {
             const st = getStyle(year)
             return (
-              <span key={year} style={{display:'flex', alignItems:'center', gap:5, fontSize:9, color:MUTED, letterSpacing:2}}>
+              <span key={year} style={{display:'flex', alignItems:'center', gap:5, fontSize:11, color:MUTED, letterSpacing:2}}>
                 <span style={{display:'inline-block', width:8, height:8, borderRadius:1, background:st.dot}}/>
                 {year}
               </span>
@@ -119,7 +119,7 @@ function MonthlyRevenueChart({ monthlyByYear }) {
                   )
                 })}
               </div>
-              <span style={{fontSize:8, color:MUTED, letterSpacing:1, textTransform:'uppercase'}}>{m}</span>
+              <span style={{fontSize:10, color:MUTED, letterSpacing:1, textTransform:'uppercase'}}>{m}</span>
             </div>
           )
         })}
@@ -169,7 +169,7 @@ function DonutChart({ data, title }) {
               <div style={{width:8,height:8,borderRadius:'50%',background:arc.color,flexShrink:0}}/>
               <span style={{fontSize:11,color:CREAM,flex:1}}>{arc.label}</span>
               <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:16,color:GOLD}}>{arc.val}</span>
-              <span style={{fontSize:9,color:MUTED,width:32,textAlign:'right'}}>{Math.round(arc.pct*100)}%</span>
+              <span style={{fontSize:11,color:MUTED,width:32,textAlign:'right'}}>{Math.round(arc.pct*100)}%</span>
             </div>
           ))}
         </div>
@@ -485,31 +485,31 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           <div style={{ ...s.card, border: `1px solid ${perfColor}33`, marginBottom: 24 }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
               <div>
-                <div style={{ fontSize: 9, letterSpacing: 2, color: MUTED, marginBottom: 6 }}>PERFORMANCE CONSEGNE</div>
+                <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 6 }}>PERFORMANCE CONSEGNE</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
                   <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 42, fontWeight: 300, color: perfColor, lineHeight: 1 }}>
                     {avgLabel}
                   </div>
                 </div>
-                <div style={{ fontSize: 10, color: MUTED, marginTop: 6 }}>media su {deliveryPerf.total} ordini consegnati</div>
+                <div style={{ fontSize: 11, color: MUTED, marginTop: 6 }}>media su {deliveryPerf.total} ordini consegnati</div>
               </div>
               <div style={{ display: 'flex', gap: 24 }}>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: GREEN_TEXT, lineHeight: 1 }}>{deliveryPerf.onTime}</div>
-                  <div style={{ fontSize: 9, letterSpacing: 1, color: MUTED, marginTop: 4 }}>✓ puntuali</div>
+                  <div style={{ fontSize: 11, letterSpacing: 1, color: MUTED, marginTop: 4 }}>✓ puntuali</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: CLAY_TEXT, lineHeight: 1 }}>{deliveryPerf.mild}</div>
-                  <div style={{ fontSize: 9, letterSpacing: 1, color: MUTED, marginTop: 4 }}>1–10gg ritardo</div>
+                  <div style={{ fontSize: 11, letterSpacing: 1, color: MUTED, marginTop: 4 }}>1–10gg ritardo</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: '#ff8585', lineHeight: 1 }}>{deliveryPerf.severe}</div>
-                  <div style={{ fontSize: 9, letterSpacing: 1, color: MUTED, marginTop: 4 }}>+10gg ritardo</div>
+                  <div style={{ fontSize: 11, letterSpacing: 1, color: MUTED, marginTop: 4 }}>+10gg ritardo</div>
                 </div>
                 {transitPerf && (
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: CREAM, lineHeight: 1 }}>{transitPerf.avg}gg</div>
-                    <div style={{ fontSize: 9, letterSpacing: 1, color: MUTED, marginTop: 4 }}>transito medio · {transitPerf.total} ord.</div>
+                    <div style={{ fontSize: 11, letterSpacing: 1, color: MUTED, marginTop: 4 }}>transito medio · {transitPerf.total} ord.</div>
                   </div>
                 )}
               </div>
@@ -520,8 +520,8 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
 
       {paymentBehaviour.length > 0 && (
         <div style={{ ...s.card, marginBottom: 24 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: MUTED, marginBottom: 4 }}>PUNTUALITA' DI PAGAMENTO</div>
-          <div style={{ fontSize: 10, color: MUTED, opacity: 0.8, marginBottom: 18 }}>
+          <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 4 }}>PUNTUALITA' DI PAGAMENTO</div>
+          <div style={{ fontSize: 11, color: MUTED, opacity: 0.8, marginBottom: 18 }}>
             A sinistra come ha pagato in passato, a destra quanto deve adesso. Sono due cose diverse.
             Il ritardo storico e' la mediana: un solo pagamento fuori scala non riscrive il giudizio.
           </div>
@@ -530,8 +530,8 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
               leggono come se parlassero dello stesso pagamento. */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 150px 210px', gap: 16, alignItems: 'end', paddingBottom: 8, borderBottom: `1px solid ${BORDER}` }}>
             <div/>
-            <div style={{ fontSize: 8, letterSpacing: 2, color: MUTED, opacity: 0.75, textAlign: 'right' }}>STORICO INCASSI</div>
-            <div style={{ fontSize: 8, letterSpacing: 2, color: MUTED, opacity: 0.75, textAlign: 'right' }}>APERTO OGGI</div>
+            <div style={{ fontSize: 10, letterSpacing: 2, color: MUTED, opacity: 0.75, textAlign: 'right' }}>STORICO INCASSI</div>
+            <div style={{ fontSize: 10, letterSpacing: 2, color: MUTED, opacity: 0.75, textAlign: 'right' }}>APERTO OGGI</div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -557,7 +557,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
                 <div key={c.name} style={{ display: 'grid', gridTemplateColumns: '1fr 150px 210px', gap: 16, alignItems: 'center', padding: '12px 0', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 17, color: CREAM, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
-                    <div style={{ fontSize: 9, color: MUTED, letterSpacing: 1, marginTop: 3 }}>{sotto}</div>
+                    <div style={{ fontSize: 11, color: MUTED, letterSpacing: 1, marginTop: 3 }}>{sotto}</div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
@@ -570,7 +570,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
                       <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 17, color: '#ff8585' }}>
                         € {c.openAmount.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
-                      <div style={{ fontSize: 9, color: '#ff8585', letterSpacing: 1, marginTop: 2 }}>scaduto da {c.openDays}gg</div>
+                      <div style={{ fontSize: 11, color: '#ff8585', letterSpacing: 1, marginTop: 2 }}>scaduto da {c.openDays}gg</div>
                     </>) : (
                       <span style={{ fontSize: 12, color: MUTED, opacity: 0.4 }}>—</span>
                     )}
@@ -581,7 +581,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           </div>
 
           {paymentBehaviour.some(c => c.suspect > 0) && (
-            <div style={{ fontSize: 9, color: CLAY_TEXT, letterSpacing: 1, marginTop: 14, lineHeight: 1.6 }}>
+            <div style={{ fontSize: 11, color: CLAY_TEXT, letterSpacing: 1, marginTop: 14, lineHeight: 1.6 }}>
               Alcune rate hanno una scadenza incoerente con la data dell'ordine — quasi sempre un anno
               digitato male. Restano fuori dal calcolo finche' non vengono corrette dal pannello
               pagamenti dell'ordine.
@@ -589,7 +589,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           )}
 
           {paymentBehaviour.some(c => c.unverified > 0) && (
-            <div style={{ fontSize: 9, color: MUTED, letterSpacing: 1, marginTop: 14, lineHeight: 1.6, opacity: 0.8 }}>
+            <div style={{ fontSize: 11, color: MUTED, letterSpacing: 1, marginTop: 14, lineHeight: 1.6, opacity: 0.8 }}>
               Gli incassi "da verificare" sono registrati, ma la loro data di pagamento vale la scadenza
               copiata dall'archivio precedente, non il giorno in cui i soldi sono arrivati: contarli
               farebbe risultare puntuali tutti i clienti, per costruzione. Si sbloccano recuperando le
@@ -613,19 +613,19 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           {label:'Soci / Shop',         value:sociShop,      color:'#8fbcf0', pct:pctSoci},
         ].map(item=>(
           <div key={item.label} style={{background:'rgba(255,255,255,0.05)',border:`1px solid ${BORDER}`,borderRadius:8,padding:'16px 20px'}}>
-            <div style={{fontSize:9,letterSpacing:2,color:MUTED,marginBottom:6}}>{item.label}</div>
+            <div style={{fontSize:11,letterSpacing:2,color:MUTED,marginBottom:6}}>{item.label}</div>
             <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:26,color:item.color,lineHeight:1}}>
               € {item.value.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}
             </div>
-            {item.pct!==undefined && <div style={{fontSize:10,color:MUTED,marginTop:4}}>{item.pct}% sul totale</div>}
+            {item.pct!==undefined && <div style={{fontSize:11,color:MUTED,marginTop:4}}>{item.pct}% sul totale</div>}
           </div>
         ))}
       </div>
       {totalRevenue>0 && (
         <div style={{marginBottom:8}}>
           <div style={{display:'flex',justifyContent:'space-between',marginBottom:6}}>
-            <span style={{fontSize:9,letterSpacing:2,color:MUTED}}>SPLIT FATTURATO</span>
-            <span style={{fontSize:9,color:MUTED}}>{pctIst}% Istituzionale · {pctSoci}% Soci/Shop</span>
+            <span style={{fontSize:11,letterSpacing:2,color:MUTED}}>SPLIT FATTURATO</span>
+            <span style={{fontSize:11,color:MUTED}}>{pctIst}% Istituzionale · {pctSoci}% Soci/Shop</span>
           </div>
           <div style={{height:8,background:'rgba(255,255,255,0.1)',borderRadius:4,overflow:'hidden',display:'flex',marginBottom:24}}>
             <div style={{width:`${pctIst}%`,background:GOLD,transition:'width 0.4s'}}/>
@@ -651,7 +651,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
                       <div style={{width:`${c.total>0?Math.round(c.ist/c.total*100):0}%`,background:GOLD}}/>
                       <div style={{width:`${c.total>0?Math.round(c.soci/c.total*100):0}%`,background:'#8fbcf0',opacity:0.7}}/>
                     </div>
-                    <span style={{fontSize:9,color:MUTED,whiteSpace:'nowrap'}}>{c.total>0?Math.round(c.soci/c.total*100):0}% Soci</span>
+                    <span style={{fontSize:11,color:MUTED,whiteSpace:'nowrap'}}>{c.total>0?Math.round(c.soci/c.total*100):0}% Soci</span>
                   </div>
                 </td>
               </tr>
@@ -693,7 +693,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
               <tbody>
                 {Object.entries(omaggioByCategory).sort((a,b)=>b[1]-a[1]).map(([cat,om])=>(
                   <tr key={cat}>
-                    <td style={s.td}><span style={{display:'inline-block',padding:'2px 8px',borderRadius:2,fontSize:9,letterSpacing:2,background:`${CAT_COLORS[cat]||CLAY}22`,color:CAT_COLORS[cat]||CLAY,border:`1px solid ${CAT_COLORS[cat]||CLAY}44`}}>{cat}</span></td>
+                    <td style={s.td}><span style={{display:'inline-block',padding:'2px 8px',borderRadius:2,fontSize:11,letterSpacing:2,background:`${CAT_COLORS[cat]||CLAY}22`,color:CAT_COLORS[cat]||CLAY,border:`1px solid ${CAT_COLORS[cat]||CLAY}44`}}>{cat}</span></td>
                     <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:20,color:CLAY_TEXT}}>{om}</td>
                     <td style={s.td}><span style={{fontSize:11,color:MUTED}}>{byCategory[cat]>0?Math.round(om/byCategory[cat]*100):0}%</span></td>
                   </tr>
@@ -790,7 +790,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
               <div key={o.id} style={{display:'flex',alignItems:'flex-start',gap:12,padding:'10px 0',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>
                 <div style={{minWidth:150}}>
                   <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:16,color:CREAM}}>{o.client}</div>
-                  <div style={{fontSize:9,color:MUTED,letterSpacing:1}}>{o.id}{o.cancelDate?` · ${o.cancelDate}`:''}</div>
+                  <div style={{fontSize:11,color:MUTED,letterSpacing:1}}>{o.id}{o.cancelDate?` · ${o.cancelDate}`:''}</div>
                 </div>
                 <div style={{flex:1,fontSize:12,color:(o.cancelReason||'').trim()?CREAM:MUTED,lineHeight:1.5}}>{(o.cancelReason||'').trim()||'Motivo non specificato'}</div>
                 <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:16,color:'#ff8585',whiteSpace:'nowrap'}}>€ {orderTotal(o).toLocaleString('it-IT',{maximumFractionDigits:0})}</div>
@@ -824,7 +824,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
               <tr key={row.description}>
                 <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:17}}>{row.description}</td>
                 <td style={{...s.td,color:MUTED,fontSize:11}}>{row.line}</td>
-                <td style={s.td}><span style={{display:'inline-block',padding:'2px 8px',borderRadius:2,fontSize:9,letterSpacing:2,background:`${CAT_COLORS[row.category]||GOLD}22`,color:CAT_COLORS[row.category]||GOLD,border:`1px solid ${CAT_COLORS[row.category]||GOLD}44`}}>{row.category}</span></td>
+                <td style={s.td}><span style={{display:'inline-block',padding:'2px 8px',borderRadius:2,fontSize:11,letterSpacing:2,background:`${CAT_COLORS[row.category]||GOLD}22`,color:CAT_COLORS[row.category]||GOLD,border:`1px solid ${CAT_COLORS[row.category]||GOLD}44`}}>{row.category}</span></td>
                 <td style={{...s.td,textAlign:'center'}}>{row.orders.size}</td>
                 <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:GOLD}}>{row.pieces}</td>
                 <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:row.omaggio>0?CLAY:MUTED}}>{row.omaggio>0?row.omaggio:'—'}</td>

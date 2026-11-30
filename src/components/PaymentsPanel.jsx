@@ -232,7 +232,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
           )}
         </div>
         {(value.dueMode === 'consegna' || value.dueMode === 'ordine') && (
-          <div style={{ fontSize: 9, color: MUTED, letterSpacing: 1, marginTop: 8 }}>
+          <div style={{ fontSize: 11, color: MUTED, letterSpacing: 1, marginTop: 8 }}>
             {preview.date
               ? `Scade il ${formatItalian(preview.date)}${preview.estimated ? ' — stima sulla consegna prevista, si ricalcola alla consegna reale' : ''}`
               : value.dueMode === 'ordine'
@@ -258,13 +258,13 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
       {negTerms && (
         <div style={{ background:'rgba(74,158,110,0.1)', border:`1px solid rgba(74,158,110,0.39)`, borderRadius:8, padding:'14px 16px', marginBottom:20, display:'flex', alignItems:'center', justifyContent:'space-between', gap:16, flexWrap:'wrap' }}>
           <div>
-            <div style={{ fontSize:9, letterSpacing:2, color:GREEN_TEXT, marginBottom:3 }}>CONDIZIONI CONCORDATE NELLA TRATTATIVA</div>
+            <div style={{ fontSize:11, letterSpacing:2, color:GREEN_TEXT, marginBottom:3 }}>CONDIZIONI CONCORDATE NELLA TRATTATIVA</div>
             <div style={{ fontSize:11, color:MUTED }}>
               {Number(negotiation.depositPct) > 0 ? `Acconto ${negotiation.depositPct}%` : 'Nessun acconto'}
               {(negotiation.installments || []).filter(r => Number(r.pct) > 0).map(r => ` · ${r.pct}% a ${r.days} gg dalla consegna`).join('')}
             </div>
           </div>
-          <button style={{ ...btnGoldStyle, padding:'8px 18px', fontSize:9 }} onClick={applyNegotiation}>
+          <button style={{ ...btnGoldStyle, padding:'8px 18px', fontSize:11 }} onClick={applyNegotiation}>
             Applica condizioni
           </button>
         </div>
@@ -273,7 +273,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
       {canApplyTerms && (
         <div style={{ background:'rgba(184,150,90,0.1)', border:`1px solid rgba(184,150,90,0.33)`, borderRadius:8, padding:'14px 16px', marginBottom:20, display:'flex', alignItems:'center', justifyContent:'space-between', gap:16, flexWrap:'wrap' }}>
           <div>
-            <div style={{ fontSize:9, letterSpacing:2, color:GOLD, marginBottom:3 }}>CONDIZIONI DEL CLIENTE</div>
+            <div style={{ fontSize:11, letterSpacing:2, color:GOLD, marginBottom:3 }}>CONDIZIONI DEL CLIENTE</div>
             <div style={{ fontSize:11, color:MUTED }}>
               {depositPct > 0
                 ? `Acconto ${depositPct}%`
@@ -290,7 +290,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
               })()}
             </div>
           </div>
-          <button style={{ ...btnGoldStyle, padding:'8px 18px', fontSize:9 }} onClick={applyClientTerms}>
+          <button style={{ ...btnGoldStyle, padding:'8px 18px', fontSize:11 }} onClick={applyClientTerms}>
             Applica
           </button>
         </div>
@@ -301,7 +301,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
         if (!dev) return null
         return (
           <div style={{ background: 'rgba(196,98,58,0.13)', border: `1px solid rgba(196,98,58,0.39)`, borderRadius: 8, padding: '14px 16px', marginBottom: 20 }}>
-            <div style={{ fontSize: 9, letterSpacing: 2, color: CLAY_TEXT, marginBottom: 4 }}>DIVERSO DALLE CONDIZIONI CONCORDATE</div>
+            <div style={{ fontSize: 11, letterSpacing: 2, color: CLAY_TEXT, marginBottom: 4 }}>DIVERSO DALLE CONDIZIONI CONCORDATE</div>
             <div style={{ fontSize: 11, color: MUTED, lineHeight: 1.6 }}>
               Con questo cliente e' concordato un acconto del {dev.expected}%, qui e' {dev.actual}% ({dev.reason}).
               Nessun problema se e' una scelta: l'avviso serve solo a non derogare per distrazione.
@@ -314,8 +314,8 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
       {setShipping && (
         <div style={{ background: 'rgba(184,150,90,0.1)', border: `1px solid rgba(184,150,90,0.28)`, borderRadius: 8, padding: '14px 16px', marginBottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div>
-            <div style={{ fontSize: 9, letterSpacing: 2, color: MUTED, marginBottom: 2 }}>SPESE DI SPEDIZIONE</div>
-            <div style={{ fontSize: 10, color: MUTED, opacity: 0.8 }}>Si sommano al totale. Lascia vuoto o 0 per spedizione gratuita.</div>
+            <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 2 }}>SPESE DI SPEDIZIONE</div>
+            <div style={{ fontSize: 11, color: MUTED, opacity: 0.8 }}>Si sommano al totale. Lascia vuoto o 0 per spedizione gratuita.</div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 16, color: GOLD }}>€</span>
@@ -340,7 +340,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
             { label: 'Residuo',        value: residual,      color: residual > 0 ? CLAY : MUTED },
           ].map(item => (
             <div key={item.label} style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, borderRadius: 8, padding: '12px 16px' }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: MUTED, marginBottom: 6 }}>{item.label}</div>
+              <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 6 }}>{item.label}</div>
               <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: item.color }}>
                 € {item.value.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
@@ -379,7 +379,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
             if (editingId === p.id && editP) {
               return (
                 <div key={p.id} style={{ padding: '12px 0', borderBottom: `1px solid rgba(255,255,255,0.08)` }}>
-                  <div style={{ fontSize: 9, letterSpacing: 2, color: MUTED, marginBottom: 10 }}>MODIFICA PAGAMENTO</div>
+                  <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 10 }}>MODIFICA PAGAMENTO</div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 10 }}>
                     <div>
                       <label style={s.label}>Tipo</label>
@@ -417,8 +417,8 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
                         style={{ accentColor: GREEN }} />
                       Già pagato
                     </label>
-                    <button style={{ ...btnGoldStyle, padding: '7px 18px', fontSize: 9 }} onClick={saveEdit}>Salva</button>
-                    <button style={{ ...btnStyle, padding: '7px 18px', fontSize: 9 }} onClick={cancelEdit}>Annulla</button>
+                    <button style={{ ...btnGoldStyle, padding: '7px 18px', fontSize: 11 }} onClick={saveEdit}>Salva</button>
+                    <button style={{ ...btnStyle, padding: '7px 18px', fontSize: 11 }} onClick={cancelEdit}>Annulla</button>
                   </div>
                 </div>
               )
@@ -429,8 +429,8 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
               const start = splitting.firstDate ? new Date(`${splitting.firstDate}T00:00:00`) : null
               return (
                 <div key={p.id} style={{ padding: '16px', marginBottom: 10, background: 'rgba(184,150,90,0.1)', border: `1px solid rgba(184,150,90,0.39)`, borderRadius: 8 }}>
-                  <div style={{ fontSize: 9, letterSpacing: 2, color: GOLD, marginBottom: 4 }}>RATEIZZA · {TYPE_LABELS[p.type]} € {(parseFloat(p.amount)||0).toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}</div>
-                  <div style={{ fontSize: 10, color: MUTED, opacity: 0.8, marginBottom: 14 }}>
+                  <div style={{ fontSize: 11, letterSpacing: 2, color: GOLD, marginBottom: 4 }}>RATEIZZA · {TYPE_LABELS[p.type]} € {(parseFloat(p.amount)||0).toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+                  <div style={{ fontSize: 11, color: MUTED, opacity: 0.8, marginBottom: 14 }}>
                     La rata viene sostituita da piu' tranche a date fisse. L'ordine resta segnato come dilazionato.
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 12 }}>
@@ -463,8 +463,8 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
                     })}
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button style={{ ...btnGoldStyle, padding: '7px 18px', fontSize: 9 }} onClick={confirmSplit} disabled={!splitting.firstDate}>Conferma</button>
-                    <button style={{ ...btnStyle(false), padding: '7px 18px', fontSize: 9 }} onClick={() => setSplitting(null)}>Annulla</button>
+                    <button style={{ ...btnGoldStyle, padding: '7px 18px', fontSize: 11 }} onClick={confirmSplit} disabled={!splitting.firstDate}>Conferma</button>
+                    <button style={{ ...btnStyle(false), padding: '7px 18px', fontSize: 11 }} onClick={() => setSplitting(null)}>Annulla</button>
                   </div>
                 </div>
               )
@@ -491,7 +491,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
                   </div>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 2, fontSize: 9, letterSpacing: 2, background: tc.bg, color: tc.color, border: `1px solid ${tc.border}` }}>
+                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 2, fontSize: 11, letterSpacing: 2, background: tc.bg, color: tc.color, border: `1px solid ${tc.border}` }}>
                         {TYPE_LABELS[p.type]}
                       </span>
                       <span style={{ fontSize: 11, color: MUTED }}>
@@ -503,28 +503,28 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
                           </span>
                         )}
                       </span>
-                      {p.method && <span style={{ fontSize: 10, color: MUTED, opacity: 0.7 }}>{p.method}</span>}
-                      {p.invoiceNumber && <span style={{ fontSize: 10, color: GOLD, opacity: 0.85, letterSpacing: 0.5 }}>Fatt. {p.invoiceNumber}</span>}
+                      {p.method && <span style={{ fontSize: 11, color: MUTED, opacity: 0.7 }}>{p.method}</span>}
+                      {p.invoiceNumber && <span style={{ fontSize: 11, color: GOLD, opacity: 0.85, letterSpacing: 0.5 }}>Fatt. {p.invoiceNumber}</span>}
                       {suspect && (
-                        <span style={{ padding: '2px 8px', borderRadius: 2, fontSize: 9, letterSpacing: 1, fontWeight: 700, background: 'rgba(196,98,58,0.21)', color: CLAY_TEXT, border: `1px solid rgba(196,98,58,0.45)` }}>
+                        <span style={{ padding: '2px 8px', borderRadius: 2, fontSize: 11, letterSpacing: 1, fontWeight: 700, background: 'rgba(196,98,58,0.21)', color: CLAY_TEXT, border: `1px solid rgba(196,98,58,0.45)` }}>
                           SCADENZA DA CONTROLLARE
                         </span>
                       )}
                       {!p.paid && delay !== null && delay > 0 && (
-                        <span style={{ padding: '2px 8px', borderRadius: 2, fontSize: 9, letterSpacing: 1, fontWeight: 700, background: 'rgba(239,68,68,0.21)', color: '#ff8585', border: '1px solid rgba(239,68,68,0.45)' }}>
+                        <span style={{ padding: '2px 8px', borderRadius: 2, fontSize: 11, letterSpacing: 1, fontWeight: 700, background: 'rgba(239,68,68,0.21)', color: '#ff8585', border: '1px solid rgba(239,68,68,0.45)' }}>
                           SCADUTO DA {delay}GG
                         </span>
                       )}
                     </div>
                     {p.paid && p.paidDate && (
-                      <div style={{ fontSize: 10, color: delay !== null && delay > 0 ? CLAY : GREEN, marginTop: 3 }}>
+                      <div style={{ fontSize: 11, color: delay !== null && delay > 0 ? CLAY : GREEN, marginTop: 3 }}>
                         Incassato il {p.paidDate}
                         {delay !== null && delay > 0 && ` · ${delay}gg di ritardo`}
                         {delay !== null && delay < 0 && ` · ${Math.abs(delay)}gg di anticipo`}
                       </div>
                     )}
                     {suspect && (
-                      <div style={{ fontSize: 10, color: CLAY_TEXT, marginTop: 3, lineHeight: 1.5 }}>
+                      <div style={{ fontSize: 11, color: CLAY_TEXT, marginTop: 3, lineHeight: 1.5 }}>
                         La scadenza non e' coerente con la data dell'ordine ({order?.date || '—'}): controlla l'anno.
                         Finche' resta cosi' questa rata non conta nel rating del cliente.
                       </div>
@@ -538,7 +538,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
                   </span>
                   {!p.paid && (parseFloat(p.amount) || 0) > 0 && (
                     <button onClick={() => openSplit(p)}
-                      style={{ background: 'none', border: `1px solid ${BORDER}`, borderRadius: 3, color: MUTED, cursor: 'pointer', fontSize: 9, letterSpacing: 1, padding: '3px 8px' }}
+                      style={{ background: 'none', border: `1px solid ${BORDER}`, borderRadius: 3, color: MUTED, cursor: 'pointer', fontSize: 11, letterSpacing: 1, padding: '3px 8px' }}
                       title="Dividi questa rata in piu' tranche">
                       RATEIZZA
                     </button>
@@ -561,7 +561,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
 
       {/* Add payment form */}
       <div style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${BORDER}`, borderRadius: 8, padding: '16px' }}>
-        <div style={{ fontSize: 9, letterSpacing: 2, color: MUTED, marginBottom: 12 }}>AGGIUNGI PAGAMENTO</div>
+        <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 12 }}>AGGIUNGI PAGAMENTO</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 10 }}>
           <div>
             <label style={s.label}>Tipo</label>
@@ -599,7 +599,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
               style={{ accentColor: GREEN }} />
             Già pagato
           </label>
-          <button style={{ ...btnGoldStyle, padding: '7px 18px', fontSize: 9 }} onClick={addPayment}>
+          <button style={{ ...btnGoldStyle, padding: '7px 18px', fontSize: 11 }} onClick={addPayment}>
             + Aggiungi
           </button>
         </div>

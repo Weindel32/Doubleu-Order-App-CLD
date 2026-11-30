@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { MUTED, CREAM, BORDER } from '../tokens.js'
 import { s } from '../tokens.js'
 
-const groupLabelStyle = { fontSize: 9, letterSpacing: 2, color: MUTED, padding: '10px 14px 4px' }
+const groupLabelStyle = { fontSize: 11, letterSpacing: 2, color: MUTED, padding: '10px 14px 4px' }
 const rowStyle = { padding: '9px 14px', cursor: 'pointer', fontSize: 13, color: CREAM, display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }
 
 // Ricerca unica per nome/codice su clienti, prospect e ordini, con

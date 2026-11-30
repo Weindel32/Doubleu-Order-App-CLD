@@ -21,8 +21,8 @@ export function DraftBanner({ pendingDraft, onAccept, onDiscard }) {
         Trovata una bozza non salvata{club ? ` — ${club}` : ''}, delle {fmtTime(pendingDraft.savedAt)}.
       </div>
       <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
-        <button style={{ ...btnStyle(false), padding: '7px 16px', fontSize: 9 }} onClick={onDiscard}>Scarta</button>
-        <button style={{ ...btnStyle(true), padding: '7px 16px', fontSize: 9 }} onClick={onAccept}>Riprendi bozza</button>
+        <button style={{ ...btnStyle(false), padding: '7px 16px', fontSize: 11 }} onClick={onDiscard}>Scarta</button>
+        <button style={{ ...btnStyle(true), padding: '7px 16px', fontSize: 11 }} onClick={onAccept}>Riprendi bozza</button>
       </div>
     </div>
   )
@@ -33,7 +33,7 @@ export function DraftBanner({ pendingDraft, onAccept, onDiscard }) {
 export function SaveStatusBadge({ isDirty }) {
   return (
     <div style={{
-      display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 9, letterSpacing: 1.5,
+      display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, letterSpacing: 1.5,
       textTransform: 'uppercase', color: isDirty ? GOLD : MUTED,
     }}>
       <span style={{ width: 6, height: 6, borderRadius: '50%', background: isDirty ? GOLD : GREEN, display: 'inline-block' }} />

@@ -51,7 +51,7 @@ function Shell({ children, clientName }) {
       <div style={{ maxWidth: 640, margin: '0 auto', padding: '28px 16px 140px' }}>
         <div style={{ textAlign: 'center', marginBottom: 26 }}>
           <div style={{ fontFamily: serif, fontSize: 30, fontWeight: 600, letterSpacing: 6, color: C.ink }}>DOUBLEU</div>
-          <div style={{ fontSize: 10, letterSpacing: 3, color: C.gold, textTransform: 'uppercase', marginTop: 4 }}>Modulo taglie</div>
+          <div style={{ fontSize: 11, letterSpacing: 3, color: C.gold, textTransform: 'uppercase', marginTop: 4 }}>Modulo taglie</div>
           {clientName && <div style={{ fontFamily: serif, fontSize: 22, marginTop: 18, color: C.ink }}>{clientName}</div>}
         </div>
         {children}
@@ -113,7 +113,7 @@ function LineCard({ line, sizes, setLineSizes, readOnly }) {
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <div style={{ fontFamily: serif, fontSize: 30, lineHeight: 1, color: matches ? C.green : C.ink }}>{n}</div>
-          <div style={{ fontSize: 10, letterSpacing: 1, color: C.muted, marginTop: 3 }}>
+          <div style={{ fontSize: 11, letterSpacing: 1, color: C.muted, marginTop: 3 }}>
             {exp ? <>di {exp} previsti</> : 'pezzi'}
           </div>
         </div>
@@ -122,7 +122,7 @@ function LineCard({ line, sizes, setLineSizes, readOnly }) {
       {orderedGrids(line.grids).map(grid => (
         <div key={grid} style={{ marginTop: 10 }}>
           {line.grids.length > 1 && grid !== 'uni' && (
-            <div style={{ fontSize: 10, letterSpacing: 2, color: C.muted, textTransform: 'uppercase', marginBottom: 8 }}>
+            <div style={{ fontSize: 11, letterSpacing: 2, color: C.muted, textTransform: 'uppercase', marginBottom: 8 }}>
               {GRID_LABEL[grid]}{grid === 'kids' ? ' · anni' : ''}
             </div>
           )}

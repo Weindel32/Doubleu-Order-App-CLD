@@ -36,14 +36,14 @@ export function YearlyRevenueCard({ orders }) {
             <div style={{ height: 8, background: 'rgba(255,255,255,0.1)', borderRadius: 4, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${(data.value / maxRev) * 100}%`, background: `linear-gradient(90deg,${GOLD},${CLAY})`, borderRadius: 4, transition: 'width 0.6s' }}/>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 10, color: MUTED }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 11, color: MUTED }}>
               <span>Netto IVA {eur0(data.net)}</span>
               <span>Incassato {eur0(data.collected)}</span>
             </div>
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${BORDER}`, fontSize: 10, color: MUTED, lineHeight: 1.6 }}>
+      <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${BORDER}`, fontSize: 11, color: MUTED, lineHeight: 1.6 }}>
         Barra = valore ordini confermati (IVA e spedizione comprese) · Netto IVA = imponibile + spedizione, esclusa l'IVA · Incassato = pagamenti segnati come ricevuti, contati nell'anno in cui sono stati incassati
       </div>
     </div>

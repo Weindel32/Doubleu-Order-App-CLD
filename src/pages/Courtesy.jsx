@@ -21,7 +21,7 @@ export default function Courtesy({ onStaff }) {
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 24px' }}>
         <div style={{ maxWidth: 440, textAlign: 'center' }}>
           <div style={{ fontFamily: serif, fontSize: 40, fontWeight: 600, letterSpacing: 9, paddingLeft: 9 }}>DOUBLEU</div>
-          <div style={{ fontSize: 10, letterSpacing: 3.5, color: C.gold, textTransform: 'uppercase', marginTop: 6 }}>Area ordini club</div>
+          <div style={{ fontSize: 11, letterSpacing: 3.5, color: C.gold, textTransform: 'uppercase', marginTop: 6 }}>Area ordini club</div>
           <div style={{ width: 40, height: 1, background: C.gold, opacity: 0.5, margin: '28px auto' }}/>
           <p style={{ fontSize: 15, lineHeight: 1.7, color: C.muted, margin: 0 }}>
             Questo indirizzo è riservato ai moduli d'ordine dei club.
