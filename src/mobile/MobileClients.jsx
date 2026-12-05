@@ -3,6 +3,7 @@ import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY, CLAY_TEXT, GREE
 import { badgeStyle } from '../tokens.js'
 import { orderTotal, parseDate, isConfirmed } from '../utils/helpers.js'
 import { ordersOfClient, normalizeName } from '../lib/clientStats.js'
+import ClientWorkspace from '../components/ClientWorkspace.jsx'
 
 function fmt(n) {
   return '€' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
@@ -180,7 +181,7 @@ function NewClientForm({ onSave, onCancel }) {
   )
 }
 
-function ClientDetail({ client, orders, onBack, onSelectOrder }) {
+function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder }) {
   const clientOrders = ordersOfClient(client, orders)
   const activeOrders = clientOrders.filter(o => o.status !== 'CONSEGNATO')
   const revenue = clientOrders
@@ -240,6 +241,10 @@ function ClientDetail({ client, orders, onBack, onSelectOrder }) {
           </div>
         )}
 
+        {client.id && <ClientWorkspace clientId={client.id}
+          prospectIds={prospects.filter(p => p.client_id === client.id).map(p => p.id)}
+          orders={clientOrders}/>}
+
         {clientOrders.length > 0 && (
           <>
             <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 12 }}>Storico Ordini</div>
@@ -276,7 +281,7 @@ function mChip(active, tc) {
   }
 }
 
-export default function MobileClients({ clients, orders, onSelectOrder, onUpsertClient }) {
+export default function MobileClients({ clients, prospects = [], orders, onSelectOrder, onUpsertClient }) {
   const [selected, setSelected]   = useState(null)
   const [showForm, setShowForm]   = useState(false)
   const [search,   setSearch]     = useState('')
@@ -334,6 +339,7 @@ export default function MobileClients({ clients, orders, onSelectOrder, onUpsert
       <ClientDetail
         client={selected}
         orders={orders}
+        prospects={prospects}
         onBack={() => setSelected(null)}
         onSelectOrder={onSelectOrder}
       />

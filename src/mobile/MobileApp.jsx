@@ -99,7 +99,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
                                   onSelectQuote={setSelectedQuote} onGoToOrders={goToOrders} onGoToTab={selectTab} />}
         {tab === 'orders'    && <MobileOrders    orders={activeOrders} onSelectOrder={setSelectedOrder} filter={ordersFilter} onFilterChange={setOrdersFilter} />}
         {tab === 'quotes'    && <MobileQuotes    quotes={quotes} onSelectQuote={setSelectedQuote} />}
-        {tab === 'clients'   && <MobileClients   clients={clients} orders={orders} onSelectOrder={setSelectedOrder} onUpsertClient={onUpsertClient} />}
+        {tab === 'clients'   && <MobileClients   clients={clients} prospects={prospects} orders={orders} onSelectOrder={setSelectedOrder} onUpsertClient={onUpsertClient} />}
         {tab === 'prospects' && <MobileProspects prospects={prospects} onUpsert={onUpsertProspect} onAddActivity={onAddActivity} onSaveActivity={onSaveActivity} onDeleteActivity={onDeleteActivity} onDelete={onDeleteProspect} onSetHibernated={onSetHibernated} />}
         {tab === 'samples'   && <MobileSamples   shipments={shipments} clients={clients} prospects={prospects}
                                   onUpsert={onUpsertShipment} onDelete={onDeleteShipment}

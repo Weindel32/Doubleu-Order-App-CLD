@@ -4,6 +4,7 @@ import { s, badgeStyle, btnStyle, btnGoldStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
 import SampleTimeline from '../components/SampleTimeline.jsx'
 import CommercialHistory from '../components/CommercialHistory.jsx'
+import ClientWorkspace from '../components/ClientWorkspace.jsx'
 import ActIcon from '../components/ActIcon.jsx'
 import { OutcomeBadge } from '../components/ProspectActivities.jsx'
 import { activityLabel, doneActivities, fmtDay, actDay } from '../lib/activities.js'
@@ -803,6 +804,14 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     </button>
                   )}
                 </div>
+              )}
+
+              {/* Attivo sul cliente: schede Production Sheet e progetti
+                  Kit Builder collegati, con il link alla loro app. */}
+              {selected.id && (
+                <ClientWorkspace clientId={selected.id}
+                  prospectIds={prospects.filter(p => p.client_id === selected.id).map(p => p.id)}
+                  orders={selected.allOrders}/>
               )}
 
               {/* Campionature */}
