@@ -2,7 +2,8 @@
 // nelle altre app DOUBLEU che vivono nel progetto Supabase "doubleu-kit":
 //   - Production Sheet: schede (Scheda) del cliente (Cliente.orderAppId)
 //     o dei suoi ordini (Scheda.ordineOrderAppId);
-//   - Kit Builder: progetti (projects, data.clientRef.id) e analisi
+//   - Kit Builder: progetti (projects, data.clientRef.id, con l'ordine
+//     collegato in data.oaQuote.id) e analisi
 //     d'ordine (order_analyses, club_key "c:<id>" / "p:<id>").
 // La chiave di servizio di quel progetto resta qui, lato server (la stessa
 // di hibernate-prospect.js). Nessuna scrittura.
@@ -47,7 +48,7 @@ export default async function handler(req, res) {
     const clubKeys = [`c:${clientId}`, ...prospectIds.map(id => `p:${id}`)]
     const [psClients, kits, analyses] = await Promise.all([
       rest(`Cliente?select=id&orderAppId=in.${inList(refIds)}`, headers),
-      rest(`projects?select=id,name,created_at,status:data->>stato,projectName:data->>projectName,qty:data->>qtyEst`
+      rest(`projects?select=id,name,created_at,status:data->>stato,projectName:data->>projectName,qty:data->>qtyEst,orderCode:data->oaQuote->>id`
         + `&data->clientRef->>id=in.${inList(refIds)}&order=created_at.desc&limit=200`, headers),
       rest(`order_analyses?select=id,name,updated_at&club_key=in.${inList(clubKeys)}&order=updated_at.desc&limit=100`, headers),
     ])
@@ -68,7 +69,7 @@ export default async function handler(req, res) {
       })),
       kits: kits.map(k => ({
         id: k.id, name: k.name, projectName: k.projectName, status: k.status,
-        qty: k.qty, createdAt: k.created_at,
+        qty: k.qty, order: k.orderCode || null, createdAt: k.created_at,
       })),
       analyses: analyses.map(a => ({ id: a.id, name: a.name, updatedAt: a.updated_at })),
     })

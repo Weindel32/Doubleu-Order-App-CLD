@@ -1,7 +1,7 @@
-// "Attivo sul cliente": schede della Production Sheet, progetti del Kit
-// Builder e schede della Design Sheet collegati al cliente, con il link per
-// aprirli nella loro app.
-// In corso in evidenza, storico richiudibile sotto. Sola lettura.
+// "Attivo sul cliente": una riga per app (Production Sheet, Kit Builder,
+// Design Sheet) con cosa c'e' in corso per il cliente, l'ordine a cui e'
+// collegato e il link per aprirlo. Le app con niente in corso, ma con
+// qualcosa di chiuso, restano sotto e attenuate. Sola lettura.
 
 import { useEffect, useState } from 'react'
 import { GOLD, MUTED, CREAM, BORDER, GREEN_TEXT, s } from '../tokens.js'
@@ -45,7 +45,6 @@ function Item({ item }) {
 
 export default function ClientWorkspace({ clientId, prospectIds = [], orders = [] }) {
   const [state, setState] = useState({ loading: true, error: null, raw: null })
-  const [historyOpen, setHistoryOpen] = useState(false)
   const orderIds = orders.map(o => o.id).filter(Boolean)
   const reqKey = [clientId, prospectIds.join(','), orderIds.join(',')].join('|')
 
@@ -53,7 +52,6 @@ export default function ClientWorkspace({ clientId, prospectIds = [], orders = [
     if (!clientId) return
     let alive = true
     setState({ loading: true, error: null, raw: null })
-    setHistoryOpen(false)
     fetchClientWorkspace({ clientId, prospectIds, orderIds })
       .then(raw => { if (alive) setState({ loading: false, error: null, raw }) })
       .catch(e => { if (alive) setState({ loading: false, error: e.message, raw: null }) })
@@ -61,7 +59,7 @@ export default function ClientWorkspace({ clientId, prospectIds = [], orders = [
     // reqKey riassume clientId, prospect e ordini: rilegge solo se cambiano.
   }, [reqKey])
 
-  const { active, history } = state.raw ? buildWorkspace(state.raw, orders) : { active: [], history: [] }
+  const rows = state.raw ? buildWorkspace(state.raw, orders) : []
 
   return (
     <div style={{ marginBottom: 20 }}>
@@ -82,23 +80,11 @@ export default function ClientWorkspace({ clientId, prospectIds = [], orders = [
           {state.raw.errors?.length > 0 && (
             <div style={{ fontSize: 12, color: MUTED, marginBottom: 8 }}>Non disponibile: {state.raw.errors.join(' · ')}</div>
           )}
-          {active.length === 0
-            ? <div style={{ fontSize: 12, color: MUTED }}>Niente in corso nelle altre app.</div>
-            : <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{active.map(i => <Item key={i.key} item={i}/>)}</div>}
-
-          {history.length > 0 && (
-            <div style={{ marginTop: 12 }}>
-              <button onClick={() => setHistoryOpen(o => !o)}
-                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, color: GOLD, letterSpacing: 1, fontFamily: 'inherit' }}>
-                Storico ({history.length}) {historyOpen ? '▴' : '▾'}
-              </button>
-              {historyOpen && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10, opacity: 0.8 }}>
-                  {history.map(i => <Item key={i.key} item={i}/>)}
-                </div>
-              )}
-            </div>
-          )}
+          {rows.length === 0
+            ? <div style={{ fontSize: 12, color: MUTED }}>Niente nelle altre app per questo cliente.</div>
+            : <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {rows.map(r => <div key={r.app} style={{ opacity: r.active ? 1 : 0.6 }}><Item item={r}/></div>)}
+              </div>}
         </>
       )}
     </div>
