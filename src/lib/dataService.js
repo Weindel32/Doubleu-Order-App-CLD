@@ -59,11 +59,31 @@ export async function resolveClientId(name, fields = {}) {
   return created?.id || null
 }
 
+// La rinomina aggiorna lo stesso record: l'id resta, e con lui i
+// collegamenti di ordini, prospect, campionature e delle altre app
+// (Production Sheet, Design Sheet). Il nome scritto negli ordini è una
+// copia: si allinea, sugli ordini collegati e su quelli non ancora
+// collegati che portavano esattamente il vecchio nome.
 export async function updateClient(id, fields) {
   const safe = {}
   ;['name', ...CLIENT_FIELDS].forEach(k => { if (fields[k] !== undefined) safe[k] = fields[k] })
+  if (typeof safe.name === 'string') safe.name = safe.name.trim()
+  let oldName = null
+  if (safe.name) {
+    const { data, error: readError } = await supabase.from('clients').select('name').eq('id', id).maybeSingle()
+    if (readError) { console.error('updateClient (read):', readError); return false }
+    oldName = data?.name ?? null
+  }
   const { error } = await supabase.from('clients').update(safe).eq('id', id)
   if (error) { console.error('updateClient:', error); return false }
+  if (safe.name && oldName !== null && oldName !== safe.name) {
+    const [linked, unlinked] = await Promise.all([
+      supabase.from('orders').update({ client: safe.name }).eq('client_id', id),
+      supabase.from('orders').update({ client: safe.name }).is('client_id', null).eq('client', oldName),
+    ])
+    const orderError = linked.error || unlinked.error
+    if (orderError) { console.error('updateClient (ordini):', orderError); return false }
+  }
   return true
 }
 
@@ -76,19 +96,6 @@ export async function createClient(fields) {
 export async function linkOrderToClient(orderId, clientId) {
   const { error } = await supabase.from('orders').update({ client_id: clientId }).eq('id', orderId)
   if (error) { console.error('linkOrderToClient:', error); return false }
-  return true
-}
-
-export async function renameClient(oldName, newName, fields) {
-  const { error: e1 } = await supabase.from('orders').update({ client: newName }).eq('client', oldName)
-  if (e1) { console.error('renameClient orders:', e1); return false }
-  const safe = {}
-  CLIENT_FIELDS.forEach(k => { if (fields[k] !== undefined) safe[k] = fields[k] })
-  const { error: e2 } = await supabase.from('clients').upsert({ name: newName, ...safe }, { onConflict: 'name' })
-  if (e2) { console.error('renameClient upsert:', e2); return false }
-  if (oldName !== newName) {
-    await supabase.from('clients').delete().eq('name', oldName)
-  }
   return true
 }
 
