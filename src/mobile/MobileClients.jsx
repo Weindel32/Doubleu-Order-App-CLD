@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { orderTotal, parseDate, isConfirmed } from '../utils/helpers.js'
+import { ordersOfClient, normalizeName } from '../lib/clientStats.js'
 
 function fmt(n) {
   return '€' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
@@ -15,8 +16,8 @@ const CATEGORY_STYLE = {
 
 function getCategory(clientObj, orders) {
   if (clientObj.category_override) return clientObj.category_override
-  const revenue = orders
-    .filter(o => o.client === clientObj.name && o.status === 'CONSEGNATO')
+  const revenue = ordersOfClient(clientObj, orders)
+    .filter(o => o.status === 'CONSEGNATO')
     .reduce((s, o) => s + orderTotal(o), 0)
   if (revenue >= 4000) return 'ANCHOR'
   if (revenue >= 1000) return 'ALLIED'
@@ -180,7 +181,7 @@ function NewClientForm({ onSave, onCancel }) {
 }
 
 function ClientDetail({ client, orders, onBack, onSelectOrder }) {
-  const clientOrders = orders.filter(o => o.client === client.name)
+  const clientOrders = ordersOfClient(client, orders)
   const activeOrders = clientOrders.filter(o => o.status !== 'CONSEGNATO')
   const revenue = clientOrders
     .filter(o => o.status === 'CONSEGNATO')
@@ -285,17 +286,20 @@ export default function MobileClients({ clients, orders, onSelectOrder, onUpsert
   const [sortDir,  setSortDir]    = useState('desc')
   const [searchFocus, setSearchFocus] = useState(false)
 
-  // Merge: clients table + any client name that appears in orders but not in table
-  const clientsMap = new Map(clients.map(c => [c.name, c]))
+  // Anagrafica + i nomi degli ordini non collegati che non corrispondono a
+  // nessun cliente. Gli ordini collegati (client_id) restano del loro
+  // cliente anche se il nome scritto nell'ordine è diverso.
+  const clientsMap = new Map(clients.map(c => [normalizeName(c.name), c]))
   orders.forEach(o => {
-    if (o.client && !clientsMap.has(o.client)) {
-      clientsMap.set(o.client, { name: o.client })
+    const key = normalizeName(o.client)
+    if (o.client && !o.clientId && !clientsMap.has(key)) {
+      clientsMap.set(key, { name: o.client })
     }
   })
   const allClients = [...clientsMap.values()]
 
   const enriched = allClients.map(c => {
-    const cOrders   = orders.filter(o => o.client === c.name)
+    const cOrders   = ordersOfClient(c, orders)
     const confirmed = cOrders.filter(isConfirmed)
     const revenue   = cOrders.filter(o => o.status === 'CONSEGNATO').reduce((s, o) => s + orderTotal(o), 0)
     const active    = cOrders.filter(o => isConfirmed(o) && o.status !== 'CONSEGNATO').length

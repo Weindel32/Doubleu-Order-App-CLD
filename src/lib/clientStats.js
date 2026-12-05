@@ -9,9 +9,18 @@ const getTier = (total) => total >= 4000 ? 'ANCHOR' : total >= 1000 ? 'ALLIED' :
 // Arricchisce un cliente con ordini/campionature collegati (per client_id,
 // con fallback sul nome normalizzato per chi non è ancora collegato) e le
 // metriche derivate usate sia dalla lista Clienti che dalla card unificata.
+// Ordini di un cliente: quelli collegati per client_id, più quelli non
+// ancora collegati con lo stesso nome. Il nome scritto nell'ordine da solo
+// non basta: dopo una rinomina gli ordini collegati restano del cliente.
+export function clientOrderGroups(c, orders) {
+  const linked    = c.id ? orders.filter(o => o.clientId === c.id) : []
+  const textMatch = orders.filter(o => !o.clientId && normalizeName(o.client) === normalizeName(c.name))
+  return { linked, textMatch }
+}
+export const ordersOfClient = (c, orders) => { const { linked, textMatch } = clientOrderGroups(c, orders); return [...linked, ...textMatch] }
+
 export function enrichClient(c, orders, shipments) {
-  const linked      = orders.filter(o => o.clientId === c.id)
-  const textMatch   = orders.filter(o => !o.clientId && normalizeName(o.client) === normalizeName(c.name))
+  const { linked, textMatch } = clientOrderGroups(c, orders)
   const allOrders   = [...linked, ...textMatch]
   const confirmed   = allOrders.filter(isConfirmed)
   const total       = confirmed.reduce((sum, o) => sum + orderTotal(o), 0)
