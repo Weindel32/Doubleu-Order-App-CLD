@@ -19,9 +19,10 @@ export const RECENT_DAYS = 45
 const time = (d) => { const t = Date.parse(d || ''); return Number.isFinite(t) ? t : 0 }
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
-// Schede di produzione raggruppate per ordine: in corso finche' l'ordine
-// non e' consegnato o annullato (o perso). Le schede senza ordine sono in
-// corso se almeno una e' ancora in bozza.
+// Production Sheet: una riga per ordine a cui sono collegate schede, con il
+// link all'elenco delle sue schede. In corso finche' l'ordine non e'
+// consegnato o annullato (o perso). Le schede senza ordine sono in corso se
+// almeno una e' ancora in bozza.
 export function productionGroups(schede = [], orders = []) {
   const byOrder = new Map()
   for (const sc of schede) {
@@ -31,31 +32,19 @@ export function productionGroups(schede = [], orders = []) {
   }
   const orderOf = new Map(orders.map(o => [o.id, o]))
   return [...byOrder.entries()].map(([code, list]) => {
-    list.sort((a, b) => time(b.updatedAt) - time(a.updatedAt))
-    const exec = list.filter(sc => sc.status === 'esecutiva').length
     const order = code ? orderOf.get(code) : null
     const active = code
       ? !(order && (CLOSED_ORDER.includes(order.status) || order.lost))
       : list.some(sc => sc.status !== 'esecutiva')
-    const parts = [plural(list.length, 'scheda', 'schede')]
-    if (exec) parts.push(plural(exec, 'esecutiva', 'esecutive'))
-    if (list.length - exec) parts.push(plural(list.length - exec, 'bozza', 'bozze'))
     return {
       key: 'ps:' + (code || '-'),
       app: 'production',
       title: code ? `Ordine ${code}` : 'Schede senza ordine',
       status: order ? order.status : null,
-      detail: parts.join(' · '),
-      date: list[0]?.updatedAt || null,
-      url: code ? `${APP_URLS.production}/schede?q=${encodeURIComponent(code)}` : null,
+      detail: null,
+      date: list.reduce((max, sc) => (time(sc.updatedAt) > time(max) ? sc.updatedAt : max), null),
+      url: code ? `${APP_URLS.production}/schede?q=${encodeURIComponent(code)}` : APP_URLS.production,
       active,
-      children: list.map(sc => ({
-        key: 'sc:' + sc.id,
-        title: sc.article || sc.code || 'Scheda',
-        detail: [sc.code, sc.type === 'costo' ? 'scheda costo' : null].filter(Boolean).join(' · '),
-        status: sc.status === 'esecutiva' ? 'Esecutiva' : 'Bozza',
-        url: `${APP_URLS.production}/schede/${encodeURIComponent(sc.id)}`,
-      })),
     }
   })
 }

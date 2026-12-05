@@ -14,10 +14,8 @@ test('productionGroups: schede raggruppate per ordine, in corso finche\' l\'ordi
   const g = productionGroups(schede, orders)
   const g1 = g.find(x => x.title === 'Ordine DU-2026-1')
   assert.equal(g1.active, true)
-  assert.equal(g1.detail, '2 schede · 1 esecutiva · 1 bozza')
-  assert.equal(g1.children[0].title, 'Short') // piu' recente prima
+  assert.equal(g1.date, '2026-12-03') // la scheda modificata per ultima
   assert.equal(g1.url, `${APP_URLS.production}/schede?q=DU-2026-1`)
-  assert.equal(g1.children[0].url, `${APP_URLS.production}/schede/b`)
   assert.equal(g.find(x => x.title === 'Ordine DU-2026-2').active, false)
 })
 

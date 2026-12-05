@@ -27,8 +27,6 @@ function OpenLink({ href, children = 'Apri ↗', small }) {
 }
 
 function Item({ item }) {
-  const [open, setOpen] = useState(false)
-  const kids = item.children || []
   return (
     <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.03)', borderRadius: 6, borderLeft: `3px solid ${APP_COLOR[item.app]}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -40,29 +38,7 @@ function Item({ item }) {
           <OpenLink href={item.url}/>
         </span>
       </div>
-      {(item.detail || kids.length > 0) && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 5 }}>
-          {item.detail && <span style={{ fontSize: 11, color: MUTED }}>{item.detail}</span>}
-          {kids.length > 0 && (
-            <button onClick={() => setOpen(o => !o)}
-              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, color: GOLD, letterSpacing: 1, fontFamily: 'inherit' }}>
-              {open ? 'Nascondi schede ▴' : 'Mostra schede ▾'}
-            </button>
-          )}
-        </div>
-      )}
-      {open && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
-          {kids.map(k => (
-            <div key={k.key} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, padding: '4px 0', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-              <span style={{ color: CREAM }}>{k.title}</span>
-              {k.detail && <span style={{ color: MUTED, fontSize: 11 }}>{k.detail}</span>}
-              <span style={{ fontSize: 10, letterSpacing: 1, color: k.status === 'Esecutiva' ? GREEN_TEXT : MUTED }}>{k.status}</span>
-              <span style={{ marginLeft: 'auto' }}><OpenLink href={k.url} small/></span>
-            </div>
-          ))}
-        </div>
-      )}
+      {item.detail && <div style={{ fontSize: 11, color: MUTED, marginTop: 5 }}>{item.detail}</div>}
     </div>
   )
 }
