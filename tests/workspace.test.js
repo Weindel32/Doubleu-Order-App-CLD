@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildWorkspace, productionGroups, kitItems, analysisItems, APP_URLS } from '../src/lib/workspace.js'
+import { buildWorkspace, productionGroups, kitItems, analysisItems, designItems, APP_URLS } from '../src/lib/workspace.js'
 
 const NOW = Date.parse('2026-12-05T12:00:00Z')
 
@@ -40,6 +40,7 @@ test('kitItems: consegnato nello storico, il resto in corso', () => {
   assert.deepEqual(k.map(i => i.active), [true, false, true])
   assert.equal(k[0].detail, '40 pz stimati')
   assert.equal(k[2].status, 'Bozza')
+  assert.equal(k[0].url, `${APP_URLS.kit}/?kit=1`)
 })
 
 test('analysisItems: recenti in corso, vecchie nello storico', () => {
@@ -59,4 +60,15 @@ test('buildWorkspace: divide e ordina per data', () => {
 
 test('buildWorkspace: risposta vuota', () => {
   assert.deepEqual(buildWorkspace({}), { active: [], history: [] })
+})
+
+test('designItems: da approvare in corso, approvate solo se recenti, link al progetto', () => {
+  const d = designItems([
+    { id: 'p1', title: 'Kit 2027', status: 'DA APPROVARE', revision: '02', articles: 3, pdf_count: 1, updated_at: '2026-06-01' },
+    { id: 'p2', status: 'APPROVATO', updated_at: '2026-11-30' },
+    { id: 'p3', status: 'APPROVATO', updated_at: '2026-06-01' },
+  ], NOW)
+  assert.deepEqual(d.map(i => i.active), [true, true, false])
+  assert.equal(d[0].detail, 'rev. 02 · 3 articoli · 1 PDF')
+  assert.equal(d[0].url, `${APP_URLS.design}/?progetto=p1`)
 })

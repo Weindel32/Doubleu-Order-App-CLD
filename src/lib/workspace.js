@@ -1,5 +1,6 @@
 // "Attivo sul cliente": cosa esiste per un cliente nelle altre app DOUBLEU
-// (Production Sheet, Kit Builder), letto da api/client-workspace.js e
+// (Production Sheet, Kit Builder da api/client-workspace.js; Design Sheet
+// dalla tabella design_sheets, che la Design Sheet tiene aggiornata) e
 // diviso qui in "in corso" e "storico". Funzioni pure, senza rete: la
 // lettura e' in workspaceApi.js.
 
@@ -11,9 +12,9 @@ export const APP_URLS = {
 
 // Ordini dell'Order App chiusi: le loro schede vanno nello storico.
 const CLOSED_ORDER = ['CONSEGNATO', 'ANNULLATO']
-// Un'analisi d'ordine del Kit Builder e' una fotografia: resta in evidenza
-// solo finche' e' recente.
-export const ANALYSIS_ACTIVE_DAYS = 45
+// Un'analisi d'ordine del Kit Builder e' una fotografia, e un design gia'
+// approvato e' fatto: restano in evidenza solo finche' sono recenti.
+export const RECENT_DAYS = 45
 
 const time = (d) => { const t = Date.parse(d || ''); return Number.isFinite(t) ? t : 0 }
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
@@ -72,14 +73,14 @@ export function kitItems(kits = []) {
       status: KIT_STATUS[k.status] || 'Bozza',
       detail: qty,
       date: k.createdAt || null,
-      url: APP_URLS.kit,
+      url: `${APP_URLS.kit}/?kit=${encodeURIComponent(k.id)}`,
       active: k.status !== 'consegnato',
     }
   })
 }
 
 export function analysisItems(analyses = [], now = Date.now()) {
-  const limit = ANALYSIS_ACTIVE_DAYS * 86400000
+  const limit = RECENT_DAYS * 86400000
   return analyses.map(a => ({
     key: 'an:' + a.id,
     app: 'kit',
@@ -92,12 +93,35 @@ export function analysisItems(analyses = [], now = Date.now()) {
   }))
 }
 
+// Schede della Design Sheet: in corso finche' sono da approvare, o se
+// approvate di recente.
+export function designItems(sheets = [], now = Date.now()) {
+  const limit = RECENT_DAYS * 86400000
+  return sheets.map(d => {
+    const parts = []
+    if (d.revision) parts.push(`rev. ${d.revision}`)
+    if (d.articles) parts.push(plural(d.articles, 'articolo', 'articoli'))
+    if (d.pdf_count) parts.push(plural(d.pdf_count, 'PDF', 'PDF'))
+    return {
+      key: 'ds:' + d.id,
+      app: 'design',
+      title: d.title || 'Scheda design',
+      status: d.status === 'APPROVATO' ? 'Approvato' : 'Da approvare',
+      detail: parts.join(' · ') || null,
+      date: d.updated_at || null,
+      url: `${APP_URLS.design}/?progetto=${encodeURIComponent(d.id)}`,
+      active: d.status !== 'APPROVATO' || now - time(d.updated_at) <= limit,
+    }
+  })
+}
+
 // Tutto insieme, piu' recente prima, diviso in in corso / storico.
 export function buildWorkspace(raw, orders = [], now = Date.now()) {
   const items = [
     ...productionGroups(raw?.production, orders),
     ...kitItems(raw?.kits),
     ...analysisItems(raw?.analyses, now),
+    ...designItems(raw?.design, now),
   ].sort((a, b) => time(b.date) - time(a.date))
   return { active: items.filter(i => i.active), history: items.filter(i => !i.active) }
 }

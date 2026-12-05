@@ -1,5 +1,6 @@
-// "Attivo sul cliente": schede della Production Sheet e progetti del Kit
-// Builder collegati al cliente, con il link per aprirli nella loro app.
+// "Attivo sul cliente": schede della Production Sheet, progetti del Kit
+// Builder e schede della Design Sheet collegati al cliente, con il link per
+// aprirli nella loro app.
 // In corso in evidenza, storico richiudibile sotto. Sola lettura.
 
 import { useEffect, useState } from 'react'
@@ -7,8 +8,8 @@ import { GOLD, MUTED, CREAM, BORDER, GREEN_TEXT, s } from '../tokens.js'
 import { APP_URLS, buildWorkspace } from '../lib/workspace.js'
 import { fetchClientWorkspace } from '../lib/workspaceApi.js'
 
-const APP_LABEL = { production: 'Production Sheet', kit: 'Kit Builder' }
-const APP_COLOR = { production: '#8fbcf0', kit: GOLD }
+const APP_LABEL = { production: 'Production Sheet', kit: 'Kit Builder', design: 'Design Sheet' }
+const APP_COLOR = { production: '#8fbcf0', kit: GOLD, design: GREEN_TEXT }
 
 const fmtDay = (d) => {
   const t = Date.parse(d || '')
@@ -97,11 +98,14 @@ export default function ClientWorkspace({ clientId, prospectIds = [], orders = [
         </span>
       </div>
 
-      {state.loading && <div style={{ fontSize: 12, color: MUTED }}>Lettura da Production Sheet e Kit Builder…</div>}
+      {state.loading && <div style={{ fontSize: 12, color: MUTED }}>Lettura da Production Sheet, Kit Builder e Design Sheet…</div>}
       {state.error && <div style={{ fontSize: 12, color: MUTED }}>Non disponibile: {state.error}</div>}
 
       {state.raw && (
         <>
+          {state.raw.errors?.length > 0 && (
+            <div style={{ fontSize: 12, color: MUTED, marginBottom: 8 }}>Non disponibile: {state.raw.errors.join(' · ')}</div>
+          )}
           {active.length === 0
             ? <div style={{ fontSize: 12, color: MUTED }}>Niente in corso nelle altre app.</div>
             : <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{active.map(i => <Item key={i.key} item={i}/>)}</div>}
