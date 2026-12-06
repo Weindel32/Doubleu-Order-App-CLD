@@ -175,9 +175,17 @@ export function shipmentOutcomeSummary(sh) {
 // consegna non è (ancora) nota, si conta comunque dall'invio.
 export const followUpBaseDate = (sh) => sh.delivery_date || sh.shipped_date
 
+// Un set misure serve a provare le taglie, non a raccogliere un giudizio
+// sui capi: quando rientra il suo lavoro e' finito, e non c'e' nessun
+// esito da sollecitare anche se le righe restano "In attesa".
+export const measureSetReturned = (sh) =>
+  alwaysReturned(sh.purpose) && (!!sh.returned_date || allItemsReturned(sh))
+
 // Almeno un articolo ancora senza risposta dopo FOLLOW_UP_DAYS dalla
 // consegna (o dopo la data di follow-up impostata a mano, se presente).
+// Un set misure rientrato non si sollecita.
 export function needsFollowUp(sh) {
+  if (measureSetReturned(sh)) return false
   const hasOpenItem = (sh.items || []).some(isItemOpen)
   if (!hasOpenItem) return false
   if (sh.follow_up_date) return sh.follow_up_date <= todayISO()
