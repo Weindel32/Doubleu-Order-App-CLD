@@ -15,7 +15,7 @@ import {
 import { paymentDue, paymentDelay, overdueSummary, formatItalian, PAYER_LEVELS } from '../src/utils/payments.js'
 import {
   PURPOSE_LABELS, OUTCOME_LABELS, samplePieces, shipmentOutcomeSummary, needsFollowUp, returnOverdue,
-  returnPending, recipientLabel, fmtDate, followUpBaseDate, addDaysISO, FOLLOW_UP_DAYS, sampleStats,
+  returnPending, measureSetReturned, recipientLabel, fmtDate, followUpBaseDate, addDaysISO, FOLLOW_UP_DAYS, sampleStats,
   sampleInvested, isGift,
 } from '../src/utils/samples.js'
 import { ORDER_STATUSES, ADULT_SIZES, KIDS_SIZES } from '../src/tokens.js'
@@ -111,7 +111,7 @@ function shipmentLine(sh, clients, prospects) {
   if (returnOverdue(sh)) parts.push(`RESO SCADUTO dal ${fmtDate(sh.return_due_date)}`)
   else if (returnPending(sh)) parts.push(`reso atteso${sh.return_due_date ? ` entro il ${fmtDate(sh.return_due_date)}` : ''}`)
   if (needsFollowUp(sh)) parts.push('DA SOLLECITARE')
-  else if (sum.isOpen) parts.push(`follow-up il ${fmtDate(sh.follow_up_date || addDaysISO(followUpBaseDate(sh), FOLLOW_UP_DAYS))}`)
+  else if (sum.isOpen && !measureSetReturned(sh)) parts.push(`follow-up il ${fmtDate(sh.follow_up_date || addDaysISO(followUpBaseDate(sh), FOLLOW_UP_DAYS))}`)
   if (sh.source === 'claude-mcp') parts.push('creato da chat')
   return `${parts.join(' · ')} [id ${sh.id}]`
 }
