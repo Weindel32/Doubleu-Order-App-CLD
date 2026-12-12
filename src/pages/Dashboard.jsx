@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import PageHeader from '../components/PageHeader.jsx'
 import { GOLD, MUTED, CREAM, CLAY, GREEN, GREEN_TEXT, BRASS, LINE, SURFACE_2, ROW_HOVER, RAISED, FAINT, SANS } from '../tokens.js'
 import { s, btnStyle } from '../tokens.js'
 import { orderTotal, paymentSummary, isConfirmed } from '../utils/helpers.js'
@@ -71,13 +72,7 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
 
   return (<>
     <div>
-      <div style={s.topBar}>
-        <div>
-          <div style={s.pageTitle}>Dashboard</div>
-          <div style={s.pageSub}>Panoramica operativa · {new Date().toLocaleDateString('it-IT')}</div>
-        </div>
-        <button style={btnStyle(true)} onClick={() => { setEditOrder(null); setView('new') }}>+ Nuovo Ordine</button>
-      </div>
+      <PageHeader label={`Panoramica operativa · ${new Date().toLocaleDateString('it-IT')}`} title="Dashboard"/>
 
       <div style={s.grid4}>
         <StatCard label="Preventivi"    value={quotes.length}    sub="In attesa"     onClick={onNavigateToQuotes || undefined}/>

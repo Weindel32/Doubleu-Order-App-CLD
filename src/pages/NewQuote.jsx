@@ -1,4 +1,5 @@
 import { showAlert } from '../components/ConfirmDialog.jsx'
+import PageHeader from '../components/PageHeader.jsx'
 import { useState } from 'react'
 import { GOLD, MUTED, CREAM, CLAY, BORDER, CATEGORIES, LINES, ADULT_SIZES, KIDS_SIZES, withCurrent, CLAY_TEXT, RAISED, LINE, LINE_STRONG, ALERT, ALERT_SOFT, ALERT_LINE, SURFACE_2, INK, BRASS, FAINT, SANS } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle, chipStyle } from '../tokens.js'
@@ -330,17 +331,14 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
 
   return (
     <div style={{ maxWidth: 960 }}>
-      <div style={s.topBar}>
-        <div>
-          <div style={s.pageTitle}>{isEdit ? 'Modifica Preventivo' : 'Nuovo Preventivo'}{prefillClient ? ' · ' + prefillClient.name : ''}</div>
-          <div style={s.pageSub}>{editOrder?.id || 'Nuovo'} · {toItalianDate(orderDate)}</div>
-          <div style={{ marginTop: 6 }}><SaveStatusBadge isDirty={isDirty}/></div>
-        </div>
-        <div style={{ textAlign: 'right' }}>
+      <PageHeader
+        label={`${editOrder?.id || 'Nuovo'} · ${toItalianDate(orderDate)}`}
+        title={<>{isEdit ? 'Modifica Preventivo' : 'Nuovo Preventivo'}{prefillClient ? ' · ' + prefillClient.name : ''}</>}
+        below={<div style={{ marginTop: 10 }}><SaveStatusBadge isDirty={isDirty}/></div>}
+        actions={<div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 4 }}>ARTICOLI</div>
           <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: CREAM, lineHeight: 1 }}>{allArticles.length}</div>
-        </div>
-      </div>
+        </div>}/>
 
       <DraftBanner pendingDraft={pendingDraft} onAccept={acceptDraft} onDiscard={discardDraft}/>
 

@@ -1,4 +1,5 @@
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
+import PageHeader from '../components/PageHeader.jsx'
 import { useState, useEffect } from 'react'
 import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, SURFACE_2, BRASS, ALERT_LINE, OVERLAY, FAINT, SANS } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
@@ -93,12 +94,8 @@ export default function Samples({
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <div style={s.pageTitle}>Campionature</div>
-          <div style={s.pageSub}>Registro invii campioni · clienti e prospect</div>
-        </div>
-        <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+      <PageHeader label="Registro invii campioni · clienti e prospect" title="Campionature"
+        actions={<>
           {filtered.length > 0 && (
             <button style={{ ...btnStyle(false) }}
               onClick={() => exportSamplesCSV(filtered, clients, prospects)}>
@@ -106,8 +103,7 @@ export default function Samples({
             </button>
           )}
           <button style={btnGoldStyle} onClick={() => setForm(emptyShipment())}>+ Registra Invio</button>
-        </div>
-      </div>
+        </>}/>
 
       {/* Cinque riquadri: a larghezze fisse si schiacciavano, così
           vanno a capo da soli quando la finestra si stringe. */}

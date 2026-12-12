@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import PageHeader from '../components/PageHeader.jsx'
 import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, ADULT_SIZES, KIDS_SIZES, CATEGORIES, LINES, ORDER_STATUSES, withCurrent, CLAY_TEXT, GREEN_TEXT, RAISED, LINE, ALERT_SOFT, ALERT_LINE, ALERT, LINE_STRONG, SURFACE_2, FAINT, INK, SUCCESS_SOFT, SUCCESS_LINE, STEEL, statusLabel, SANS } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle, badgeStyle } from '../tokens.js'
 import { artPieceCount, orderSubtotal, orderIVA, orderShipping, orderDiscount, orderTotal as calcOrderTotal,
@@ -458,17 +459,14 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
 
   return (<>
     <div style={{maxWidth:960}}>
-      <div style={s.topBar}>
-        <div>
-          <div style={s.pageTitle}>{editOrder?'Modifica Ordine':reorderFrom?'Riordino':'Nuovo Ordine'}{prefillClient?' · '+prefillClient.name:''}{reorderFrom?' · '+(club||'—'):''}</div>
-          <div style={s.pageSub}>{reorderFrom?`Da ordine ${reorderFrom.sourceId}`:(editOrder?.id||'Nuovo')} · {toItalianDate(orderDate)}</div>
-          <div style={{marginTop:6}}><SaveStatusBadge isDirty={isDirty}/></div>
-        </div>
-        <div style={{textAlign:'right'}}>
+      <PageHeader
+        label={`${reorderFrom?`Da ordine ${reorderFrom.sourceId}`:(editOrder?.id||'Nuovo')} · ${toItalianDate(orderDate)}`}
+        title={<>{editOrder?'Modifica Ordine':reorderFrom?'Riordino':'Nuovo Ordine'}{prefillClient?' · '+prefillClient.name:''}{reorderFrom?' · '+(club||'—'):''}</>}
+        below={<div style={{marginTop:10}}><SaveStatusBadge isDirty={isDirty}/></div>}
+        actions={<div style={{textAlign:'right'}}>
           <div style={{fontSize:11,letterSpacing:2,color:MUTED,marginBottom:4}}>PEZZI TOTALI</div>
           <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:32,color:CREAM,lineHeight:1}}>{totalPieces}</div>
-        </div>
-      </div>
+        </div>}/>
 
       <DraftBanner pendingDraft={pendingDraft} onAccept={acceptDraft} onDiscard={discardDraft}/>
 

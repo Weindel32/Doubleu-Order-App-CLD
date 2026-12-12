@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { GOLD, CREAM, NAVY, BORDER, MUTED, LINE_STRONG } from '../tokens.js'
+import { CREAM, NAVY, BORDER, MUTED } from '../tokens.js'
 
 // Pulsante «Aggiorna»: ricarica l'app scaricando l'ultima versione
 // pubblicata. Serve nelle app installate (Dock del Mac, schermata Home),
@@ -20,20 +20,6 @@ const RefreshIcon = ({ size = 15 }) => (
     <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>
   </svg>
 )
-
-// Sidebar desktop: stesso stile di «Cambia password»
-export function ReloadButton() {
-  return (
-    <button onClick={reloadApp} title="Aggiorna l'app all'ultima versione" style={{
-      marginTop: 16, width: '100%', padding: '8px', background: 'transparent',
-      border: `1px solid ${LINE_STRONG}`, borderRadius: 4, color: CREAM, fontSize: 11, letterSpacing: 2,
- cursor: 'pointer', fontFamily: "'Inter', sans-serif",
-      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-    }}>
-      <RefreshIcon size={13}/> Aggiorna
-    </button>
-  )
-}
 
 export { RefreshIcon }
 

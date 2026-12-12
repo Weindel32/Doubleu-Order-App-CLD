@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PageHeader from '../components/PageHeader.jsx'
 import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, LOSS_REASONS, CLAY_TEXT, GREEN_TEXT, ALERT, OVERLAY, RAISED, ALERT_SOFT, STEEL, ALERT_LINE, SUCCESS_LINE, SUCCESS_SOFT, LINE_STRONG, LINE, FAINT, SANS } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle, chipStyle } from '../tokens.js'
 import { orderTotal } from '../utils/helpers.js'
@@ -136,14 +137,8 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
 
   return (
     <div>
-      <div style={s.topBar}>
-        <div>
-          <div style={s.pageTitle}>Preventivi</div>
-          <div style={s.pageSub}>{activeQuotes.length} attiv{activeQuotes.length === 1 ? 'o' : 'i'} · {standbyQuotes.length} standby · {lostQuotes.length} pers{lostQuotes.length === 1 ? 'o' : 'i'}</div>
-        </div>
-        <button style={btnStyle(true)}
-          onClick={() => { setEditOrder(null); setView('newQuote') }}>+ Nuovo Preventivo</button>
-      </div>
+      <PageHeader title="Preventivi"
+        label={`${activeQuotes.length} attiv${activeQuotes.length === 1 ? 'o' : 'i'} · ${standbyQuotes.length} standby · ${lostQuotes.length} pers${lostQuotes.length === 1 ? 'o' : 'i'}`}/>
 
       <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
         <button style={tabStyle(tab === 'attivi', GOLD)} onClick={() => setTab('attivi')}>Attivi ({activeQuotes.length})</button>

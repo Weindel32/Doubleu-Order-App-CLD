@@ -107,21 +107,33 @@ export const PRICING_MODES = ['kit', 'singolo']
 // ─── SHARED STYLES ───────────────────────────────────────────────
 export const s = {
   app: { display: 'flex', minHeight: '100vh', background: INK, color: CREAM },
+  // Cornice (Fase 2): sidebar sospesa, menu monocromo, contenuto centrato.
   sidebar: {
-    width: 220, background: SIDEBAR, borderRight: `1px solid ${LINE}`,
-    display: 'flex', flexDirection: 'column', padding: '28px 0', flexShrink: 0,
-    position: 'sticky', top: 0, height: '100vh',
+    width: 240, flexShrink: 0, boxSizing: 'border-box', margin: 12, padding: '28px 16px',
+    background: SIDEBAR, border: `1px solid ${LINE}`, borderRadius: 16,
+    display: 'flex', flexDirection: 'column', gap: 28,
+    position: 'sticky', top: 12, alignSelf: 'flex-start', height: 'calc(100vh - 24px)',
   },
-  logo: { padding: '0 24px 28px', borderBottom: `1px solid ${LINE}`, marginBottom: 8 },
+  // Sotto i 900px: solo icone
+  sidebarRail: { width: 72, padding: '24px 10px', alignItems: 'center' },
+  logo: { padding: '0 12px' },
   logoMark: { fontFamily: SERIF, fontSize: 24, fontWeight: 500, color: CREAM, letterSpacing: '0.32em', lineHeight: 1 },
-  logoSub: { fontSize: 11, letterSpacing: '0.12em', color: NAV_LABEL, marginTop: 6, textTransform: 'uppercase' },
-  navItem: (active) => ({
-    padding: '9px 14px', margin: '1px 10px', borderRadius: 8, fontSize: 14, fontWeight: 500,
-    color: active ? CREAM : NAV_TEXT, cursor: 'pointer',
-    background: active ? SIDEBAR_ACTIVE : 'transparent',
-    transition: 'background 0.15s', display: 'flex', alignItems: 'center', gap: 10,
+  logoSub: { fontSize: 11, letterSpacing: '0.14em', color: NAV_LABEL, marginTop: 4, textTransform: 'uppercase' },
+  navGroup: (first) => ({ fontSize: 11, letterSpacing: '0.12em', color: NAV_LABEL, padding: first ? '0 12px 8px' : '20px 12px 8px', textTransform: 'uppercase' }),
+  navItem: (active, hover) => ({
+    display: 'flex', alignItems: 'center', gap: 12, padding: '9px 12px', borderRadius: 8,
+    fontSize: 13.5, color: active || hover ? CREAM : NAV_TEXT, cursor: 'pointer',
+    background: active ? SIDEBAR_ACTIVE : hover ? SIDEBAR_HOVER : 'transparent',
+    transition: 'background 0.15s, color 0.15s',
   }),
-  main: { flex: 1, overflow: 'auto', padding: '40px 48px', maxWidth: 'calc(100vw - 220px)' },
+  navCount: { marginLeft: 'auto', fontSize: 12, color: CREAM, fontVariantNumeric: NUMS },
+  main: { flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '28px clamp(20px, 4vw, 56px) 56px' },
+  content: (wide) => ({ maxWidth: wide ? 1180 : 1120, margin: '0 auto' }),
+  appBar: { display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', marginBottom: 36 },
+  // Testata di pagina: etichetta maiuscola, h1 serif, azioni a destra
+  pageHeader: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 32 },
+  pageLabel: { fontSize: 12, letterSpacing: '0.12em', color: FAINT, textTransform: 'uppercase', fontVariantNumeric: NUMS },
+  h1: { margin: '6px 0 0', fontFamily: SERIF, fontSize: 48, fontWeight: 500, lineHeight: 1.05, color: CREAM },
   pageTitle: { fontFamily: SERIF, fontSize: 48, fontWeight: 500, lineHeight: 1.05, color: CREAM, marginBottom: 6 },
   pageSub: { fontSize: 12, letterSpacing: '0.12em', color: FAINT, textTransform: 'uppercase', marginBottom: 32 },
   topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 32 },
