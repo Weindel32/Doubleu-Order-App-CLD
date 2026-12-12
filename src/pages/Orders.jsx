@@ -397,9 +397,10 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
         </div>
       ) : (
         <div style={{overflowX:'auto',border:`1px solid ${LINE}`,borderRadius:14,background:SURFACE}}>
-        {/* Colonne fisse tranne Cliente: entra tutta nel contenitore dai 1100px
-            di finestra in su; sotto scorre in orizzontale. */}
-        <table style={{...s.table,tableLayout:'fixed',minWidth:746}}>
+        {/* Colonne fisse tranne Cliente, che non scende sotto i 170px: la tabella
+            entra tutta nel contenitore da circa 1230px di finestra in su (1280 e
+            1440 compresi); sotto scorre in orizzontale invece di schiacciare i nomi. */}
+        <table style={{...s.table,tableLayout:'fixed',minWidth:868}}>
           <colgroup>
             <col/>
             <col style={{width:178}}/>
