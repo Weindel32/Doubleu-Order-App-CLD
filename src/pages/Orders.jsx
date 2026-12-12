@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import PageHeader from '../components/PageHeader.jsx'
-import { MUTED, CREAM, CLAY_TEXT, RAISED, ALERT, SURFACE, SURFACE_2, STEEL, LINE, LINE_SOFT, ROW_HOVER, LINE_STRONG, BRASS, SUCCESS, SIDEBAR_ACTIVE, SIDEBAR_HOVER, statusLabel, FAINT, SANS, SERIF, NUMS } from '../tokens.js'
+import { MUTED, CREAM, INK, CLAY_TEXT, RAISED, ALERT, SURFACE, SURFACE_2, STEEL, LINE, LINE_SOFT, ROW_HOVER, LINE_STRONG, BRASS, SUCCESS, SIDEBAR_ACTIVE, SIDEBAR_HOVER, statusLabel, FAINT, SANS, SERIF, NUMS } from '../tokens.js'
 import { s, badgeStyle, btnStyle, chipStyle } from '../tokens.js'
 import RowMenu from '../components/RowMenu.jsx'
 import useAnchor from '../components/useAnchor.js'
@@ -16,9 +16,9 @@ import { fetchOrderForms, pendingFormWarning, formStage } from '../lib/orderForm
 import { productionPlan, shortDay } from '../lib/production.js'
 import { askConfirm, askText, showAlert } from '../components/ConfirmDialog.jsx'
 import DatePicker, { toItalianDate, fromItalianDate } from '../components/DatePicker.jsx'
-import { paymentDue, overdueSummary, formatItalian, orderInvoices } from '../utils/payments.js'
+import { paymentDue, paymentDelay, overdueSummary, formatItalian, orderInvoices } from '../utils/payments.js'
 import { exportSizesCSV, exportAllOrdersCSV } from '../utils/exportCSV.js'
-import { quickUpdateStatus } from '../lib/dataService.js'
+import { quickUpdateStatus, quickTogglePayment } from '../lib/dataService.js'
 import { STATUS_COLORS, ORDER_STATUSES } from '../tokens.js'
 
 const todayItalian = () => {
@@ -135,10 +135,36 @@ function StatusSelector({ order, onStatusChange }) {
   )
 }
 
-// Colonna Incassato: barra, «€ X di € Y» e la prossima rata da incassare.
-// Le rate si segnano dall'editor ordine (Pagamenti).
-function PaymentSummaryCell({ order }) {
+// Colonna Incassato: cella compatta (barra, «€ X di € Y», prossima rata).
+// Clic sulla cella, o «Segna incasso…» nel menu ⋯, apre il pannello delle
+// rate. La logica di incasso è quella di sempre: segnare un incasso chiede
+// data reale e fattura emessa per quel pagamento (è il momento in cui la
+// fattura esiste davvero, dopo ce se ne dimentica); togliere la spunta
+// resta un clic secco.
+function PaymentCell({ order, onPaymentToggle, open, onOpen, onClose }) {
   const { paid, pending, total } = paymentSummary(order)
+  const [saving, setSaving] = useState(null)
+  const [asking, setAsking] = useState(null)   // { payment, paidISO, invoice }
+  const save = async (payment, nowPaid, paidDate, invoice) => {
+    setSaving(payment.id)
+    const ok = await quickTogglePayment(payment.id, nowPaid, paidDate, invoice)
+    if (ok) onPaymentToggle(order.id, payment.id, nowPaid, paidDate, invoice)
+    setSaving(null); setAsking(null)
+  }
+  const toggle = (payment) => {
+    if (payment.paid) { save(payment, false, null, ''); return }
+    setAsking({ payment, paidISO: todayISO(), invoice: payment.invoiceNumber || '' })
+  }
+  const [anchorRef, pos] = useAnchor(open, { height: 360, align: 'right' })
+  useEffect(() => {
+    if (!open) { setAsking(null); return }
+    const close = (e) => { if (!anchorRef.current?.contains(e.target)) onClose() }
+    const esc = (e) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
+  }, [open])
+
   if (total === 0) return <span style={{ color:FAINT, fontSize:13 }}>—</span>
   const next = (order.payments || [])
     .filter(p => !p.paid)
@@ -146,15 +172,62 @@ function PaymentSummaryCell({ order }) {
     .sort((a, b) => (a.due?.getTime() ?? Infinity) - (b.due?.getTime() ?? Infinity))[0]
   const line = { fontSize:12, fontVariantNumeric:NUMS, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', lineHeight:'17px' }
   return (
-    <div>
-      <div style={{ height:4, borderRadius:2, background:RAISED, overflow:'hidden', display:'flex' }}>
-        <div style={{ width:`${Math.min(100,(paid/total)*100)}%`, background:BRASS }}/>
-        <div style={{ width:`${Math.min(100,(pending/total)*100)}%`, background:STEEL }}/>
-      </div>
-      <div style={{ ...line, color:MUTED, marginTop:7 }}>{formatEuro(paid)} di {formatEuro(total)}</div>
-      <div style={{ ...line, color:FAINT, marginTop:3 }}>
-        {next ? `Prossima: ${formatEuro(next.p.amount, 0)}${next.due ? ' · ' + formatItalian(next.due).slice(0, 5) : ''}` : '\u00a0'}
-      </div>
+    <div ref={anchorRef}>
+      <button onClick={() => open ? onClose() : onOpen()} aria-haspopup="dialog" aria-expanded={open} title="Rate e incassi"
+        style={{ display:'block', width:'100%', padding:0, background:'none', border:0, textAlign:'left', fontFamily:SANS }}>
+        <div style={{ height:4, borderRadius:2, background:RAISED, overflow:'hidden', display:'flex' }}>
+          <div style={{ width:`${Math.min(100,(paid/total)*100)}%`, background:BRASS }}/>
+          <div style={{ width:`${Math.min(100,(pending/total)*100)}%`, background:STEEL }}/>
+        </div>
+        <div style={{ ...line, color:MUTED, marginTop:7 }}>{formatEuro(paid, 0)} di {formatEuro(total, 0)}</div>
+        <div style={{ ...line, color:FAINT, marginTop:3 }}>
+          {next ? `Prossima: ${formatEuro(next.p.amount, 0)}${next.due ? ' · ' + formatItalian(next.due).slice(0, 5) : ''}` : ' '}
+        </div>
+      </button>
+      {open && pos && (
+        <div role="dialog" aria-label={`Rate ${order.id}`} style={{ ...pos, zIndex:520, background:RAISED, border:`1px solid ${LINE_STRONG}`, borderRadius:12, padding:16, width:280, boxSizing:'border-box', boxShadow:'0 12px 32px rgba(0,0,0,0.45)', textAlign:'left', cursor:'default' }}>
+          <div style={{ fontSize:11, letterSpacing:'0.12em', color:FAINT, textTransform:'uppercase', marginBottom:12 }}>Rate · {formatEuro(paid, 0)} di {formatEuro(total, 0)}</div>
+          {[...order.payments].sort((a, b) => {
+            const when = p => paymentDue(order, p).date?.getTime() ?? 0
+            return when(a) - when(b)
+          }).map(p => {
+            const delay = paymentDelay(order, p)
+            const late  = !p.paid && delay !== null && delay > 0
+            const due   = paymentDue(order, p).date
+            return (
+            <div key={p.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'6px 0' }}>
+              <button onClick={()=>saving!==p.id&&toggle(p)} aria-label={p.paid?`Togli incasso ${p.type}`:`Segna incassato ${p.type}`} title={p.paid?'Incassato · clic per togliere':'Segna come incassato'}
+                style={{ width:16, height:16, padding:0, borderRadius:'50%', flexShrink:0, border:`1.5px solid ${p.paid?SUCCESS:late?ALERT:BRASS}`, background:p.paid?SUCCESS:'transparent', display:'flex', alignItems:'center', justifyContent:'center', transition:'all 0.2s', opacity:saving===p.id?0.5:1 }}>
+                {p.paid&&<span style={{ color:INK, fontSize:10, lineHeight:1 }}>✓</span>}
+              </button>
+              <span style={{ flex:1, fontSize:13, color:p.paid?SUCCESS:late?ALERT:CREAM, fontVariantNumeric:NUMS }}>{formatEuro(p.amount, 0)} {p.type}</span>
+              <span style={{ fontSize:12, color:late?ALERT:FAINT, fontVariantNumeric:NUMS, whiteSpace:'nowrap' }}>
+                {late ? `+${delay} gg` : p.paid ? (p.paidDate || '') : due ? formatItalian(due) : ''}
+              </span>
+            </div>
+          )})}
+          {asking && (
+            <div style={{ borderTop:`1px solid ${LINE_SOFT}`, marginTop:10, paddingTop:14 }}>
+              <div style={{ fontSize:11, letterSpacing:'0.12em', color:FAINT, textTransform:'uppercase', marginBottom:12 }}>
+                Incasso {asking.payment.type} · € {(parseFloat(asking.payment.amount)||0).toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}
+              </div>
+              <div style={{ marginBottom:12 }}>
+                <DatePicker label="Incassato il" value={asking.paidISO} onChange={v=>setAsking(a=>({ ...a, paidISO:v }))}/>
+              </div>
+              <div style={{ marginBottom:12 }}>
+                <label style={s.label}>Fattura n. (facoltativo)</label>
+                <input style={s.input} value={asking.invoice} autoFocus placeholder="Es. FPR 23/26"
+                  onChange={e=>setAsking(a=>({ ...a, invoice:e.target.value }))}
+                  onKeyDown={e=>{ if (e.key==='Enter' && asking.paidISO) save(asking.payment, true, toItalianDate(asking.paidISO), asking.invoice) }}/>
+              </div>
+              <div style={{ display:'flex', gap:8 }}>
+                <button onClick={()=>save(asking.payment, true, toItalianDate(asking.paidISO), asking.invoice)} disabled={!asking.paidISO || saving} style={{ ...btnStyle(true), flex:1, opacity:(!asking.paidISO||saving)?0.5:1 }}>{saving?'...':'Conferma'}</button>
+                <button onClick={()=>setAsking(null)} disabled={!!saving} style={{ ...btnStyle(false), flex:1 }}>Annulla</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -172,9 +245,10 @@ function FormButton({ form, onClick }) {
   const c = STAGE_COLOR[stage.tone]
   return (
     <button title={stage.text} onClick={onClick} style={{
-      ...chipStyle(c), backgroundColor: 'transparent', cursor: 'pointer',
-      ...(stage.strong ? { border: `1px solid ${LINE_STRONG}`, fontWeight: 600 } : null),
-    }}>{stage.badge}</button>
+      display: 'flex', alignItems: 'center', gap: 7, maxWidth: '100%', marginTop: 3, padding: 0, background: 'none', border: 0,
+      fontFamily: SANS, fontSize: 12, lineHeight: '17px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+      color: stage.strong ? CREAM : FAINT, fontWeight: stage.strong ? 600 : 400, cursor: 'pointer',
+    }}><span style={{ width: 6, height: 6, borderRadius: '50%', background: c, flexShrink: 0 }}/>{stage.badge}</button>
   )
 }
 
@@ -218,6 +292,7 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
   const [sortDir, setSortDir] = useState('desc')
   const [bollaOrder, setBollaOrder] = useState(null)
   const [formOrderId, setFormOrderId] = useState(null)
+  const [payOpenId, setPayOpenId] = useState(null)   // ordine con il pannello rate aperto
   // Modulo taglie piu' recente per ordine (il cliente lo compila da fuori:
   // si ricarica a ogni apertura per vedere l'ultimo stato).
   const [formsByOrder, setFormsByOrder] = useState({})
@@ -273,11 +348,12 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
     })
 
 
+  const handlePaymentToggle  = (orderId, paymentId, newPaid, paidDate=null, invoice='') => onOrdersChange(orders.map(o=>o.id!==orderId?o:{...o,payments:o.payments.map(p=>p.id===paymentId?{...p,paid:newPaid,paidDate:newPaid?paidDate:null,invoiceNumber:(newPaid&&invoice.trim())?invoice.trim():p.invoiceNumber}:p)}))
   const handleStatusChange   = (orderId, newStatus, dateFields, cancelFields={}) => onOrdersChange(orders.map(o=>o.id===orderId?{...o,status:newStatus,...(dateFields?{shippedDate:dateFields.shipped_date||null,actualDeliveryDate:dateFields.actual_delivery_date||null}:{}),...('cancel_reason' in cancelFields?{cancelReason:cancelFields.cancel_reason||'',cancelDate:cancelFields.cancel_date||null}:{})}:o))
 
-  const th = { ...s.th, padding:'16px 12px', borderBottom:'none' }
+  const th = { ...s.th, padding:'16px 10px', borderBottom:'none', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }
   const thSort = (col) => ({ cursor:'pointer', userSelect:'none', color: sortBy===col ? CREAM : FAINT })
-  const td = { padding:'18px 12px', verticalAlign:'middle', fontVariantNumeric:NUMS }
+  const td = { padding:'18px 10px', verticalAlign:'middle', fontVariantNumeric:NUMS, overflow:'hidden' }
   // Ogni cella al massimo due righe: le righe della tabella restano della stessa altezza
   const meta = { fontSize:12, lineHeight:'17px', marginTop:3, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }
 
@@ -305,9 +381,9 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
           ))}
           <OtherFilters options={OTHER_FILTERS} active={otherActive} onPick={setFilter} style={segStyle(!!otherActive)}/>
         </div>
-        <div style={{display:'flex',alignItems:'center',gap:14,flex:'0 1 380px',justifyContent:'flex-end'}}>
+        <div style={{display:'flex',alignItems:'center',gap:14,flex:'1 1 260px',minWidth:0,justifyContent:'flex-end'}}>
           <span style={{fontSize:12.5,color:FAINT,whiteSpace:'nowrap',fontVariantNumeric:NUMS}}>{filtered.length} risultati</span>
-          <label className="du-field" style={{flex:'0 1 300px',minWidth:180,display:'flex',alignItems:'center',gap:10,height:40,padding:'0 14px',boxSizing:'border-box',borderRadius:10,background:SURFACE_2,border:`1px solid ${LINE}`,color:FAINT}}>
+          <label className="du-field" style={{flex:'0 1 300px',minWidth:160,display:'flex',alignItems:'center',gap:10,height:40,padding:'0 14px',boxSizing:'border-box',borderRadius:10,background:SURFACE_2,border:`1px solid ${LINE}`,color:FAINT}}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" style={{flexShrink:0}}><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
             <input className="du-bare" aria-label="Cerca ordini" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cerca per cliente o codice..."
               style={{flex:1,minWidth:0,background:'none',border:0,outline:0,color:CREAM,font:'inherit',fontSize:13,padding:0}}/>
@@ -321,10 +397,20 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
         </div>
       ) : (
         <div style={{overflowX:'auto',border:`1px solid ${LINE}`,borderRadius:14,background:SURFACE}}>
-        <table style={{...s.table,minWidth:900}}>
+        {/* Colonne fisse tranne Cliente: entra tutta nel contenitore dai 1100px
+            di finestra in su; sotto scorre in orizzontale. */}
+        <table style={{...s.table,tableLayout:'fixed',minWidth:746}}>
+          <colgroup>
+            <col/>
+            <col style={{width:178}}/>
+            <col style={{width:118}}/>
+            <col style={{width:128}}/>
+            <col style={{width:210}}/>
+            <col style={{width:64}}/>
+          </colgroup>
           <thead>
             <tr>
-              <th style={{...th,padding:'16px 20px',whiteSpace:'nowrap'}}>
+              <th style={{...th,padding:'16px 10px 16px 20px'}}>
                 <span style={thSort('client')} onClick={()=>handleSort('client')}>Cliente {sortIcon('client')}</span>
                 <span style={{color:FAINT}}> · </span>
                 <span style={thSort('date')} onClick={()=>handleSort('date')}>Data {sortIcon('date')}</span>
@@ -332,8 +418,8 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
               <th style={th}>Stato</th>
               <th style={{...th,whiteSpace:'nowrap'}}><span style={thSort('delivery')} onClick={()=>handleSort('delivery')}>Consegna {sortIcon('delivery')}</span></th>
               <th style={{...th,textAlign:'right',whiteSpace:'nowrap'}}><span style={thSort('total')} onClick={()=>handleSort('total')}>Totale {sortIcon('total')}</span></th>
-              <th style={{...th,width:190}}>Incassato</th>
-              <th style={{...th,padding:'16px 20px',width:40}}><span style={{position:'absolute',left:-9999}}>Azioni</span></th>
+              <th style={th}>Incassato</th>
+              <th style={{...th,padding:'16px 20px 16px 10px'}}><span style={{position:'absolute',left:-9999}}>Azioni</span></th>
             </tr>
           </thead>
           <tbody>
@@ -347,21 +433,21 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
                 <tr key={o.id} onClick={()=>{setEditOrder(o);setView('new')}} style={{borderTop:`1px solid ${LINE_SOFT}`,background:'transparent',cursor:'pointer'}}
                   onMouseEnter={e=>e.currentTarget.style.background=ROW_HOVER}
                   onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
-                  <td style={{...td,padding:'18px 20px'}}>
-                    <div style={{fontSize:15,fontWeight:500,color:CREAM}}>
+                  <td style={{...td,padding:'18px 10px 18px 20px'}}>
+                    <div style={{fontSize:15,fontWeight:500,color:CREAM,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}} title={o.client}>
                       {alert&&<span style={{color:ALERT,marginRight:6}} aria-label="Da controllare" title="Consegna vicina o superata">⚠</span>}
                       {o.client}
                     </div>
-                    <div style={{...meta,fontSize:12.5,color:FAINT,maxWidth:320}} title={invoices.length?`Fatt. ${invoices.join(' · ')}`:undefined}>
+                    <div style={{...meta,fontSize:12.5,color:FAINT}} title={invoices.length?`Fatt. ${invoices.join(' · ')}`:undefined}>
                       {o.id} · {o.date||'—'}{invoices.length>0&&` · Fatt. ${invoices.join(' · ')}`}
                     </div>
                   </td>
                   <td style={td} onClick={e=>e.stopPropagation()}>
-                    <div style={{display:'flex',alignItems:'center',gap:6}}>
-                      <StatusSelector order={o} onStatusChange={handleStatusChange}/>
-                      <FormButton form={formsByOrder[o.id]} onClick={()=>openForm(o.id)}/>
-                    </div>
-                    {o.status==='ANNULLATO'&&o.cancelReason&&<div style={{...meta,color:FAINT,maxWidth:200}} title={o.cancelReason}>{o.cancelReason}</div>}
+                    <StatusSelector order={o} onStatusChange={handleStatusChange}/>
+                    {/* Seconda riga: motivo dell'annullamento, altrimenti lo stato del modulo taglie */}
+                    {o.status==='ANNULLATO'&&o.cancelReason
+                      ? <div style={{...meta,color:FAINT}} title={o.cancelReason}>{o.cancelReason}</div>
+                      : <FormButton form={formsByOrder[o.id]} onClick={()=>openForm(o.id)}/>}
                   </td>
                   <td style={{...td,whiteSpace:'nowrap'}}>
                     {o.deliveryDate
@@ -384,11 +470,13 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
                       </div>
                     })()}
                   </td>
-                  <td style={{...td,textAlign:'right',fontFamily:SERIF,fontSize:20,color:CREAM,whiteSpace:'nowrap'}}>
+                  <td style={{...td,textAlign:'right',fontFamily:SERIF,fontSize:20,color:CREAM,whiteSpace:'nowrap',overflow:'visible'}}>
                     {formatEuro(tot)}
                   </td>
-                  <td style={td}><PaymentSummaryCell order={o}/></td>
-                  <td style={{...td,padding:'18px 20px',textAlign:'right'}} onClick={e=>e.stopPropagation()}>
+                  <td style={{...td,cursor:'pointer'}} onClick={e=>e.stopPropagation()}>
+                    <PaymentCell order={o} onPaymentToggle={handlePaymentToggle} open={payOpenId===o.id} onOpen={()=>setPayOpenId(o.id)} onClose={()=>setPayOpenId(null)}/>
+                  </td>
+                  <td style={{...td,padding:'18px 20px 18px 10px',textAlign:'right'}} onClick={e=>e.stopPropagation()}>
                     <div style={{display:'flex',justifyContent:'flex-end'}}>
                       <RowMenu label="Azioni ordine" items={[
                         { section: 'Documenti' },
@@ -397,6 +485,7 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
                         { label: 'Riepilogo taglie (senza prezzi)', onClick: () => buildRecapPdf(o, formsByOrder[o.id]?.submitted_at).then(b => shareOrDownload(b, recapPdfName(o))).catch(e => { console.error('Riepilogo taglie:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
                         { label: 'Bolla di consegna', onClick: () => o.status === 'CONSEGNA PARZIALE' ? setBollaOrder(o) : buildDeliveryPdf(o).then(b => shareOrDownload(b, deliveryPdfName(o))).catch(e => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
                         { section: 'Azioni' },
+                        { label: 'Segna incasso…', onClick: () => setPayOpenId(o.id) },
                         { label: formsByOrder[o.id] ? 'Modulo taglie' : 'Invia modulo taglie', onClick: () => openForm(o.id) },
                         { label: '↻ Riordina', onClick: () => onReorder(o) },
                         { section: ' ' },
