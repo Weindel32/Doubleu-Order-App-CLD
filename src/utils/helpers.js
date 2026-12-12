@@ -215,3 +215,12 @@ export function overduePayments(order) {
 export function hasOverduePayment(order) {
   return overduePayments(order).length > 0
 }
+
+// Importo in euro, formato italiano con separatore delle migliaia anche
+// sotto i 10.000 (toLocaleString('it-IT') scrive «1085,80»): «€ 3.900,00».
+export function formatEuro(value, decimals = 2) {
+  const n = Number(value) || 0
+  const [int, dec] = Math.abs(n).toFixed(decimals).split('.')
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return `${n < 0 ? '−' : ''}€ ${grouped}${dec ? ',' + dec : ''}`
+}
