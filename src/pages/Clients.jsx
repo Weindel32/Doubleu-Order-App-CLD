@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PageHeader from '../components/PageHeader.jsx'
 import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, LINE_STRONG, ALERT_SOFT, ALERT_LINE, SURFACE_2, SUCCESS_SOFT, SUCCESS_LINE, BRASS, ALERT, OVERLAY, statusLabel, FAINT, SANS } from '../tokens.js'
 import { s, badgeStyle, btnStyle, btnGoldStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
@@ -269,16 +270,11 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
     <div>
       {!selected && (
       <>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
-        <div>
-          <div style={s.pageTitle}>Clienti</div>
-          <div style={s.pageSub}>Anagrafica e storico commerciale</div>
-        </div>
-        <button style={{ ...btnGoldStyle, marginTop:8 }}
+      <PageHeader label="Anagrafica e storico commerciale" title="Clienti"
+        actions={<button style={btnGoldStyle}
           onClick={() => setNewForm({ name:'', category:'', city:'', province:'', country:'Italia', vat_number:'', fiscal_code:'', email:'', phone:'', address:'', contact:'' })}>
           + Nuovo Cliente
-        </button>
-      </div>
+        </button>}/>
 
       <div style={s.grid4}>
         <StatCard label="Clienti in Archivio" value={customerCount} sub={noOrdersCount ? `+ ${noOrdersCount} senza ordini` : undefined}/>

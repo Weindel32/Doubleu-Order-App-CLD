@@ -1,10 +1,10 @@
 import { askConfirm, showAlert } from './components/ConfirmDialog.jsx'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { isPhoneViewport } from './lib/viewport.js'
 import MobileApp from './mobile/MobileApp.jsx'
 import { saveProspectActivity, removeProspectActivity, retireOpenSteps } from './lib/prospectActivities.js'
-import { GOLD, MUTED, BORDER, CLAY, CLAY_TEXT, ALERT_SOFT, ALERT_LINE, INK, CREAM, SIDEBAR_ACTIVE } from './tokens.js'
-import { s } from './tokens.js'
+import { MUTED, INK, CREAM, ALERT, RAISED, SURFACE, LINE_SOFT, LINE_STRONG, NAV_LABEL, SIDEBAR_HOVER, SERIF, SANS } from './tokens.js'
+import { s, btnStyle } from './tokens.js'
 import Dashboard from './pages/Dashboard.jsx'
 import Orders    from './pages/Orders.jsx'
 import Quotes    from './pages/Quotes.jsx'
@@ -12,7 +12,7 @@ import Clients    from './pages/Clients.jsx'
 import Prospects  from './pages/Prospects.jsx'
 import Samples    from './pages/Samples.jsx'
 import NavIcon    from './components/NavIcon.jsx'
-import { ReloadButton } from './components/ReloadApp.jsx'
+import { reloadApp, RefreshIcon } from './components/ReloadApp.jsx'
 import GlobalSearch from './components/GlobalSearch.jsx'
 import NewOrder  from './pages/NewOrder.jsx'
 import NewQuote  from './pages/NewQuote.jsx'
@@ -38,7 +38,90 @@ function useIsMobile() {
   return isMobile
 }
 
+// Sotto i 900px di larghezza (ma non telefono) la sidebar resta a sole icone
+function useNarrow() {
+  const get = () => typeof window !== 'undefined' && window.innerWidth < 900
+  const [narrow, setNarrow] = useState(get)
+  useEffect(() => {
+    const check = () => setNarrow(get())
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [])
+  return narrow
+}
+
+function NavItem({ item, active, narrow, onSelect }) {
+  const [hover, setHover] = useState(false)
+  return (
+    <div style={{ ...s.navItem(active, hover), ...(narrow ? { justifyContent: 'center', padding: '10px 0', position: 'relative' } : null) }}
+      onClick={() => onSelect(item.key)} role="button" tabIndex={0}
+      aria-current={active ? 'page' : undefined}
+      title={narrow ? item.label : undefined}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+      onKeyDown={e => e.key === 'Enter' && onSelect(item.key)}>
+      <span style={{ display: 'inline-flex', color: CREAM }}><NavIcon name={item.icon} size={16}/></span>
+      {!narrow && <span>{item.label}</span>}
+      {item.badge && (narrow
+        ? <span style={{ position: 'absolute', top: 4, right: 8, fontSize: 10, color: CREAM, fontVariantNumeric: 'tabular-nums' }}>{item.badge}</span>
+        : <span style={s.navCount}>{item.badge}</span>)}
+    </div>
+  )
+}
+
+// Voci del menu account: stesso aspetto delle voci di navigazione
+function MenuButton({ icon, label, onClick, tone }) {
+  const [hover, setHover] = useState(false)
+  return (
+    <button onClick={onClick} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} role="menuitem"
+      style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 12px', borderRadius: 8, border: 0,
+        background: hover ? SIDEBAR_HOVER : 'transparent', color: tone || CREAM, fontSize: 13.5, fontFamily: SANS, textAlign: 'left' }}>
+      <span style={{ display: 'inline-flex' }}>{icon}</span>{label}
+    </button>
+  )
+}
+
+function AccountMenu({ narrow, onLogout, onChangePassword }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
+  }, [open])
+  const pick = (fn) => () => { setOpen(false); fn() }
+  return (
+    <div ref={ref} style={{ marginTop: 'auto', position: 'relative', alignSelf: 'stretch' }}>
+      {open && (
+        <div role="menu" style={{ position: 'absolute', bottom: 'calc(100% + 8px)', left: 0, width: 216, padding: 6, boxSizing: 'border-box',
+          background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 12, boxShadow: '0 12px 32px rgba(0,0,0,0.45)', zIndex: 400 }}>
+          <MenuButton icon={<RefreshIcon size={16}/>} label="Aggiorna" onClick={pick(reloadApp)}/>
+          <MenuButton icon={<NavIcon name="key" size={16}/>} label="Cambia password" onClick={pick(onChangePassword)}/>
+          <MenuButton icon={<NavIcon name="logout" size={16}/>} label="Esci" onClick={pick(onLogout)} tone={ALERT}/>
+          <div style={{ borderTop: `1px solid ${LINE_SOFT}`, margin: '6px 0 0', padding: '10px 12px 4px', fontSize: 12, color: NAV_LABEL, fontVariantNumeric: 'tabular-nums' }}>
+            Order App · v{__APP_VERSION__}
+          </div>
+        </div>
+      )}
+      <button onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} title={narrow ? 'Account e impostazioni' : undefined}
+        style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: narrow ? '12px 0' : 12, justifyContent: narrow ? 'center' : 'flex-start',
+          background: 'transparent', border: 0, borderTop: `1px solid ${LINE_SOFT}`, borderRadius: 0, color: CREAM, fontFamily: SANS, textAlign: 'left' }}>
+        <span style={{ width: 32, height: 32, borderRadius: '50%', background: SURFACE, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: SERIF, fontSize: 16, color: CREAM, flexShrink: 0 }}>M</span>
+        {!narrow && (
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 13 }}>Marco</span>
+            <span style={{ display: 'block', fontSize: 12, color: NAV_LABEL }}>Account e impostazioni</span>
+          </span>
+        )}
+      </button>
+    </div>
+  )
+}
+
 function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword }) {
+  const narrow = useNarrow()
   const alertCount   = orders.filter(o => needsAlert(o)).length
   const pendingCount = orders.filter(o =>
     isConfirmed(o) && (o.payments || []).some(p => !p.paid)
@@ -46,49 +129,54 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
   const quoteCount   = orders.filter(o => o.status === 'PREVENTIVO' && !o.lost && !o.standby).length
   const sampleCount  = shipments.filter(sh => needsFollowUp(sh) || returnOverdue(sh)).length
 
-  const items = [
-    { key: 'dashboard',  label: 'Dashboard',          icon: 'dashboard', badge: alertCount > 0 ? alertCount : null },
-    { key: 'quotes',     label: 'Preventivi',         icon: 'quotes',    badge: quoteCount > 0 ? quoteCount : null, badgeColor: CLAY },
-    { key: 'orders',     label: 'Archivio Ordini',    icon: 'orders',    badge: pendingCount > 0 ? pendingCount : null },
-    { key: 'clients',    label: 'Clienti',            icon: 'clients' },
-    { key: 'prospects',  label: 'Prospects',          icon: 'prospects' },
-    { key: 'samples',    label: 'Campionature',       icon: 'samples',   badge: sampleCount > 0 ? sampleCount : null },
-    { key: 'analytics',  label: 'Analytics',          icon: 'analytics' },
-    { key: 'newQuote',   label: '+ Nuovo Preventivo', icon: 'plus' },
-    { key: 'new',        label: '+ Nuovo Ordine',     icon: 'plus' },
+  const groups = [
+    { label: 'Operativo', items: [
+      { key: 'dashboard',  label: 'Dashboard',    icon: 'dashboard', badge: alertCount > 0 ? alertCount : null },
+      { key: 'quotes',     label: 'Preventivi',   icon: 'quotes',    badge: quoteCount > 0 ? quoteCount : null },
+      { key: 'orders',     label: 'Ordini',       icon: 'orders',    badge: pendingCount > 0 ? pendingCount : null },
+      { key: 'samples',    label: 'Campionature', icon: 'samples',   badge: sampleCount > 0 ? sampleCount : null },
+    ] },
+    { label: 'Relazioni', items: [
+      { key: 'clients',    label: 'Clienti',      icon: 'clients' },
+      { key: 'prospects',  label: 'Prospect',     icon: 'prospects' },
+    ] },
+    { label: 'Analisi', items: [
+      { key: 'analytics',  label: 'Analytics',    icon: 'analytics' },
+    ] },
   ]
 
   return (
-    <div style={s.sidebar}>
-      <div style={s.logo}>
-        <div style={s.logoMark}>DOUBLEU</div>
-        <div style={s.logoSub}>Order App · v{__APP_VERSION__}</div>
+    <aside style={{ ...s.sidebar, ...(narrow ? s.sidebarRail : null) }}>
+      <div style={narrow ? { textAlign: 'center' } : s.logo}>
+        <div style={{ ...s.logoMark, ...(narrow ? { letterSpacing: 0, fontSize: 22 } : null) }}>{narrow ? 'DU' : 'DOUBLEU'}</div>
+        {!narrow && <div style={s.logoSub}>Order App</div>}
       </div>
-      <nav style={{ marginTop: 16 }}>
-        {items.map(item => (
-          <div key={item.key} style={s.navItem(view === item.key)}
-            onClick={() => setView(item.key)} role="button" tabIndex={0}
-            onKeyDown={e => e.key === 'Enter' && setView(item.key)}>
-            <span style={{ opacity: 0.9, color: item.accent || undefined, display: 'inline-flex' }}><NavIcon name={item.icon}/></span>
-            <span style={{ flex: 1, color: item.accent && view !== item.key ? item.accent : undefined }}>{item.label}</span>
-            {item.badge && (
-              <span style={{ background: SIDEBAR_ACTIVE, color: CREAM, borderRadius: '50%', width: 18, height: 18, fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                {item.badge}
-              </span>
-            )}
+      <nav style={{ display: 'flex', flexDirection: 'column', gap: 2, alignSelf: 'stretch', overflowY: 'auto' }}>
+        {groups.map((g, gi) => (
+          <div key={g.label} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {narrow
+              ? (gi > 0 && <div style={{ borderTop: `1px solid ${LINE_SOFT}`, margin: '10px 8px' }}/>)
+              : <div style={s.navGroup(gi === 0)}>{g.label}</div>}
+            {g.items.map(item => (
+              <NavItem key={item.key} item={item} active={view === item.key} narrow={narrow} onSelect={setView}/>
+            ))}
           </div>
         ))}
       </nav>
-      <div style={{ marginTop: 'auto', padding: '0 24px', borderTop: `1px solid ${BORDER}`, paddingTop: 20 }}>
-        <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>BUILD</div>
-        <div style={{ fontSize: 11, color: MUTED, marginTop: 4 }}>v{__APP_VERSION__} · Supabase</div>
-        <ReloadButton/>
-        <button onClick={onChangePassword} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 4, color: MUTED, fontSize: 11, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>
-          Cambia password
-        </button>
-        <button onClick={onLogout} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${ALERT_LINE}`, borderRadius: 4, color: CLAY_TEXT, fontSize: 11, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>
-          Esci
-        </button>
+      <AccountMenu narrow={narrow} onLogout={onLogout} onChangePassword={onChangePassword}/>
+    </aside>
+  )
+}
+
+// Barra in alto: ricerca globale a sinistra, nuovi documenti a destra
+function AppBar({ clients, prospects, orders, onOpenClient, onOpenProspect, onOpenOrder, onNewQuote, onNewOrder }) {
+  return (
+    <div style={s.appBar}>
+      <GlobalSearch clients={clients} prospects={prospects} orders={orders}
+        onOpenClient={onOpenClient} onOpenProspect={onOpenProspect} onOpenOrder={onOpenOrder}/>
+      <div style={{ display: 'flex', gap: 10 }}>
+        <button style={btnStyle(false)} onClick={onNewQuote}>Nuovo preventivo</button>
+        <button style={{ ...btnStyle(true), padding: '0 18px' }} onClick={onNewOrder}>Nuovo ordine</button>
       </div>
     </div>
   )
@@ -477,9 +565,12 @@ export default function App() {
     <div style={s.app}>
       <Sidebar view={view} setView={navigate} orders={orders} shipments={shipments} onLogout={handleLogout} onChangePassword={handleChangePassword}/>
       <main style={s.main}>
+       <div style={s.content(['new', 'newQuote'].includes(view))}>
         {!['new', 'newQuote'].includes(view) && (
-          <GlobalSearch clients={clients} prospects={prospects} orders={orders}
-            onOpenClient={openClientFromSearch} onOpenProspect={openProspectFromSearch} onOpenOrder={openOrderOrQuote}/>
+          <AppBar clients={clients} prospects={prospects} orders={orders}
+            onOpenClient={openClientFromSearch} onOpenProspect={openProspectFromSearch} onOpenOrder={openOrderOrQuote}
+            onNewQuote={() => goToQuote(null)}
+            onNewOrder={() => goToOrder(null)}/>
         )}
         {view === 'dashboard'  && <Dashboard orders={orders} setView={navigate} setEditOrder={goToOrder} onDelete={handleDelete} onOrdersChange={handleOrdersChange} navigateToOrders={navigateToOrders} onNavigateToQuotes={() => navigate('quotes')} shipments={shipments} clients={clients} prospects={prospects}/>}
         {view === 'quotes'     && <Quotes    orders={orders} setView={navigate} setEditOrder={goToQuote} onDelete={handleDelete} onOrdersChange={handleOrdersChange} onConvertToOrder={handleConvertToOrder} onMarkLost={handleMarkQuoteLost} onRestoreQuote={handleRestoreQuote} onMarkStandby={handleMarkQuoteStandby} onRestoreFromStandby={handleRestoreFromStandby} onSaveNegotiation={handleSaveNegotiation}/>}
@@ -490,6 +581,7 @@ export default function App() {
         {view === 'analytics'  && <Analytics orders={orders} shipments={shipments} prospects={prospects}/>}
         {view === 'new'        && <NewOrder  editOrder={editOrder} prefillClient={prefillClient} reorderFrom={reorderFrom} clients={clients} setView={navigate} onSaved={handleSavedOrder} onResolveClientId={handleResolveClientId} onDeliveryUpdate={handleDeliveryUpdate}/>}
         {view === 'newQuote'   && <NewQuote  editOrder={editOrder} prefillClient={prefillClient} clients={clients} setView={navigate} onSaved={handleSavedQuote} onResolveClientId={handleResolveClientId} onSaveNegotiation={handleSaveNegotiation}/>}
+       </div>
       </main>
     </div>
   )

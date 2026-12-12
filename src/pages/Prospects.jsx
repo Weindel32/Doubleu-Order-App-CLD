@@ -1,4 +1,5 @@
 import { askConfirm } from '../components/ConfirmDialog.jsx'
+import PageHeader from '../components/PageHeader.jsx'
 import { useState, useEffect } from 'react'
 import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, LINE_STRONG, RAISED, SUCCESS_LINE, SUCCESS_SOFT, ALERT_LINE, ALERT_SOFT, SURFACE_2, OVERLAY, FAINT, SANS } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
@@ -330,16 +331,11 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
       {!selected && (
       <>
       {/* Top bar */}
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
-        <div>
-          <div style={s.pageTitle}>Prospects</div>
-          <div style={s.pageSub}>Pipeline commerciale e segnalatori</div>
-        </div>
-        <button style={{ ...btnGoldStyle, marginTop:8 }}
+      <PageHeader label="Pipeline commerciale e segnalatori" title="Prospects"
+        actions={<button style={btnGoldStyle}
           onClick={() => setNewForm({ ...EMPTY_PROSPECT(), contact_type: isRete ? 'segnalatore' : 'cliente' })}>
           {isRete ? '+ Nuovo Contatto' : '+ Nuovo Club'}
-        </button>
-      </div>
+        </button>}/>
 
       <WebRequests prospects={prospects} onUpsert={onUpsert} onAddActivity={onAddActivity}
         onOpenProspect={id => { setTab('club'); setSelectedId(id) }}/>

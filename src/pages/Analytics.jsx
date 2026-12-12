@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import PageHeader from '../components/PageHeader.jsx'
 import { GOLD, MUTED, CREAM, CLAY, NAVY, BORDER, SURFACE, GREEN, CLAY_TEXT, GREEN_TEXT, STEEL, BRASS, SURFACE_2, INK, ALERT_LINE, ALERT, LINE, RAISED, ALERT_SOFT, FAINT, SANS, CHART_BLUE, CHART_LILAC, CHART_TEAL, CHART_VIOLET } from '../tokens.js'
 import { s } from '../tokens.js'
 import { getAllArticles, artPieceCount, orderTotal, isConfirmed, isCancelled } from '../utils/helpers.js'
@@ -442,8 +443,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
   if (orders.length === 0) {
     return (
       <div>
-        <div style={s.pageTitle}>Analytics</div>
-        <div style={s.pageSub}>Produzione · pezzi e referenze</div>
+        <PageHeader label="Produzione · pezzi e referenze" title="Analytics"/>
         <div style={{textAlign:'center',padding:'80px 0',color:MUTED}}>
           <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:28,marginBottom:12}}>Nessun dato ancora</div>
           <div style={{fontSize:11,letterSpacing:1}}>I grafici appariranno una volta inseriti gli ordini</div>
@@ -454,8 +454,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
 
   return (
     <div>
-      <div style={s.pageTitle}>Analytics</div>
-      <div style={s.pageSub}>Produzione · pezzi e referenze</div>
+      <PageHeader label="Produzione · pezzi e referenze" title="Analytics"/>
 
       <div style={s.grid4}>
         {[

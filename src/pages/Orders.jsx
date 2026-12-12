@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import PageHeader from '../components/PageHeader.jsx'
 import { GOLD, MUTED, CREAM, CLAY, NAVY, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, ALERT, SURFACE_2, STEEL, LINE, ROW_HOVER, LINE_STRONG, ALERT_SOFT, INK, statusLabel, FAINT, SANS } from '../tokens.js'
 import { s, badgeStyle, btnStyle, btnGoldStyle } from '../tokens.js'
 import { orderTotal, paymentSummary, daysUntilDelivery, needsAlert, applyDeliveryUpdate } from '../utils/helpers.js'
@@ -319,17 +320,9 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
 
   return (<>
     <div>
-      <div style={s.topBar}>
-        <div>
-          <div style={s.pageTitle}>Archivio Ordini</div>
-          <div style={s.pageSub}>{orders.filter(o => o.status !== 'PREVENTIVO').length} ordini in archivio</div>
-        </div>
-        <div style={{display:'flex',gap:10}}>
-          <button style={{...btnStyle(false),color:MUTED,border:`1px solid ${LINE_STRONG}`,background:RAISED,padding:'9px 18px'}}
-            onClick={()=>exportAllOrdersCSV(orders)}>↓ Export CSV</button>
-          <button style={btnStyle(true)} onClick={()=>{setEditOrder(null);setView('new')}}>+ Nuovo Ordine</button>
-        </div>
-      </div>
+      <PageHeader label={`${orders.filter(o => o.status !== 'PREVENTIVO').length} ordini in archivio`} title="Archivio Ordini"
+        actions={<button style={{...btnStyle(false),color:MUTED,border:`1px solid ${LINE_STRONG}`,background:RAISED,padding:'9px 18px'}}
+            onClick={()=>exportAllOrdersCSV(orders)}>↓ Export CSV</button>}/>
 
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20,gap:16,flexWrap:'wrap'}}>
         <input style={{...s.input,width:260,padding:'9px 14px'}} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cerca per cliente o codice..."/>
