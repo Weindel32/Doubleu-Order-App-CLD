@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, OVERLAY, RAISED } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, OVERLAY, RAISED, FAINT, LINE_STRONG } from '../tokens.js'
 import { s, btnStyle } from '../tokens.js'
 import { NEG_STAGES, normalizeNegotiation } from '../utils/negotiation.js'
 import { pfs } from '../lib/viewport.js'
@@ -33,7 +33,7 @@ export default function NegotiationModal({ quote, onSave, onClose }) {
     if (ok !== false) onClose()
   }
 
-  const lbl = { fontSize: pfs(10), letterSpacing: 2, color: GOLD, textTransform: 'uppercase', margin: '18px 0 8px' }
+  const lbl = { fontSize: pfs(10), letterSpacing: 2, color: FAINT, textTransform: 'uppercase', margin: '18px 0 8px' }
   const small = { ...s.input, padding: '8px 10px' }
   const del = { padding: '6px 10px', fontSize: pfs(12), border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, borderRadius: 3, cursor: 'pointer' }
   const add = { padding: '6px 12px', fontSize: pfs(10), letterSpacing: 1, border: `1px dashed ${BORDER}`, background: 'transparent', color: MUTED, borderRadius: 3, cursor: 'pointer', marginTop: 6 }
@@ -42,7 +42,7 @@ export default function NegotiationModal({ quote, onSave, onClose }) {
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: OVERLAY, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div onClick={e => e.stopPropagation()} style={{ background: RAISED, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 24, width: 560, maxWidth: '100%', maxHeight: '92vh', overflowY: 'auto', boxShadow: '0 12px 48px rgba(0,0,0,0.5)' }}>
         <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: pfs(24), color: CREAM, marginBottom: 4 }}>Trattativa</div>
-        <div style={{ fontSize: pfs(11), color: MUTED, letterSpacing: 1 }}>{quote.client} · {quote.id}</div>
+        <div style={{ whiteSpace: 'nowrap', fontSize: pfs(11), color: MUTED }}>{quote.client} · {quote.id}</div>
         {neg.source && (
           <div style={{ fontSize: pfs(10), color: MUTED, marginTop: 6 }}>
             Importato da Kit Builder{neg.source.analysis ? ` (${neg.source.analysis})` : ''}{neg.source.at ? ` il ${new Date(neg.source.at).toLocaleDateString('it-IT')}` : ''}
@@ -55,9 +55,9 @@ export default function NegotiationModal({ quote, onSave, onClose }) {
           {NEG_STAGES.map(st => (
             <button key={st.key} onClick={() => set({ stage: st.key })} style={{
               padding: '8px 14px', borderRadius: 4, cursor: 'pointer', fontSize: pfs(11), letterSpacing: 0.5,
-              border: `1px solid ${neg.stage === st.key ? st.color : BORDER}`,
-              background: neg.stage === st.key ? `${st.color}22` : 'transparent',
-              color: neg.stage === st.key ? st.color : MUTED, fontFamily: "'Inter', sans-serif",
+              border: `1px solid ${neg.stage === st.key ? LINE_STRONG : BORDER}`,
+              background: neg.stage === st.key ? RAISED : 'transparent',
+              color: neg.stage === st.key ? CREAM : MUTED, fontFamily: "'Inter', sans-serif",
             }}>{st.label}</button>
           ))}
         </div>

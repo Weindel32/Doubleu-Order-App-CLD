@@ -81,7 +81,7 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
       </nav>
       <div style={{ marginTop: 'auto', padding: '0 24px', borderTop: `1px solid ${BORDER}`, paddingTop: 20 }}>
         <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>BUILD</div>
-        <div style={{ fontSize: 11, color: GOLD, marginTop: 4 }}>v{__APP_VERSION__} · Supabase</div>
+        <div style={{ fontSize: 11, color: MUTED, marginTop: 4 }}>v{__APP_VERSION__} · Supabase</div>
         <ReloadButton/>
         <button onClick={onChangePassword} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 4, color: MUTED, fontSize: 11, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>
           Cambia password
@@ -439,7 +439,7 @@ export default function App() {
     return (
       <div style={{ minHeight: '100vh', background: INK, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: GOLD, letterSpacing: 6, marginBottom: 16 }}>DOUBLEU</div>
+          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: CREAM, letterSpacing: 6, marginBottom: 16 }}>DOUBLEU</div>
           <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED }}>CARICAMENTO...</div>
         </div>
       </div>
@@ -452,7 +452,7 @@ export default function App() {
     return (
       <div style={{ ...s.app, alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: GOLD, letterSpacing: 6, marginBottom: 16 }}>DOUBLEU</div>
+          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: CREAM, letterSpacing: 6, marginBottom: 16 }}>DOUBLEU</div>
           <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED }}>CARICAMENTO ORDINI...</div>
         </div>
       </div>

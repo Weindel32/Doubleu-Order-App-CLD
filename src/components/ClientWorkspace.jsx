@@ -20,7 +20,7 @@ function OpenLink({ href, children = 'Apri ↗', small }) {
   if (!href) return null
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-      style={{ fontSize: small ? 10 : 11, letterSpacing: 1, color: GOLD, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+      style={{ fontSize: small ? 10 : 11, letterSpacing: 1, color: MUTED, textDecoration: 'none', whiteSpace: 'nowrap' }}>
       {children}
     </a>
   )

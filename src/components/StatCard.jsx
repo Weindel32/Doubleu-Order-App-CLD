@@ -1,4 +1,4 @@
-import { GOLD, MUTED } from '../tokens.js'
+import { GOLD, MUTED, FAINT, BRASS } from '../tokens.js'
 import { s } from '../tokens.js'
 
 export default function StatCard({ label, value, sub, accent, onClick }) {
@@ -11,8 +11,8 @@ export default function StatCard({ label, value, sub, accent, onClick }) {
     >
       <div style={{ ...s.statLabel, color: accent ? MUTED : MUTED }}>{label}</div>
       <div style={s.statValue}>{value}</div>
-      {sub && <div style={{ ...s.statSub, color: accent ? MUTED : GOLD }}>{sub}</div>}
-      {onClick && <div style={{ fontSize: 10, letterSpacing: 2, color: accent ? MUTED : GOLD, marginTop: 8 }}>VEDI ORDINI →</div>}
+      {sub && <div style={{ ...s.statSub, color: MUTED }}>{sub}</div>}
+      {onClick && <div style={{ fontSize: 13, color: BRASS, marginTop: 10 }}>Vedi ordini →</div>}
     </div>
   )
 }

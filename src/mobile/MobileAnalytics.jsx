@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, CLAY_TEXT, GREEN_TEXT, STEEL, SURFACE_2, INK, ALERT_LINE, LINE_STRONG, ALERT, ALERT_SOFT, LINE } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, CLAY_TEXT, GREEN_TEXT, STEEL, SURFACE_2, INK, ALERT_LINE, LINE_STRONG, ALERT, ALERT_SOFT, LINE, FAINT, SANS, CHART_BLUE, CHART_TEAL } from '../tokens.js'
 import { orderTotal, getAllArticles, artPieceCount, isConfirmed } from '../utils/helpers.js'
 
 function fmt(n) {
@@ -8,7 +8,7 @@ function fmt(n) {
 
 function SectionTitle({ children }) {
   return (
-    <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 12 }}>
+    <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 12 }}>
       {children}
     </div>
   )
@@ -29,8 +29,8 @@ function MonthlyChart({ monthlyByYear }) {
   const BAR_H = 100
 
   const PALETTE = [
-    { bar: STEEL, dot: '#5a8cd2', opacity: 1 },
-    { bar: '#4db8c8',               dot: '#4db8c8', opacity: 0.9 },
+    { bar: STEEL, dot: CHART_BLUE, opacity: 1 },
+    { bar: CHART_TEAL,               dot: CHART_TEAL, opacity: 0.9 },
     { bar: `linear-gradient(180deg,${CLAY},${GOLD})`, dot: GOLD, opacity: 1 },
   ]
   const getStyle = (year) => PALETTE[Math.max(0, PALETTE.length - years.length + years.indexOf(year))]
@@ -53,7 +53,7 @@ function MonthlyChart({ monthlyByYear }) {
   return (
     <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px', marginBottom: 20, position: 'relative' }} ref={containerRef}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase' }}>Fatturato Mensile</div>
+        <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase' }}>Fatturato Mensile</div>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           {years.map(year => {
             const st = getStyle(year)
@@ -186,7 +186,7 @@ export default function MobileAnalytics({ orders }) {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>
         <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
           <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Fatturato {currentYear}</div>
-          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, color: GOLD, lineHeight: 1 }}>{fmt(currentYearRevenue)}</div>
+          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, color: CREAM, lineHeight: 1 }}>{fmt(currentYearRevenue)}</div>
         </div>
         <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
           <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Pezzi Prodotti</div>
@@ -211,7 +211,7 @@ export default function MobileAnalytics({ orders }) {
           <div style={{ display: 'flex' }}>
             <div style={{ flex: 1, padding: '16px', borderRight: `1px solid ${LINE_STRONG}` }}>
               <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Istituzionale</div>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GOLD }}>{fmt(istituzionale)}</div>
+              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CREAM }}>{fmt(istituzionale)}</div>
               <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{pctIst}%</div>
             </div>
             <div style={{ flex: 1, padding: '16px' }}>
@@ -253,7 +253,7 @@ export default function MobileAnalytics({ orders }) {
                     <div style={{ width: `${conversionRate}%`, background: GREEN, transition: 'width 0.5s' }} />
                     <div style={{ width: `${lostRate}%`, background: ALERT, transition: 'width 0.5s' }} />
                   </div>
-                  <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: conversionRate >= 50 ? GREEN : ALERT }}>{conversionRate}%</span>
+                  <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: conversionRate >= 50 ? GREEN : ALERT }}>{conversionRate}%</span>
                 </div>
                 <div style={{ fontSize: 12, letterSpacing: 1, color: MUTED, marginTop: 6 }}>tasso di conversione sui preventivi decisi</div>
               </>
@@ -291,8 +291,8 @@ export default function MobileAnalytics({ orders }) {
                 borderBottom: i < topClients.length - 1 ? `1px solid ${LINE}` : 'none',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: CREAM }}>{name}</div>
-                  <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: GOLD }}>{fmt(val)}</div>
+                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{name}</div>
+                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{fmt(val)}</div>
                 </div>
                 <div style={{ height: 3, background: SURFACE_2, borderRadius: 2, overflow: 'hidden' }}>
                   <div style={{ height: '100%', width: `${Math.round((val / maxClientVal) * 100)}%`, background: `linear-gradient(90deg,${GOLD},${CLAY})`, borderRadius: 2, transition: 'width 0.6s' }} />

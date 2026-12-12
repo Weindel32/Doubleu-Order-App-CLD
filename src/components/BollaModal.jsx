@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT, OVERLAY, RAISED, LINE, LINE_STRONG, SURFACE_2 } from '../tokens.js'
+import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT, OVERLAY, RAISED, LINE, LINE_STRONG, SURFACE_2, SANS } from '../tokens.js'
 import { getAllArticles, artPieceCount } from '../utils/helpers.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
@@ -120,7 +120,7 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
 
         <div>
           <div style={{ fontSize:11, letterSpacing:3, color:MUTED, marginBottom:4 }}>BOLLA DI CONSEGNA</div>
-          <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:22, color:CREAM }}>{order.client}</div>
+          <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM }}>{order.client}</div>
           <div style={{ fontSize:11, color:MUTED, marginTop:2 }}>Seleziona gli articoli da includere in questa spedizione</div>
         </div>
 
@@ -161,7 +161,7 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
                 </div>
                 <div style={{ textAlign:'right', flexShrink:0 }}>
                   <div style={{ fontSize:11, color:CLAY_TEXT, fontWeight:600 }}>{art.color}</div>
-                  <div style={{ fontSize:12, color:GOLD }}>{pz} pz</div>
+                  <div style={{ fontSize:12, color:MUTED }}>{pz} pz</div>
                 </div>
               </label>
             )

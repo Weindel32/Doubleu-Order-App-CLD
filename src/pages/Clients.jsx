@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, LINE_STRONG, ALERT_SOFT, ALERT_LINE, SURFACE_2, SUCCESS_SOFT, SUCCESS_LINE, BRASS, ALERT, OVERLAY, statusLabel, FAINT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, LINE_STRONG, ALERT_SOFT, ALERT_LINE, SURFACE_2, SUCCESS_SOFT, SUCCESS_LINE, BRASS, ALERT, OVERLAY, statusLabel, FAINT, SANS } from '../tokens.js'
 import { s, badgeStyle, btnStyle, btnGoldStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
 import SampleTimeline from '../components/SampleTimeline.jsx'
@@ -16,7 +16,7 @@ import { PAYER_LEVELS, MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
 
 
 const TIER_COLORS = {
-  ANCHOR: { bg: RAISED, color: GOLD,      border: LINE_STRONG },
+  ANCHOR: { bg: RAISED, color: MUTED,      border: LINE_STRONG },
   ALLIED: { bg: RAISED, color: MUTED, border: LINE_STRONG },
   SCOUT:  { bg: RAISED,  color: FAINT,      border: LINE_STRONG  },
 }
@@ -24,15 +24,15 @@ const chipStyle = (active, tc) => ({
   padding:'7px 12px', borderRadius:4, fontSize:11,
   cursor:'pointer', fontWeight:600, transition:'all 0.15s', whiteSpace:'nowrap',
   background: active ? (tc?.bg || RAISED) : SURFACE_2,
-  color:      active ? (tc?.color || GOLD) : MUTED,
+  color:      active ? (tc?.color || MUTED) : MUTED,
   border:     `1px solid ${active ? (tc?.border || LINE_STRONG) : BORDER}`,
 })
 
 const CAT_COLORS = {
   club:          { bg: RAISED, color: MUTED, border: LINE_STRONG },
-  retailer:      { bg: RAISED, color: GOLD,      border: LINE_STRONG },
+  retailer:      { bg: RAISED, color: MUTED,      border: LINE_STRONG },
   distributor:   { bg: SUCCESS_SOFT, color: GREEN_TEXT,     border: SUCCESS_LINE },
-  private_label: { bg: RAISED, color: BRASS, border: LINE_STRONG },
+  private_label: { bg: RAISED, color: MUTED, border: LINE_STRONG },
   partnership:   { bg: RAISED,  color: MUTED,      border: LINE_STRONG  },
 }
 const DB_CATEGORIES = ['club', 'retailer', 'distributor', 'private_label', 'partnership']
@@ -52,7 +52,7 @@ function TierBadge({ tier }) {
 const PAYER_COLORS = {
   sconosciuto: { bg:RAISED, color:MUTED,     border:LINE_STRONG },
   puntuale:    { bg:SUCCESS_SOFT,  color:GREEN_TEXT,     border:SUCCESS_LINE   },
-  lieve:       { bg:RAISED,  color:GOLD,      border:LINE_STRONG   },
+  lieve:       { bg:RAISED,  color:MUTED,      border:LINE_STRONG   },
   sistematico: { bg:ALERT_SOFT,   color:CLAY_TEXT,      border:ALERT_LINE    },
   critico:     { bg:ALERT_SOFT,   color:ALERT, border:ALERT_LINE   },
 }
@@ -346,7 +346,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
               </select>
               <button onClick={() => setSortDir(d => d === 'asc' ? 'desc' : 'asc')}
                 title={sortDir === 'asc' ? 'Crescente' : 'Decrescente'}
-                style={{ ...chipStyle(false), padding:'7px 11px', fontSize:12, color:GOLD, borderColor:LINE_STRONG }}>
+                style={{ ...chipStyle(false), padding:'7px 11px', fontSize:12, color:MUTED, borderColor:LINE_STRONG }}>
                 {sortDir === 'asc' ? '▲' : '▼'}
               </button>
             </div>
@@ -369,7 +369,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     {/* Nome + badge + dettagli */}
                     <div style={{ flex:'1 1 260px', minWidth:0 }}>
                       <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
-                        <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, color:CREAM, letterSpacing:0.5 }}>{c.name}</span>
+                        <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM }}>{c.name}</span>
                         <TierBadge tier={c.tier}/>
                         {c.category && <CatChip cat={c.category}/>}
                         {/* In lista il profilo compare solo quando dice
@@ -397,7 +397,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     {/* Ordini */}
                     <div style={{ textAlign:'right', flexShrink:0, width:64 }}>
                       <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>ORDINI</div>
-                      <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color: c.confirmed.length > 0 ? CREAM : MUTED }}>{c.confirmed.length}</div>
+                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: c.confirmed.length > 0 ? CREAM : MUTED }}>{c.confirmed.length}</div>
                     </div>
 
                     {/* Ultimo ordine */}
@@ -409,13 +409,13 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     {/* Fatturato */}
                     <div style={{ textAlign:'right', flexShrink:0, width:120 }}>
                       <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>FATTURATO</div>
-                      <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, color: c.total > 0 ? GOLD : MUTED }}>
+                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: c.total > 0 ? CREAM : MUTED }}>
                         {c.total > 0 ? `€ ${c.total.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—'}
                       </div>
                     </div>
 
                     {/* Affordance apertura */}
-                    <div style={{ flexShrink:0, color:GOLD, fontSize:20, lineHeight:1, opacity:0.5 }}>›</div>
+                    <div style={{ flexShrink:0, color:CREAM, fontSize:20, lineHeight:1, opacity:0.5 }}>›</div>
                   </div>
                 )
               })}
@@ -688,7 +688,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                 <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(150px, 1fr))', gap:12, marginBottom:16 }}>
                   <div>
                     <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:4 }}>RITARDO TIPICO</div>
-                    <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, color: selected.payer.typical === null ? MUTED : selected.payer.typical > 0 ? CLAY : GREEN }}>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: selected.payer.typical === null ? MUTED : selected.payer.typical > 0 ? CLAY : GREEN }}>
                       {selected.payer.typical === null ? '—'
                         : selected.payer.typical === 0 ? '0 gg'
                         : selected.payer.typical < 0 ? `${selected.payer.typical} gg` : `+${selected.payer.typical} gg`}
@@ -701,13 +701,13 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                   </div>
                   <div>
                     <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:4 }}>RITARDO PEGGIORE</div>
-                    <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, color: selected.payer.worst > 0 ? CLAY : MUTED }}>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: selected.payer.worst > 0 ? CLAY : MUTED }}>
                       {selected.payer.worst === null ? '—' : selected.payer.worst > 0 ? `+${selected.payer.worst} gg` : '0 gg'}
                     </div>
                   </div>
                   <div>
                     <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:4 }}>SCADUTO OGGI</div>
-                    <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, color: selected.payer.hasOverdue ? ALERT : MUTED }}>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: selected.payer.hasOverdue ? ALERT : MUTED }}>
                       {selected.payer.hasOverdue ? `€ ${selected.payer.openAmount.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}` : '—'}
                     </div>
                     {selected.payer.hasOverdue && (
@@ -745,7 +745,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
               {/* Revenue stats */}
               <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(140px, 1fr))', gap:12, marginBottom:20 }}>
                 {[
-                  { l:'Fatturato',     v: selected.total    > 0 ? `€ ${selected.total.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}` : '—', color:GOLD },
+                  { l:'Fatturato',     v: selected.total    > 0 ? `€ ${selected.total.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}` : '—', color:CREAM },
                   { l:'Istituzionale', v: selected.totalIst > 0 ? `€ ${selected.totalIst.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—', color:CREAM },
                   { l:'Soci / Shop',   v: selected.totalSoci > 0 ? `€ ${selected.totalSoci.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—', color:MUTED },
                   { l:'Pezzi',         v: selected.pieces || 0, color:CREAM },
@@ -753,7 +753,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                 ].map(item => (
                   <div key={item.l} style={{ background:SURFACE_2, border:`1px solid ${BORDER}`, borderRadius:8, padding:'14px 16px' }}>
                     <div style={{ fontSize:11, letterSpacing:2, color:MUTED, marginBottom:6 }}>{item.l}</div>
-                    <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, color:item.color }}>{item.v}</div>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:item.color }}>{item.v}</div>
                   </div>
                 ))}
               </div>
@@ -765,7 +765,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     Ordini da Collegare ({selected.unlinkable.length})
                   </div>
                   <div style={{ fontSize:12, color:MUTED, marginBottom:12 }}>
-                    Questi ordini hanno il nome corrispondente ma non sono ancora collegati via <code style={{color:GOLD}}>client_id</code>.
+                    Questi ordini hanno il nome corrispondente ma non sono ancora collegati via <code style={{color:MUTED}}>client_id</code>.
                   </div>
                   <table style={s.table}>
                     <thead>
@@ -776,10 +776,10 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                         const { total:tot } = paymentSummary(o)
                         return (
                           <tr key={o.id}>
-                            <td style={{ ...s.td, fontSize:11, color:MUTED, letterSpacing:1 }}>{o.id}</td>
+                            <td style={{ whiteSpace: 'nowrap', ...s.td, fontSize:11, color:MUTED }}>{o.id}</td>
                             <td style={{ ...s.td, fontSize:12 }}>{o.date}</td>
                             <td style={s.td}><span style={badgeStyle(o.status)}>{statusLabel(o.status)}</span></td>
-                            <td style={{ ...s.td, fontFamily:"'Cormorant Garamond',serif", fontSize:16, color:GOLD }}>
+                            <td style={{ ...s.td, fontFamily:"'Cormorant Garamond',serif", fontSize:16, color:CREAM }}>
                               {tot.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})} €
                             </td>
                             <td style={s.td}>
@@ -832,11 +832,11 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     style={{ display:'flex', alignItems:'center', gap:10, width:'100%', background:'none', border:'none', padding:0, cursor:'pointer', textAlign:'left', fontFamily:'inherit' }}>
                     <div style={{ ...s.cardTitle, marginBottom:0 }}>Attività</div>
                     <span style={{ fontSize:11, color:MUTED, letterSpacing:1 }}>{linkedActs.length}</span>
-                    <span style={{ marginLeft:'auto', fontSize:11, color:GOLD, letterSpacing:1 }}>{actsOpen ? 'Comprimi ▴' : 'Mostra tutte ▾'}</span>
+                    <span style={{ marginLeft:'auto', fontSize:11, color:MUTED, letterSpacing:1 }}>{actsOpen ? 'Comprimi ▴' : 'Mostra tutte ▾'}</span>
                   </button>
                   {!actsOpen && (
                     <div style={{ display:'flex', alignItems:'center', gap:7, marginTop:8, fontSize:11, color:MUTED, minWidth:0 }}>
-                      <span style={{ color:GOLD, display:'inline-flex' }}><ActIcon type={linkedActs[0].type} size={12}/></span>
+                      <span style={{ color:MUTED, display:'inline-flex' }}><ActIcon type={linkedActs[0].type} size={12}/></span>
                       <span style={{ whiteSpace:'nowrap' }}>Ultima: {activityLabel(linkedActs[0])} · {fmtDay(actDay(linkedActs[0]))}</span>
                       {linkedActs[0].outcome && <OutcomeBadge outcome={linkedActs[0].outcome}/>}
                     </div>
@@ -846,7 +846,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     {linkedActs.map(act => (
                       <div key={act.id} style={{ padding:'10px 14px', background:SURFACE_2, borderRadius:6, borderLeft:`3px solid ${LINE_STRONG}` }}>
                         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10 }}>
-                          <span style={{ fontSize:11, color:GOLD, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7 }}>
+                          <span style={{ fontSize:11, color:MUTED, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7 }}>
                             <ActIcon type={act.type}/>{activityLabel(act)}
                             {act.outcome && <OutcomeBadge outcome={act.outcome}/>}
                           </span>

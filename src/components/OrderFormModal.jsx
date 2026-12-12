@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { intlPhone } from '../lib/phone.js'
-import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT, RAISED, LINE_STRONG, LINE, SURFACE_2, OVERLAY, BRASS, STEEL, ALERT_SOFT, ALERT_LINE, ALERT, INK } from '../tokens.js'
+import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT, RAISED, LINE_STRONG, LINE, SURFACE_2, OVERLAY, BRASS, STEEL, ALERT_SOFT, ALERT_LINE, ALERT, INK, FAINT, SANS } from '../tokens.js'
 import { artPieceCount, orderTotal } from '../utils/helpers.js'
 import { updateOrder } from '../lib/dataService.js'
 import { askConfirm, askText } from './ConfirmDialog.jsx'
@@ -57,7 +57,7 @@ function SendCheck({ order, form, phone, email, onPreview }) {
   return (
     <div style={{ background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 6, padding: '12px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        <div style={{ flex: 1, fontSize: pfs(10), letterSpacing: 1.5, color: GOLD, textTransform: 'uppercase' }}>Controllo prima dell'invio</div>
+        <div style={{ flex: 1, fontSize: pfs(10), letterSpacing: 1.5, color: FAINT, textTransform: 'uppercase' }}>Controllo prima dell'invio</div>
         <button style={btn(GOLD, true)} onClick={onPreview}>Anteprima</button>
       </div>
       {row('Articoli', `${lines.length}${grids ? ` · ${grids}` : ''}`)}
@@ -305,7 +305,7 @@ function LinkBox({ order, form, onChange, onPreview }) {
     <>
     {firstSend && <SendCheck order={order} form={form} phone={phone} email={email} onPreview={onPreview}/>}
     <div style={{ background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 6, padding: 12 }}>
-      <div style={{ fontSize: pfs(11), color: GOLD, wordBreak: 'break-all', marginBottom: 8 }}>{url}</div>
+      <div style={{ fontSize: pfs(11), color: MUTED, wordBreak: 'break-all', marginBottom: 8 }}>{url}</div>
       <SentLog log={form.sent_log}/>
       <label style={{ display: 'block', fontSize: pfs(10), color: MUTED, marginBottom: 6 }}>Invia al numero</label>
       <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)}
@@ -356,12 +356,12 @@ function Comparison({ order, form }) {
           <div key={l.key} style={{ padding: '10px 2px', borderBottom: `1px solid ${LINE}` }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
               <div style={{ fontSize: pfs(13), color: CREAM }}>{l.description || l.category} <span style={{ color: CLAY_TEXT }}>{l.color}</span></div>
-              <div style={{ fontSize: pfs(13), color: l.expected && n !== l.expected ? CLAY : GOLD, whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: pfs(13), color: l.expected && n !== l.expected ? CLAY : MUTED, whiteSpace: 'nowrap' }}>
                 {n} pz{l.expected ? <span style={{ color: MUTED, fontSize: pfs(10) }}> / {l.expected}</span> : null}
               </div>
             </div>
             <div style={{ fontSize: pfs(11), color: CREAM, marginTop: 3 }}>Cliente: {sizesText(l.grids, form.sizes?.[l.key])}</div>
-            {base && (d => d && <div style={{ fontSize: pfs(11), color: GOLD, marginTop: 2 }}>Variazioni{form.applied_sizes ? ' rispetto all\'ordine' : ' rispetto all\'invio precedente'}: {d}</div>)(lineDiff(l, base, form.sizes))}
+            {base && (d => d && <div style={{ fontSize: pfs(11), color: MUTED, marginTop: 2 }}>Variazioni{form.applied_sizes ? ' rispetto all\'ordine' : ' rispetto all\'invio precedente'}: {d}</div>)(lineDiff(l, base, form.sizes))}
             {cur && artPieceCount(cur) > 0 && <div style={{ fontSize: pfs(10), color: MUTED, marginTop: 2 }}>Ordine ora: {sizesText(GRIDS, cur.sizes)}</div>}
           </div>
         )
@@ -459,8 +459,8 @@ export default function OrderFormModal({ order, form: initialForm, onClose, onFo
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
           <div>
             <div style={{ fontSize: pfs(9), letterSpacing: 3, color: MUTED, marginBottom: 4 }}>MODULO TAGLIE CLIENTE</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: pfs(22), color: CREAM }}>{order.client}</div>
-            <div style={{ fontSize: pfs(11), color: MUTED }}>{order.id}</div>
+            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color: CREAM }}>{order.client}</div>
+            <div style={{ whiteSpace: 'nowrap', fontSize: pfs(11), color: MUTED }}>{order.id}</div>
           </div>
           {form && !fresh && (() => {
             const stage = formStage(form)
@@ -508,7 +508,7 @@ export default function OrderFormModal({ order, form: initialForm, onClose, onFo
                 {(() => {
                   const act = formActivity(form)
                   return act && (
-                    <div style={{ fontSize: pfs(12), color: { stale: CLAY, unopened: BRASS, opened: GOLD, filling: GREEN }[act.kind] || MUTED, marginTop: 6 }}>
+                    <div style={{ fontSize: pfs(12), color: { stale: CLAY, unopened: MUTED, opened: MUTED, filling: GREEN }[act.kind] || MUTED, marginTop: 6 }}>
                       {act.text}<span style={{ color: MUTED }}> · {act.when}</span>
                     </div>
                   )

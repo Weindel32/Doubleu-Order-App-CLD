@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { fetchOrderForms } from '../lib/orderForms.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, CLAY_TEXT, INK, OVERLAY } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, CLAY_TEXT, INK, OVERLAY, FAINT } from '../tokens.js'
 import MobileHome        from './MobileHome.jsx'
 import MobileOrders      from './MobileOrders.jsx'
 import MobileClients     from './MobileClients.jsx'
@@ -85,7 +85,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
         {tab === 'home' ? (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
             <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: scrolled ? 22 : 28, fontWeight: 600, color: CREAM, letterSpacing: 4, lineHeight: 1.1, transition: 'font-size 0.2s' }}>DOUBLEU</div>
-            {!scrolled && <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase' }}>Order View</div>}
+            {!scrolled && <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase' }}>Order View</div>}
           </div>
         ) : (
           <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: scrolled ? 22 : 32, color: CREAM, lineHeight: 1.1, transition: 'font-size 0.2s' }}>{TITLES[tab]}</div>
@@ -128,7 +128,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
                 width: '100%', background: 'none', border: 'none',
                 display: 'flex', alignItems: 'center', gap: 14,
                 padding: '13px 14px', borderRadius: 10, cursor: 'pointer',
-                color: tab === t.key ? GOLD : CREAM,
+                color: tab === t.key ? CREAM : CREAM,
                 fontFamily: "'Inter', sans-serif",
                 WebkitTapHighlightColor: 'transparent',
               }}>
@@ -138,7 +138,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
             ))}
             <div style={{ height: 1, background: BORDER, margin: '6px 14px' }}/>
             {[
-              { label: 'Aggiorna app', icon: 'refresh', color: GOLD, onClick: () => { setMoreOpen(false); reloadApp() } },
+              { label: 'Aggiorna app', icon: 'refresh', color: CREAM, onClick: () => { setMoreOpen(false); reloadApp() } },
               { label: 'Cambia password', icon: 'key', color: CREAM, onClick: () => { setMoreOpen(false); onChangePassword() } },
               { label: 'Esci', icon: 'logout', color: CLAY_TEXT, onClick: () => { setMoreOpen(false); onLogout() } },
             ].map(a => (
@@ -171,7 +171,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
           <button key={t.key} onClick={() => selectTab(t.key)} style={{
             flex: 1, background: 'none', border: 'none',
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            gap: 4, cursor: 'pointer', color: tab === t.key ? GOLD : MUTED,
+            gap: 4, cursor: 'pointer', color: tab === t.key ? CREAM : MUTED,
             transition: 'color 0.2s', padding: '8px 0 4px', position: 'relative',
             fontFamily: "'Inter', sans-serif",
             WebkitTapHighlightColor: 'transparent',
@@ -186,7 +186,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
         <button onClick={() => setMoreOpen(o => !o)} style={{
           flex: 1, background: 'none', border: 'none',
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          gap: 4, cursor: 'pointer', color: (moreOpen || isMoreTab) ? GOLD : MUTED,
+          gap: 4, cursor: 'pointer', color: (moreOpen || isMoreTab) ? CREAM : MUTED,
           transition: 'color 0.2s', padding: '8px 0 4px', position: 'relative',
           fontFamily: "'Inter', sans-serif",
           WebkitTapHighlightColor: 'transparent',

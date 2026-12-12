@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, LOSS_REASONS, CLAY_TEXT, GREEN_TEXT, ALERT, OVERLAY, RAISED, ALERT_SOFT, STEEL, ALERT_LINE, SUCCESS_LINE, SUCCESS_SOFT, LINE_STRONG, LINE } from '../tokens.js'
-import { s, btnStyle, btnGoldStyle } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, LOSS_REASONS, CLAY_TEXT, GREEN_TEXT, ALERT, OVERLAY, RAISED, ALERT_SOFT, STEEL, ALERT_LINE, SUCCESS_LINE, SUCCESS_SOFT, LINE_STRONG, LINE, FAINT, SANS } from '../tokens.js'
+import { s, btnStyle, btnGoldStyle, chipStyle } from '../tokens.js'
 import { orderTotal } from '../utils/helpers.js'
 import { buildQuotePdf, quotePdfName } from '../utils/pdfQuote.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
@@ -22,8 +22,8 @@ function LostReasonModal({ quote, onConfirm, onClose }) {
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: OVERLAY, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <div onClick={e => e.stopPropagation()} style={{ background: RAISED, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 28, width: 440, maxWidth: '100%', boxShadow: '0 12px 48px rgba(0,0,0,0.5)' }}>
         <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: CREAM, marginBottom: 4 }}>Preventivo non convertito</div>
-        <div style={{ fontSize: 11, color: MUTED, letterSpacing: 1, marginBottom: 20 }}>{quote.client} · {quote.id}</div>
-        <div style={{ fontSize: 11, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 12 }}>Motivo della perdita</div>
+        <div style={{ whiteSpace: 'nowrap', fontSize: 11, color: MUTED, marginBottom: 20 }}>{quote.client} · {quote.id}</div>
+        <div style={{ fontSize: 11, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 12 }}>Motivo della perdita</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
           {LOSS_REASONS.map(r => (
             <button key={r} onClick={() => setReason(r)} style={{
@@ -62,8 +62,8 @@ function StandbyModal({ quote, onConfirm, onClose }) {
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: OVERLAY, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <div onClick={e => e.stopPropagation()} style={{ background: RAISED, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 28, width: 440, maxWidth: '100%', boxShadow: '0 12px 48px rgba(0,0,0,0.5)' }}>
         <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: CREAM, marginBottom: 4 }}>Metti in Standby</div>
-        <div style={{ fontSize: 11, color: MUTED, letterSpacing: 1, marginBottom: 20 }}>{quote.client} · {quote.id}</div>
-        <div style={{ fontSize: 11, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 12 }}>Perché? (facoltativo)</div>
+        <div style={{ whiteSpace: 'nowrap', fontSize: 11, color: MUTED, marginBottom: 20 }}>{quote.client} · {quote.id}</div>
+        <div style={{ fontSize: 11, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 12 }}>Perché? (facoltativo)</div>
         <textarea autoFocus rows={3} style={{ ...s.input, resize: 'vertical', marginBottom: 20 }} value={reason} onChange={e => setReason(e.target.value)}
           placeholder="Es. club vincolato da contratto in corso con l'attuale fornitore..."/>
         <div style={{ fontSize: 11, color: MUTED, marginBottom: 20 }}>
@@ -118,16 +118,16 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
 
   const thStyle = (col) => ({
     ...s.th, cursor: 'pointer', userSelect: 'none',
-    color: sortBy === col ? GOLD : MUTED,
+    color: sortBy === col ? CREAM : FAINT,
   })
 
   const tabStyle = (active, color) => ({
     padding: '8px 18px', borderRadius: 4, cursor: 'pointer',
     fontSize: 11, fontWeight: 600,
     fontFamily: "'Inter', sans-serif",
-    border: `1px solid ${active ? color : BORDER}`,
-    background: active ? `${color}22` : 'transparent',
-    color: active ? color : MUTED,
+    border: `1px solid ${active ? LINE_STRONG : BORDER}`,
+    background: active ? RAISED : 'transparent',
+    color: active ? CREAM : MUTED,
   })
 
   const isLostTab = tab === 'persi'
@@ -196,14 +196,14 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
                 : 'Singolo'
               return (
                 <tr key={o.id}>
-                  <td style={{ ...s.td, fontFamily: "'Cormorant Garamond',serif", fontSize: 16 }}>
+                  <td style={{ ...s.td, fontFamily: SANS, fontWeight: 500, fontSize: 15 }}>
                     <span style={{ cursor: 'pointer' }} onClick={() => { setEditOrder(o); setView('newQuote') }}>{o.client}</span>
                     {!isLostTab && (() => { const st = stageOf(o.negotiation); return (
-                      <div><span title="Stato della trattativa" onClick={() => setNegModal(o)} style={{ display: 'inline-block', marginTop: 4, padding: '2px 8px', borderRadius: 3, fontFamily: "'Inter', sans-serif", fontSize: 11, cursor: 'pointer', color: st.color, border: `1px solid ${st.color}66`, background: `${st.color}18` }}>{st.label}</span></div>
+                      <div><span title="Stato della trattativa" onClick={() => setNegModal(o)} style={{ ...chipStyle(st.color), marginTop: 6, cursor: 'pointer' }}>{st.label}</span></div>
                     ) })()}
                   </td>
-                  <td style={{ ...s.td, color: MUTED, fontSize: 11, letterSpacing: 1 }}>{o.id}</td>
-                  <td style={{ ...s.td, fontSize: 11, color: MUTED }}>{o.date || '—'}</td>
+                  <td style={{ whiteSpace: 'nowrap', ...s.td, color: MUTED, fontSize: 11 }}>{o.id}</td>
+                  <td style={{ ...s.td, fontSize: 12.5, color: MUTED, whiteSpace: 'nowrap' }}>{o.date || '—'}</td>
                   {isLostTab ? (
                     <td style={{ ...s.td }}>
                       <span style={{ display: 'inline-block', padding: '4px 11px', borderRadius: 3, fontSize: 11, letterSpacing: 0.5, background: ALERT_SOFT, color: RED, border: `1px solid ${ALERT_LINE}` }}>
@@ -218,10 +218,10 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
                       {o.standbyReason || <span style={{ opacity: 0.6, fontStyle: 'italic' }}>Nessun motivo indicato</span>}
                     </td>
                   ) : (
-                    <td style={{ ...s.td, textAlign: 'center', fontFamily: "'Cormorant Garamond',serif", fontSize: 18, color: GOLD }}>{artCount}</td>
+                    <td style={{ ...s.td, textAlign: 'center', fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{artCount}</td>
                   )}
-                  <td style={{ ...s.td, fontSize: 11, color: MUTED, letterSpacing: 1 }}>{pricingLabel}</td>
-                  <td style={{ ...s.td, fontFamily: "'Cormorant Garamond',serif", fontSize: 17, color: GOLD }}>
+                  <td style={{ ...s.td, fontSize: 12.5, color: MUTED, whiteSpace: 'nowrap' }}>{pricingLabel}</td>
+                  <td style={{ ...s.td, fontFamily: "'Cormorant Garamond',serif", fontSize: 17, color: CREAM }}>
                     {tot > 0 ? `${tot.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : <span style={{ color: MUTED, fontSize: 11 }}>—</span>}
                   </td>
                   <td style={s.td}>

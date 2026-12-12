@@ -32,6 +32,11 @@ export const ALERT_LINE     = 'rgba(224,138,94,0.4)'
 export const SUCCESS_SOFT   = 'rgba(127,191,154,0.12)'
 export const SUCCESS_LINE   = 'rgba(127,191,154,0.4)'
 export const OVERLAY        = 'rgba(5,8,16,0.72)'       // velo dietro le finestre
+// Serie extra dei grafici (Analytics), quando ottone e acciaio non bastano.
+export const CHART_TEAL     = '#4db8c8'
+export const CHART_BLUE     = '#5a8cd2'
+export const CHART_VIOLET   = '#c87ae8'
+export const CHART_LILAC    = '#b48ee8'
 
 // Tipografia (§3): serif solo per titoli e cifre grandi, Inter per il resto.
 export const SERIF = "'Cormorant Garamond', serif"
@@ -149,15 +154,15 @@ export const s = {
 // Chip di stato (§5): bordo sottile, testo CREAM, pallino colorato. Il
 // pallino è disegnato con lo sfondo, così basta lo stile e lo <span> resta
 // quello di oggi.
-export const badgeStyle = (status) => {
-  const sc = STATUS_COLORS[status] || STATUS_COLORS['PREVENTIVO']
-  return {
-    display: 'inline-flex', alignItems: 'center', height: 26, padding: '0 11px 0 23px', borderRadius: 13,
-    fontSize: 12.5, fontWeight: 500, letterSpacing: 0, whiteSpace: 'nowrap', lineHeight: 1,
-    color: CREAM, border: `1px solid ${CHIP_BORDER}`,
-    background: `radial-gradient(circle at 13px 50%, ${sc.dot} 0, ${sc.dot} 3px, transparent 3.5px)`,
-  }
-}
+export const chipStyle = (dot) => ({
+  display: 'inline-flex', alignItems: 'center', height: 26, padding: '0 11px 0 23px', borderRadius: 13,
+  fontSize: 12.5, fontWeight: 500, letterSpacing: 0, whiteSpace: 'nowrap', lineHeight: 1,
+  color: CREAM, border: `1px solid ${CHIP_BORDER}`, fontFamily: SANS,
+  background: `radial-gradient(circle at 13px 50%, ${dot} 0, ${dot} 3px, transparent 3.5px)`,
+})
+
+export const badgeStyle = (status) => chipStyle((STATUS_COLORS[status] || STATUS_COLORS['PREVENTIVO']).dot)
+
 
 // Principale: ottone, testo INK, uno per schermata. Secondario: trasparente
 // con bordo. Niente maiuscolo sui bottoni.

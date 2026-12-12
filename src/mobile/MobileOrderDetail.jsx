@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import ContactActions from './ContactActions.jsx'
 import { eur2 } from './format.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT, STEEL, ALERT_SOFT, SUCCESS_SOFT, LINE, INK, ALERT_LINE, RAISED, LINE_STRONG, SUCCESS_LINE, ALERT, statusLabel } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT, STEEL, ALERT_SOFT, SUCCESS_SOFT, LINE, INK, ALERT_LINE, RAISED, LINE_STRONG, SUCCESS_LINE, ALERT, statusLabel, FAINT, SANS } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { getAllArticles, artPieceCount, orderSubtotal, orderIVA, orderShipping, orderDiscount, orderTotal, paymentSummary, daysUntilDelivery, artDiscountApplied } from '../utils/helpers.js'
 import { paymentDue, paymentDelay, formatItalian, orderInvoices } from '../utils/payments.js'
@@ -56,7 +56,7 @@ function OrderFormCard({ order, onOrderUpdated }) {
           </div>
           <div style={{ fontSize: 15, color: CREAM, marginTop: 4 }}>{text}</div>
         </div>
-        <span style={{ color: GOLD, fontSize: 24, lineHeight: 1 }}>›</span>
+        <span style={{ color: CREAM, fontSize: 24, lineHeight: 1 }}>›</span>
       </button>
       {open && <OrderFormModal order={order} form={form} onClose={() => setOpen(false)}
         onFormChange={f => setForm(f.status === 'revocato' ? null : f)}
@@ -69,7 +69,7 @@ const fmt = eur2
 
 function SectionTitle({ children }) {
   return (
-    <div style={{ fontSize: 13, letterSpacing: 1.5, color: GOLD, textTransform: 'uppercase', marginBottom: 12, marginTop: 24 }}>
+    <div style={{ fontSize: 13, letterSpacing: 1.5, color: FAINT, textTransform: 'uppercase', marginBottom: 12, marginTop: 24 }}>
       {children}
     </div>
   )
@@ -129,7 +129,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
         <button onClick={onBack} style={{
           background: 'none',
           border: 'none',
-          color: GOLD,
+          color: CREAM,
           fontSize: 28,
           cursor: 'pointer',
           padding: 0, marginLeft: -10, minWidth: 44, minHeight: 44,
@@ -138,8 +138,8 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
           WebkitTapHighlightColor: 'transparent',
         }}>‹</button>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{order.client}</div>
-          <div style={{ fontSize: 13, color: GOLD, letterSpacing: 1.5 }}>{order.id}</div>
+          <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{order.client}</div>
+          <div style={{ whiteSpace: 'nowrap', fontSize: 13, color: FAINT }}>{order.id}</div>
         </div>
         <span style={badgeStyle(order.status)}>{statusLabel(order.status)}</span>
       </div>
@@ -187,7 +187,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
         {/* Nota ordine */}
         {order.orderNote && (
           <div style={{ background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 10, padding: '12px 16px', marginBottom: 8 }}>
-            <div style={{ fontSize: 12, letterSpacing: 1.5, color: GOLD, marginBottom: 4 }}>NOTA ORDINE</div>
+            <div style={{ fontSize: 12, letterSpacing: 1.5, color: FAINT, marginBottom: 4 }}>NOTA ORDINE</div>
             <div style={{ fontSize: 16, color: CREAM }}>{order.orderNote}</div>
           </div>
         )}
@@ -264,7 +264,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                             <span key={sz} style={{
                               fontSize: 12, background: RAISED,
                               border: `1px solid ${LINE_STRONG}`,
-                              borderRadius: 3, padding: '2px 6px', color: GOLD, letterSpacing: 0.5,
+                              borderRadius: 3, padding: '2px 6px', color: MUTED, letterSpacing: 0.5,
                             }}>{sz} · {art.sizes.adult[sz]}</span>
                           ))}
                           {kidsEntries.map(sz => (
@@ -286,7 +286,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                     })()}
                   </div>
                   <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GOLD, lineHeight: 1 }}>{artPieceCount(art)}</div>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, lineHeight: 1 }}>{artPieceCount(art)}</div>
                     <div style={{ fontSize: 13, color: MUTED, letterSpacing: 1, marginTop: 2 }}>pezzi</div>
                   </div>
                 </div>
@@ -315,8 +315,8 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
             <InfoRow label="Spese di spedizione" value={fmt(shipping)} />
           )}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: `1px solid ${LINE_STRONG}`, marginTop: 4 }}>
-            <span style={{ fontSize: 15, letterSpacing: 1.5, textTransform: 'uppercase', color: GOLD }}>Totale</span>
-            <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GOLD }}>{fmt(total)}</span>
+            <span style={{ fontSize: 15, letterSpacing: 1.5, textTransform: 'uppercase', color: FAINT }}>Totale</span>
+            <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CREAM }}>{fmt(total)}</span>
           </div>
           {orderInvoices(order).length > 0 && (
             <div style={{ marginTop: 4 }}>
@@ -355,10 +355,10 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                       </>)
                     })()}
                     {p.method && <div style={{ fontSize: 13, color: MUTED }}>{p.method}</div>}
-                    {p.invoiceNumber && <div style={{ fontSize: 13, color: GOLD }}>Fatt. {p.invoiceNumber}</div>}
+                    {p.invoiceNumber && <div style={{ fontSize: 13, color: MUTED }}>Fatt. {p.invoiceNumber}</div>}
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 16, color: p.paid ? GREEN : CREAM, fontFamily: "'Cormorant Garamond', serif" }}>
+                    <div style={{ fontSize: 15, color: p.paid ? GREEN : CREAM, fontFamily: SANS, fontWeight: 500 }}>
                       {fmt(parseFloat(p.amount) || 0)}
                     </div>
                   </div>
@@ -367,7 +367,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
             })}
             <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${LINE_STRONG}`, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
               <span style={{ fontSize: 15, color: GREEN_TEXT }}>Pagato: {fmt(paid)}</span>
-              {pending > 0 && <span style={{ fontSize: 15, color: GOLD }}>Atteso: {fmt(pending)}</span>}
+              {pending > 0 && <span style={{ fontSize: 15, color: MUTED }}>Atteso: {fmt(pending)}</span>}
               {residual > 0 && <span style={{ fontSize: 15, color: CLAY_TEXT }}>Residuo: {fmt(residual)}</span>}
             </div>
           </div>

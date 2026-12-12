@@ -1,4 +1,4 @@
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, SURFACE_2, LINE } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, SURFACE_2, LINE, SANS } from '../tokens.js'
 import { s } from '../tokens.js'
 import { orderTotal, orderIVA, isConfirmed } from '../utils/helpers.js'
 import { paymentDue, formatItalian } from '../utils/payments.js'
@@ -31,7 +31,7 @@ export function YearlyRevenueCard({ orders }) {
           <div key={year} style={{ flex: 1 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
               <span style={{ fontSize: 11, color: MUTED, letterSpacing: 2 }}>{year}</span>
-              <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, color: GOLD }}>{eur0(data.value)}</span>
+              <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{eur0(data.value)}</span>
             </div>
             <div style={{ height: 8, background: SURFACE_2, borderRadius: 4, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${(data.value / maxRev) * 100}%`, background: `linear-gradient(90deg,${GOLD},${CLAY})`, borderRadius: 4, transition: 'width 0.6s' }}/>
@@ -63,10 +63,10 @@ export function TopClubsCard({ orders }) {
       {top3.map((item, i) => (
         <div key={item.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', borderBottom: i < top3.length - 1 ? `1px solid ${LINE}` : 'none' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 13, color: GOLD, letterSpacing: 2, opacity: 0.5 }}>0{i + 1}</span>
-            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 19, color: CREAM }}>{item.name}</span>
+            <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 13, color: CREAM, opacity: 0.5 }}>0{i + 1}</span>
+            <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{item.name}</span>
           </div>
-          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, color: GOLD, fontWeight: 300 }}>
+          <span style={{ fontFamily: SANS, fontSize: 15, color: CREAM, fontWeight: 500 }}>
             {item.total.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
           </span>
         </div>

@@ -3,8 +3,8 @@ import { orderTotal } from '../utils/helpers.js'
 
 const STATUS_STYLE = {
   PREVENTIVO:          { label: 'Preventivo',        color: MUTED, bg: RAISED, border: LINE_STRONG },
-  CONFERMATO:          { label: 'Confermato',        color: GOLD,      bg: RAISED, border: LINE_STRONG },
-  'IN PRODUZIONE':     { label: 'In produzione',     color: GOLD,      bg: RAISED, border: LINE_STRONG },
+  CONFERMATO:          { label: 'Confermato',        color: MUTED,      bg: RAISED, border: LINE_STRONG },
+  'IN PRODUZIONE':     { label: 'In produzione',     color: MUTED,      bg: RAISED, border: LINE_STRONG },
   'CONSEGNA PARZIALE': { label: 'Consegna parziale', color: GREEN_TEXT,     bg: SUCCESS_SOFT, border: SUCCESS_LINE },
   CONSEGNATO:          { label: 'Consegnato',        color: GREEN_TEXT,     bg: SUCCESS_SOFT, border: SUCCESS_LINE },
   ANNULLATO:           { label: 'Annullato',         color: MUTED,     bg: RAISED, border: LINE_STRONG },
@@ -12,7 +12,7 @@ const STATUS_STYLE = {
 
 export function orderStatusInfo(o) {
   if (o.lost)    return { label: 'Perso',      color: CLAY_TEXT, bg: ALERT_SOFT,  border: ALERT_LINE }
-  if (o.standby) return { label: 'In standby', color: GOLD, bg: RAISED, border: LINE_STRONG }
+  if (o.standby) return { label: 'In standby', color: MUTED, bg: RAISED, border: LINE_STRONG }
   return STATUS_STYLE[o.status] || { label: o.status, color: MUTED, bg: SURFACE_2, border: BORDER }
 }
 
@@ -38,7 +38,7 @@ export default function CommercialHistory({ orders = [], emptyText = 'Nessun ord
           <div key={o.id} style={{ padding: '10px 14px', background: SURFACE_2, borderRadius: 6, border: `1px solid ${BORDER}` }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 12, color: CREAM }}>{o.id}</div>
+                <div style={{ whiteSpace: 'nowrap', fontSize: 12, color: CREAM }}>{o.id}</div>
                 <div style={{ fontSize: 11, color: MUTED, marginTop: 2 }}>{o.date}</div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>

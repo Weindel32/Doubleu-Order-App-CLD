@@ -34,7 +34,7 @@ export function SaveStatusBadge({ isDirty }) {
   return (
     <div style={{
       display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, letterSpacing: 1.5,
- color: isDirty ? GOLD : MUTED,
+ color: isDirty ? CREAM : MUTED,
     }}>
       <span style={{ width: 6, height: 6, borderRadius: '50%', background: isDirty ? GOLD : GREEN, display: 'inline-block' }} />
       {isDirty ? 'Modifiche da salvare' : 'Salvato'}

@@ -1,6 +1,6 @@
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, SURFACE_2, BRASS, ALERT_LINE, OVERLAY } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, SURFACE_2, BRASS, ALERT_LINE, OVERLAY, FAINT, SANS } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
 import SampleModal, { emptyShipment, shipmentToForm } from '../components/SampleModal.jsx'
@@ -138,7 +138,7 @@ export default function Samples({
               style={{ padding: '6px 13px', borderRadius: 3, fontSize: 11, letterSpacing: 1.5, cursor: 'pointer',
                 border: `1px solid ${filter === f.k ? GOLD : BORDER}`,
                 background: filter === f.k ? RAISED : 'transparent',
-                color: filter === f.k ? GOLD : MUTED }}>
+                color: filter === f.k ? CREAM : MUTED }}>
               {f.label}
             </button>
           ))}
@@ -180,14 +180,14 @@ export default function Samples({
                   rilevante si vede già dalla lista, senza aprire l'invio. */}
               <div style={{ flex: '1 1 300px', minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 21, color: CREAM, letterSpacing: 0.5 }}>
+                  <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>
                     {recipientLabel(sh, clients, prospects)}
                   </span>
                   {sh.prospect_id && (
                     <span style={{ fontSize: 11, letterSpacing: 1.5, color: MUTED }}>PROSPECT</span>
                   )}
                   {shipmentNeedsRevision(sh) && (
-                    <span style={{ fontSize: 11, letterSpacing: 1, color: BRASS }}>✎ DA RIVEDERE</span>
+                    <span style={{ fontSize: 11, letterSpacing: 1, color: FAINT }}>✎ DA RIVEDERE</span>
                   )}
                 </div>
 
@@ -217,13 +217,13 @@ export default function Samples({
               {/* Pezzi */}
               <div style={{ textAlign: 'right', flexShrink: 0, width: 80 }}>
                 <div style={{ fontSize: 11, color: MUTED, letterSpacing: 2, marginBottom: 3 }}>PEZZI</div>
-                <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: CREAM }}>{samplePieces(sh)}</div>
+                <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{samplePieces(sh)}</div>
               </div>
 
               {/* Valore */}
               <div style={{ textAlign: 'right', flexShrink: 0, width: 120 }}>
                 <div style={{ fontSize: 11, color: MUTED, letterSpacing: 2, marginBottom: 3 }}>COSTO</div>
-                <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: GOLD }}>
+                <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>
                   {euro(sampleCostValue(sh), 2)}
                 </div>
               </div>
@@ -239,7 +239,7 @@ export default function Samples({
                   </button>
                   <button title={docLang(sh) === 'it' ? 'Stampa in inglese' : 'Stampa in italiano'}
                     style={{ ...btnStyle(false), padding: '7px 10px', fontSize: 11, borderRadius: '0 3px 3px 0',
-                      marginLeft: 1, letterSpacing: 1, color: GOLD }}
+                      marginLeft: 1, letterSpacing: 1, color: MUTED }}
                     onClick={() => openSamplePDF(sh, docLang(sh) === 'it' ? 'en' : 'it')}>
                     {docLang(sh) === 'it' ? 'EN' : 'IT'}
                   </button>

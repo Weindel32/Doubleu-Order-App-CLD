@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, ORDER_STATUSES, CLAY_TEXT, SURFACE_2, RAISED, statusLabel } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, ORDER_STATUSES, CLAY_TEXT, SURFACE_2, RAISED, statusLabel, SANS } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { daysUntilDelivery, paymentSummary } from '../utils/helpers.js'
 
@@ -65,7 +65,7 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
               borderRadius: 22,
               border: `1px solid ${active ? GOLD : BORDER}`,
               background: active ? RAISED : 'transparent',
-              color: active ? GOLD : MUTED,
+              color: active ? CREAM : MUTED,
               fontSize: 13,
               cursor: 'pointer',
               fontFamily: "'Inter', sans-serif",
@@ -94,11 +94,11 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
             WebkitTapHighlightColor: 'transparent',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: CREAM, flex: 1, marginRight: 10, lineHeight: 1.2 }}>{o.client}</div>
+              <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, flex: 1, marginRight: 10, lineHeight: 1.2 }}>{o.client}</div>
               <span style={badgeStyle(o.status)}>{statusLabel(o.status)}</span>
             </div>
 
-            <div style={{ fontSize: 15, color: MUTED, marginBottom: 8 }}>{o.id} · {o.date}</div>
+            <div style={{ whiteSpace: 'nowrap', fontSize: 15, color: MUTED, marginBottom: 8 }}>{o.id} · {o.date}</div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               {o.deliveryDate ? (
@@ -109,7 +109,7 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
               ) : <span />}
 
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-                {pending > 0 && <span style={{ fontSize: 15, color: GOLD }}>Atteso {fmt(pending)}</span>}
+                {pending > 0 && <span style={{ fontSize: 15, color: MUTED }}>Atteso {fmt(pending)}</span>}
                 {residual > 0 && <span style={{ fontSize: 15, color: CLAY_TEXT }}>Residuo {fmt(residual)}</span>}
               </div>
             </div>

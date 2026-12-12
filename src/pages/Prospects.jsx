@@ -1,6 +1,6 @@
 import { askConfirm } from '../components/ConfirmDialog.jsx'
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, LINE_STRONG, RAISED, SUCCESS_LINE, SUCCESS_SOFT, ALERT_LINE, ALERT_SOFT, SURFACE_2, OVERLAY } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, LINE_STRONG, RAISED, SUCCESS_LINE, SUCCESS_SOFT, ALERT_LINE, ALERT_SOFT, SURFACE_2, OVERLAY, FAINT, SANS } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
 import ProspectActivities, { ActivitySummary } from '../components/ProspectActivities.jsx'
@@ -16,14 +16,14 @@ import { ChannelOptions, channelLabel } from '../utils/channels.jsx'
 const STAGE_CFG = {
   contatto:     { color: MUTED,     border: LINE_STRONG,  bg: RAISED },
   sample:       { color: MUTED, border: LINE_STRONG,  bg: RAISED  },
-  negoziazione: { color: GOLD,      border: LINE_STRONG,  bg: RAISED  },
+  negoziazione: { color: MUTED,      border: LINE_STRONG,  bg: RAISED  },
   won:          { color: GREEN_TEXT,     border: SUCCESS_LINE,  bg: SUCCESS_SOFT  },
   lost:         { color: CLAY_TEXT,      border: ALERT_LINE,    bg: ALERT_SOFT   },
 }
 const STAGES = ['contatto','sample','negoziazione','won','lost']
 
 const CT_CFG = {
-  cliente:     { color: GOLD,     border: LINE_STRONG,  bg: RAISED  },
+  cliente:     { color: MUTED,     border: LINE_STRONG,  bg: RAISED  },
   ambassador:  { color: MUTED,border: LINE_STRONG, bg: RAISED  },
   segnalatore: { color: GREEN_TEXT,    border: SUCCESS_LINE,  bg: SUCCESS_SOFT  },
 }
@@ -57,7 +57,7 @@ function QuoteStatusBadge({ orders }) {
   const standby = orders.find(o => o.standby && !o.lost)
   const lost    = orders.find(o => o.lost)
   const cfg = active  ? { label:'Preventivo attivo',        color:MUTED, bg:RAISED, border:LINE_STRONG }
-    :        standby ? { label:'Preventivo in standby',     color:GOLD,      bg:RAISED, border:LINE_STRONG }
+    :        standby ? { label:'Preventivo in standby',     color:MUTED,      bg:RAISED, border:LINE_STRONG }
     :        lost    ? { label:'Preventivo perso',          color:CLAY_TEXT,      bg:ALERT_SOFT,  border:ALERT_LINE   }
     :        null
   if (!cfg) return null
@@ -348,7 +348,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
       <div style={{ display:'flex', borderBottom:`1px solid ${BORDER}`, marginBottom:24 }}>
         {[{ k:'club', label:`Pipeline Club (${activeClubs.length})` }, { k:'rete', label:`Ambassador / Referral (${rete.length})` }].map(t => (
           <button key={t.k} onClick={() => { setTab(t.k); setFilterStage('all'); setFilterCT('all') }}
-            style={{ padding:'12px 24px', background:'transparent', border:'none', borderBottom: tab===t.k ? `2px solid ${GOLD}` : '2px solid transparent', color: tab===t.k ? GOLD : MUTED, fontSize:11, cursor:'pointer', marginBottom:-1 }}>
+            style={{ padding:'12px 24px', background:'transparent', border:'none', borderBottom: tab===t.k ? `2px solid ${GOLD}` : '2px solid transparent', color: tab===t.k ? CREAM : MUTED, fontSize:11, cursor:'pointer', marginBottom:-1 }}>
             {t.label}
           </button>
         ))}
@@ -386,7 +386,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
           <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
             {['all','ambassador','segnalatore'].map(ct => (
               <button key={ct} onClick={() => setFilterCT(ct)}
-                style={{ padding:'5px 12px', borderRadius:3, fontSize:11, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterCT===ct ? (CT_CFG[ct]?.border||GOLD) : BORDER}`, background: filterCT===ct ? (CT_CFG[ct]?.bg||RAISED) : 'transparent', color: filterCT===ct ? (CT_CFG[ct]?.color||GOLD) : MUTED }}>
+                style={{ padding:'5px 12px', borderRadius:3, fontSize:11, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterCT===ct ? (CT_CFG[ct]?.border||GOLD) : BORDER}`, background: filterCT===ct ? (CT_CFG[ct]?.bg||RAISED) : 'transparent', color: filterCT===ct ? (CT_CFG[ct]?.color||FAINT) : MUTED }}>
                 {ct === 'all' ? 'Tutti' : (CT_LABELS[ct] || ct)}
               </button>
             ))}
@@ -395,7 +395,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
           <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
             {['all',...STAGES,...(hibernatedCount ? ['ibernati'] : [])].map(st => (
               <button key={st} onClick={() => setFilterStage(st)}
-                style={{ padding:'5px 12px', borderRadius:3, fontSize:11, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterStage===st ? (STAGE_CFG[st]?.border||GOLD) : BORDER}`, background: filterStage===st ? (STAGE_CFG[st]?.bg||RAISED) : 'transparent', color: filterStage===st ? (STAGE_CFG[st]?.color||GOLD) : MUTED }}>
+                style={{ padding:'5px 12px', borderRadius:3, fontSize:11, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterStage===st ? (STAGE_CFG[st]?.border||GOLD) : BORDER}`, background: filterStage===st ? (STAGE_CFG[st]?.bg||RAISED) : 'transparent', color: filterStage===st ? (STAGE_CFG[st]?.color||FAINT) : MUTED }}>
                 {st === 'all' ? 'Tutti' : st === 'ibernati' ? `ibernati (${hibernatedCount})` : st}
               </button>
             ))}
@@ -427,11 +427,11 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                 {/* Nome + badge + dettagli */}
                 <div style={{ flex:'1 1 260px', minWidth:0 }}>
                   <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
-                    <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:20, color:CREAM, letterSpacing:0.5 }}>{p.name}</span>
+                    <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM }}>{p.name}</span>
                     {isRete ? <CTChip ct={p.contact_type}/> : <StageBadge stage={p.stage}/>}
                     {!isRete && <QuoteStatusBadge orders={ordersOf(p)}/>}
                     {p.hibernated_at && (
-                      <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:11, letterSpacing:2, background:RAISED, color:GOLD, border:`1px solid ${LINE_STRONG}` }}>
+                      <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:11, letterSpacing:2, background:RAISED, color:FAINT, border:`1px solid ${LINE_STRONG}` }}>
                         ibernato
                       </span>
                     )}
@@ -450,13 +450,13 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                     {/* Segnalazioni */}
                     <div style={{ textAlign:'right', flexShrink:0, minWidth:80 }}>
                       <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>SEGNALAZIONI</div>
-                      <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color: nRef > 0 ? GREEN : MUTED }}>{nRef}</div>
+                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: nRef > 0 ? GREEN : MUTED }}>{nRef}</div>
                     </div>
                     {/* Riconoscimenti — solo se presenti, distinti per tipo */}
                     {rewProvv > 0 && (
                       <div style={{ textAlign:'right', flexShrink:0, minWidth:90 }}>
                         <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>PROVVIGIONI</div>
-                        <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color:GOLD }}>
+                        <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM }}>
                           € {rewProvv.toLocaleString('it-IT',{maximumFractionDigits:0})}
                         </div>
                       </div>
@@ -464,7 +464,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                     {rewProd > 0 && (
                       <div style={{ textAlign:'right', flexShrink:0, minWidth:90 }}>
                         <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>PRODOTTO</div>
-                        <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color:MUTED }}>
+                        <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:MUTED }}>
                           € {rewProd.toLocaleString('it-IT',{maximumFractionDigits:0})}
                         </div>
                       </div>
@@ -475,7 +475,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                   p.deal_value_est && (
                     <div style={{ textAlign:'right', flexShrink:0, minWidth:80 }}>
                       <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>VALORE EST.</div>
-                      <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:18, color:GOLD }}>
+                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM }}>
                         € {parseFloat(p.deal_value_est).toLocaleString('it-IT',{maximumFractionDigits:0})}
                       </div>
                     </div>
@@ -581,7 +581,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
                         {referredBy(selected.id).map(c => (
                           <div key={c.id} onClick={() => setSelectedId(c.id)}
                             style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, padding:'10px 14px', background:SURFACE_2, borderRadius:6, border:`1px solid ${BORDER}`, cursor:'pointer' }}>
-                            <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:16, color:CREAM, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.name}</span>
+                            <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.name}</span>
                             <StageBadge stage={c.stage}/>
                           </div>
                         ))}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, WHITE, CLAY_TEXT, INK, SURFACE_2, RAISED, LINE_STRONG, ALERT_SOFT, ALERT_LINE, BRASS } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, WHITE, CLAY_TEXT, INK, SURFACE_2, RAISED, LINE_STRONG, ALERT_SOFT, ALERT_LINE, BRASS, FAINT } from '../tokens.js'
 
 export default function Login() {
   const [email, setEmail]       = useState('')
@@ -69,7 +69,7 @@ export default function Login() {
           <div style={{
             fontSize: 11,
             letterSpacing: 4,
-            color: GOLD,
+            color: FAINT,
             marginTop: 8,
             textTransform: 'uppercase',
           }}>
@@ -87,7 +87,7 @@ export default function Login() {
           <div style={{
             fontSize: 11,
             letterSpacing: 3,
-            color: GOLD,
+            color: FAINT,
             textTransform: 'uppercase',
             marginBottom: 28,
             textAlign: 'center',

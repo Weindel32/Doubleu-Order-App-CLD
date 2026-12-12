@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, ADULT_SIZES, KIDS_SIZES, CATEGORIES, CLAY_TEXT, RAISED, SURFACE_2, BRASS, LINE_STRONG, ALERT_LINE } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, ADULT_SIZES, KIDS_SIZES, CATEGORIES, CLAY_TEXT, RAISED, SURFACE_2, BRASS, LINE_STRONG, ALERT_LINE, ALERT, FAINT, SANS } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import SpAutocomplete from './SpAutocomplete.jsx'
 import DatePicker from './DatePicker.jsx'
@@ -190,7 +190,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
               style={{ padding: '6px 14px', borderRadius: 3, cursor: 'pointer', fontSize: 11,
                 border: `1px solid ${target === t.k ? GOLD : BORDER}`,
                 background: target === t.k ? RAISED : 'transparent',
-                color: target === t.k ? GOLD : MUTED }}>
+                color: target === t.k ? CREAM : MUTED }}>
               {t.label}
             </button>
           ))}
@@ -342,7 +342,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
               <div onClick={() => toggleExpanded(it._key)}
                 style={{ padding: '15px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, cursor: 'pointer' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
-                  <span style={{ color: GOLD, fontSize: 16, flexShrink: 0, padding: '4px 2px' }}>{isOpen ? '▾' : '▸'}</span>
+                  <span style={{ color: MUTED, fontSize: 16, flexShrink: 0, padding: '4px 2px' }}>{isOpen ? '▾' : '▸'}</span>
                   <span style={{ fontSize: 13, color: CREAM, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {label || 'Nuovo articolo'}
                   </span>
@@ -350,7 +350,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
                   {it.revision_requested && (
                     <span title="Richiede modifiche" style={{ fontSize: 11, letterSpacing: 1, padding: '2px 8px', borderRadius: 2,
-                      color: BRASS, background: RAISED, border: `1px solid ${LINE_STRONG}` }}>
+                      color: FAINT, background: RAISED, border: `1px solid ${LINE_STRONG}` }}>
                       ✎ DA RIVEDERE
                     </span>
                   )}
@@ -456,7 +456,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
                           <input type="checkbox" checked={!!it.revision_requested}
                             onChange={e => setItem(i, 'revision_requested', e.target.checked)}
                             style={{ cursor: 'pointer', accentColor: BRASS }}/>
-                          <span style={{ fontSize: 11, color: it.revision_requested ? BRASS : MUTED }}>
+                          <span style={{ fontSize: 11, color: it.revision_requested ? ALERT : MUTED }}>
                             Richiede modifiche prima di riproporlo — a prescindere dall'esito
                           </span>
                         </label>
@@ -476,19 +476,19 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 24, marginTop: 16, paddingTop: 14, borderTop: `1px solid ${BORDER}`, flexWrap: 'wrap' }}>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>PEZZI</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: CREAM }}>{pieces}</div>
+            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{pieces}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>VALORE A COSTO</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: GOLD }}>{euro(costValue, 2)}</div>
+            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{euro(costValue, 2)}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>VALORE AL CLUB</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: MUTED }}>{euro(priceValue, 2)}</div>
+            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: MUTED }}>{euro(priceValue, 2)}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>COSTO CON SPEDIZIONE</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: GOLD }}>{euro(totalCost, 2)}</div>
+            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{euro(totalCost, 2)}</div>
           </div>
         </div>
       </div>

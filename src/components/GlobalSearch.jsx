@@ -64,7 +64,7 @@ export default function GlobalSearch({ clients = [], prospects = [], orders = []
                   <div style={groupLabelStyle}>ORDINI</div>
                   {matchOrders.map(o => (
                     <div key={o.id} style={rowStyle} onMouseDown={() => select(onOpenOrder, o)}>
-                      <span style={{ color: MUTED, fontSize: 11, letterSpacing: 1 }}>{o.id}</span>
+                      <span style={{ whiteSpace: 'nowrap', color: MUTED, fontSize: 11 }}>{o.id}</span>
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.client}</span>
                     </div>
                   ))}

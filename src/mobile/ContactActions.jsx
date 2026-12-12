@@ -1,4 +1,4 @@
-import { GOLD, MUTED, BORDER, SURFACE, LINE_STRONG } from '../tokens.js'
+import { GOLD, MUTED, BORDER, SURFACE, LINE_STRONG, CREAM } from '../tokens.js'
 import { intlPhone } from '../lib/phone.js'
 import NavIcon from '../components/NavIcon.jsx'
 
@@ -21,7 +21,7 @@ export default function ContactActions({ phone, email, contact }) {
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6,
           minHeight: 64, borderRadius: 10, textDecoration: 'none',
           background: SURFACE, border: `1px solid ${on ? LINE_STRONG : BORDER}`,
-          color: on ? GOLD : MUTED, opacity: on ? 1 : 0.45,
+          color: on ? CREAM : MUTED, opacity: on ? 1 : 0.45,
           fontSize: 13, fontFamily: "'Inter', sans-serif",
           WebkitTapHighlightColor: 'transparent',
         }

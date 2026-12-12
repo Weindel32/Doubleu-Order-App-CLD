@@ -53,7 +53,7 @@ export const OUTCOME_CFG = {
   neutro:           { color: MUTED,     bg: RAISED, border: LINE_STRONG },
   negativo:         { color: CLAY_TEXT,      bg: ALERT_SOFT,   border: ALERT_LINE   },
   nessuna_risposta: { color: MUTED,     bg: 'transparent',            border: LINE_STRONG },
-  rinvio_referente: { color: GOLD,      bg: RAISED,  border: LINE_STRONG },
+  rinvio_referente: { color: MUTED,      bg: RAISED,  border: LINE_STRONG },
 }
 
 // Etichetta completa: "Email inviata", "Chiamata ricevuta", "Meeting".

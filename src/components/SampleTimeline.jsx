@@ -1,4 +1,4 @@
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT, SUCCESS_SOFT, SUCCESS_LINE, ALERT_SOFT, ALERT_LINE, RAISED, LINE_STRONG, BRASS, SURFACE_2 } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT, SUCCESS_SOFT, SUCCESS_LINE, ALERT_SOFT, ALERT_LINE, RAISED, LINE_STRONG, BRASS, SURFACE_2, ALERT, SANS } from '../tokens.js'
 import { s, btnGoldStyle } from '../tokens.js'
 import {
   PURPOSE_LABELS, PURPOSE_CFG, GIFT_CFG, isGift, OUTCOME_LABELS, OUTCOME_CFG, fmtDate, euro,
@@ -86,7 +86,7 @@ function ItemOutcomeRow({ it }) {
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '4px 0' }}>
       <span style={{ fontSize: pfs(13), color: MUTED }}>{label || '—'}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-        {it.revision_requested && <span style={{ fontSize: pfs(11), color: BRASS }} title="Richiede modifiche">✎</span>}
+        {it.revision_requested && <span style={{ fontSize: pfs(11), color: ALERT }} title="Richiede modifiche">✎</span>}
         <OutcomeBadge outcome={outcome}/>
       </div>
     </div>
@@ -120,12 +120,12 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
             <div style={{ display: 'flex', gap: 24, marginBottom: 14, paddingBottom: 12, borderBottom: `1px solid ${BORDER}` }}>
               <div>
                 <div style={{ fontSize: pfs(9), letterSpacing: 2, color: MUTED }}>INVESTITO IN CAMPIONI</div>
-                <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: pfs(20), color: GOLD }}>{euro(invested, 2)}</div>
+                <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color: CREAM }}>{euro(invested, 2)}</div>
               </div>
               {outstanding > 0 && (
                 <div>
                   <div style={{ fontSize: pfs(9), letterSpacing: 2, color: MUTED }}>DA RIENTRARE</div>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: pfs(20), color: CLAY_TEXT }}>{euro(outstanding, 2)}</div>
+                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color: CLAY_TEXT }}>{euro(outstanding, 2)}</div>
                 </div>
               )}
             </div>
@@ -153,7 +153,7 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
                     </div>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
                       <span style={{ fontSize: pfs(13), color: MUTED }}>{samplePieces(sh)} pz</span>
-                      <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: pfs(16), color: GOLD }}>
+                      <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color: CREAM }}>
                         {euro(sampleCostValue(sh), 2)}
                       </span>
                     </div>
@@ -175,7 +175,7 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
 
                   <div style={{ display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap' }}>
                     {returnPending(sh) && !overdue && (
-                      <span style={{ fontSize: pfs(12), color: BRASS }}>
+                      <span style={{ fontSize: pfs(12), color: MUTED }}>
                         Da rientrare{sh.return_due_date ? ` entro il ${fmtDate(sh.return_due_date)}` : ''}
                       </span>
                     )}

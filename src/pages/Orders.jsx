@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, NAVY, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, ALERT, SURFACE_2, STEEL, LINE, ROW_HOVER, LINE_STRONG, ALERT_SOFT, INK, statusLabel } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, NAVY, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, ALERT, SURFACE_2, STEEL, LINE, ROW_HOVER, LINE_STRONG, ALERT_SOFT, INK, statusLabel, FAINT, SANS } from '../tokens.js'
 import { s, badgeStyle, btnStyle, btnGoldStyle } from '../tokens.js'
 import { orderTotal, paymentSummary, daysUntilDelivery, needsAlert, applyDeliveryUpdate } from '../utils/helpers.js'
 import { buildProductionPdf, productionPdfName } from '../utils/pdfProduction.js'
@@ -102,7 +102,7 @@ function StatusSelector({ order, onStatusChange }) {
       )}
       {pending && (
         <div style={{ position:'absolute', top:'100%', left:0, zIndex:120, marginTop:4, background:RAISED, border:`1px solid ${BORDER}`, borderRadius:8, padding:16, width:260, boxShadow:'0 8px 24px rgba(0,0,0,0.45)' }}>
-          <div style={{ fontSize:11, letterSpacing:2, color:GOLD, textTransform:'uppercase', marginBottom:12 }}>{pending.status} · date reali</div>
+          <div style={{ fontSize:11, letterSpacing:2, color:FAINT, textTransform:'uppercase', marginBottom:12 }}>{pending.status} · date reali</div>
           <div style={{ marginBottom:12 }}>
             <DatePicker label="Data spedizione" value={shipISO} onChange={setShipISO}/>
           </div>
@@ -155,13 +155,13 @@ function PaymentQuick({ order, onPaymentToggle }) {
           <div onClick={()=>saving!==p.id&&toggle(p)} style={{ width:14, height:14, borderRadius:'50%', cursor:'pointer', flexShrink:0, border:`1.5px solid ${p.paid?GREEN:late?ALERT:GOLD}`, background:p.paid?GREEN:'transparent', display:'flex', alignItems:'center', justifyContent:'center', transition:'all 0.2s', opacity:saving===p.id?0.5:1 }}>
             {p.paid&&<span style={{ color:INK, fontSize:10, lineHeight:1 }}>✓</span>}
           </div>
-          <span style={{ fontSize:11, color:p.paid?GREEN:late?ALERT:GOLD }}>€ {(p.amount||0).toLocaleString('it-IT',{maximumFractionDigits:0})} {p.type}</span>
+          <span style={{ fontSize:11, color:p.paid?GREEN:late?ALERT:MUTED }}>€ {(p.amount||0).toLocaleString('it-IT',{maximumFractionDigits:0})} {p.type}</span>
           {late && <span style={{ fontSize:10, letterSpacing:1, fontWeight:700, color:ALERT }}>+{delay}gg</span>}
         </div>
       )})}
       {asking && (
         <div style={{ position:'absolute', zIndex:120, marginTop:4, background:RAISED, border:`1px solid ${BORDER}`, borderRadius:8, padding:16, width:260, boxShadow:'0 8px 24px rgba(0,0,0,0.45)' }}>
-          <div style={{ fontSize:11, letterSpacing:2, color:GOLD, textTransform:'uppercase', marginBottom:12 }}>
+          <div style={{ fontSize:11, letterSpacing:2, color:FAINT, textTransform:'uppercase', marginBottom:12 }}>
             Incasso {asking.payment.type} · € {(parseFloat(asking.payment.amount)||0).toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}
           </div>
           <div style={{ marginBottom:12 }}>
@@ -224,7 +224,7 @@ function RowMenu({ items }) {
     <div ref={ref} style={{ position: 'relative' }}>
       <button title="Altre azioni" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} style={{
         padding: '2px 10px', fontSize: 16, lineHeight: 1.2, borderRadius: 3, cursor: 'pointer', letterSpacing: 1,
-        border: `1px solid ${open ? GOLD : LINE_STRONG}`, background: open ? RAISED : 'transparent', color: open ? GOLD : MUTED,
+        border: `1px solid ${LINE_STRONG}`, background: open ? RAISED : 'transparent', color: open ? CREAM : MUTED,
       }}>⋯</button>
       {open && (
         <div role="menu" style={{
@@ -314,7 +314,7 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
 
   const thStyle = (col) => ({
     ...s.th, cursor:'pointer', userSelect:'none',
-    color: sortBy===col ? GOLD : MUTED,
+    color: sortBy===col ? CREAM : FAINT,
   })
 
   return (<>
@@ -335,7 +335,7 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
         <input style={{...s.input,width:260,padding:'9px 14px'}} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cerca per cliente o codice..."/>
         <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
           {filters.map(f=>(
-            <button key={f} style={{padding:'7px 14px',borderRadius:2,border:'none',cursor:'pointer',fontFamily:"'Inter', sans-serif",fontSize:11,background:filter===f?GOLD:SURFACE_2,color:filter===f?NAVY:MUTED,fontWeight:filter===f?700:400}}
+            <button key={f} style={{padding:'7px 14px',borderRadius:2,border:'none',cursor:'pointer',fontFamily:"'Inter', sans-serif",fontSize:11,background:filter===f?RAISED:SURFACE_2,color:filter===f?CREAM:MUTED,fontWeight:filter===f?600:400}}
               onClick={()=>setFilter(f)}>{f}</button>
           ))}
         </div>
@@ -366,19 +366,19 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
               const days  = daysUntilDelivery(o)
               const alert = needsAlert(o)
               return (
-                <tr key={o.id} onClick={()=>{setEditOrder(o);setView('new')}} style={{background:alert?ALERT_SOFT:'transparent',cursor:'pointer'}}
-                  onMouseEnter={e=>e.currentTarget.style.background={ROW_HOVER}}
-                  onMouseLeave={e=>e.currentTarget.style.background=alert?ALERT_SOFT:'transparent'}>
-                  <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:16}}>
-                    {alert&&<span style={{color:CLAY_TEXT,marginRight:6}}>⚠</span>}
+                <tr key={o.id} onClick={()=>{setEditOrder(o);setView('new')}} style={{background:'transparent',cursor:'pointer'}}
+                  onMouseEnter={e=>e.currentTarget.style.background=ROW_HOVER}
+                  onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                  <td style={{...s.td,fontFamily: SANS, fontWeight: 500,fontSize: 15}}>
+                    {alert&&<span style={{color:ALERT,marginRight:6}} aria-label="Da controllare">⚠</span>}
                     <span>{o.client}</span>
                   </td>
-                  <td style={{...s.td,color:MUTED,fontSize:11,letterSpacing:1}}>{o.date||'—'}</td>
-                  <td style={{...s.td,color:MUTED,fontSize:11,letterSpacing:1}}>
+                  <td style={{whiteSpace: 'nowrap', ...s.td,color:MUTED,fontSize:11}}>{o.date||'—'}</td>
+                  <td style={{whiteSpace: 'nowrap', ...s.td,color:MUTED,fontSize:11}}>
                     {o.id}
-                    {orderInvoices(o).length>0&&<div style={{fontSize:11,marginTop:2,color:GOLD,opacity:0.75,letterSpacing:0.5}}>Fatt. {orderInvoices(o).join(' · ')}</div>}
+                    {orderInvoices(o).length>0&&<div style={{fontSize:11,marginTop:2,color:MUTED,opacity:0.75,letterSpacing:0.5}}>Fatt. {orderInvoices(o).join(' · ')}</div>}
                   </td>
-                  <td style={{...s.td,fontSize:11,color:days!==null&&days<=7&&o.status!=='CONSEGNATO'?CLAY:MUTED}}>
+                  <td style={{...s.td,fontSize:12.5,whiteSpace:'nowrap',color:alert||(days!==null&&days<=7&&o.status!=='CONSEGNATO')?ALERT:MUTED}}>
                     {o.deliveryDate||'—'}
                     {days!==null&&o.status!=='CONSEGNATO'&&<div style={{fontSize:11,marginTop:2}}>{days<0?`scad.${Math.abs(days)}gg`:days===0?'oggi':`${days}gg`}</div>}
                     {(() => {
@@ -386,13 +386,13 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
                       if (o.status==='CONSEGNATO'||o.status==='ANNULLATO'||o.shippedDate) return null
                       const plan = productionPlan(o, formsByOrder[o.id]?.submitted_at)
                       // Uguale alla consegna prevista non aggiunge nulla: si mostra solo quando ne differisce.
-                      return plan.ready && plan.delay !== 0 && <div style={{fontSize:11,marginTop:3,color:plan.delay>0?CLAY:GOLD}} title={plan.receipt?`Taglie ricevute ${shortDay(plan.receipt)}`:'Inizio a mano'}>Pronto {shortDay(plan.ready)}</div>
+                      return plan.ready && plan.delay !== 0 && <div style={{fontSize:11,marginTop:3,color:plan.delay>0?CLAY:MUTED}} title={plan.receipt?`Taglie ricevute ${shortDay(plan.receipt)}`:'Inizio a mano'}>Pronto {shortDay(plan.ready)}</div>
                     })()}
                     {o.shippedDate&&<div style={{fontSize:11,marginTop:3,color:MUTED}}>Sped. {o.shippedDate}</div>}
                     {o.actualDeliveryDate&&<div style={{fontSize:11,marginTop:3,color:GREEN_TEXT}}>✓ {o.actualDeliveryDate}</div>}
                   </td>
                   <td style={s.td} onClick={e=>e.stopPropagation()}><StatusSelector order={o} onStatusChange={handleStatusChange}/></td>
-                  <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:17,color:GOLD}}>
+                  <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:17,color:CREAM}}>
                     {tot.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})} €
                   </td>
                   <td style={s.td} onClick={e=>e.stopPropagation()}><PaymentQuick order={o} onPaymentToggle={handlePaymentToggle}/></td>

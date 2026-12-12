@@ -1,7 +1,7 @@
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, CATEGORIES, LINES, ADULT_SIZES, KIDS_SIZES, withCurrent, CLAY_TEXT, RAISED, LINE, LINE_STRONG, ALERT, ALERT_SOFT, ALERT_LINE, SURFACE_2, INK, BRASS } from '../tokens.js'
-import { s, btnStyle, btnGoldStyle } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, CATEGORIES, LINES, ADULT_SIZES, KIDS_SIZES, withCurrent, CLAY_TEXT, RAISED, LINE, LINE_STRONG, ALERT, ALERT_SOFT, ALERT_LINE, SURFACE_2, INK, BRASS, FAINT, SANS } from '../tokens.js'
+import { s, btnStyle, btnGoldStyle, chipStyle } from '../tokens.js'
 import { orderSubtotal, orderIVA, orderDiscount, orderTotal as calcOrderTotal,
          artPieceCount, artLineBase, artLineDiscount, kitLineBase, kitLineDiscount, kitProductionQty, grossUnitPrice } from '../utils/helpers.js'
 import { buildQuotePdf, quotePdfName } from '../utils/pdfQuote.js'
@@ -299,7 +299,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
         {(pricingMode === 'singolo' || discAmount > 0) && (
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
             <span>Subtotale</span>
-            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, color: GOLD }}>€ {subtotal.toFixed(2)}</span>
+            <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>€ {subtotal.toFixed(2)}</span>
           </div>
         )}
         {discAmount > 0 && (
@@ -321,8 +321,8 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: `1px solid ${BORDER}` }}>
-          <span style={{ fontSize: 11, letterSpacing: 2, color: GOLD }}>TOTALE PREVENTIVO</span>
-          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, color: GOLD }}>€ {total.toFixed(2)}</span>
+          <span style={{ fontSize: 11, letterSpacing: 2, color: FAINT }}>TOTALE PREVENTIVO</span>
+          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, color: CREAM }}>€ {total.toFixed(2)}</span>
         </div>
       </div>
     </div>
@@ -338,7 +338,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 4 }}>ARTICOLI</div>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: GOLD, lineHeight: 1 }}>{allArticles.length}</div>
+          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: CREAM, lineHeight: 1 }}>{allArticles.length}</div>
         </div>
       </div>
 
@@ -439,7 +439,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
               ))}
             </div>
             {discountMode === 'ordine' && (
-              <DiscountFields type={discountType} value={discountValue} accent={CLAY} accentBg={ALERT}
+              <DiscountFields type={discountType} value={discountValue}
                 onChange={(f, v) => f === 'discountType' ? setDiscountType(v) : setDiscountValue(v)}/>
             )}
             {discountMode === 'articolo' && (
@@ -460,7 +460,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px 140px 140px', gap: 16, marginBottom: 20, alignItems: 'end' }}>
                   <div><label style={s.label}>Nome Kit</label><input style={inp} value={kit.name} onChange={e => updateKit(ki, 'name', e.target.value)} placeholder="Es. Kit Scuola Tennis"/></div>
                   <div><label style={s.label}>Prezzo €</label><input type="number" style={inp} value={kit.price} onChange={e => updateKit(ki, 'price', e.target.value)} placeholder="85"/>
-                    {ivaEnabled && parseFloat(kit.price) > 0 && <div style={{ fontSize: 11, color: GOLD, marginTop: 4 }}>= € {grossUnitPrice(currentQuote, kit.price).toFixed(2).replace('.', ',')} IVA incl.</div>}</div>
+                    {ivaEnabled && parseFloat(kit.price) > 0 && <div style={{ fontSize: 11, color: MUTED, marginTop: 4 }}>= € {grossUnitPrice(currentQuote, kit.price).toFixed(2).replace('.', ',')} IVA incl.</div>}</div>
                   <div>
                     <label style={s.label}>Quantità *</label>
                     <input type="number" min="1" style={{ ...inp, borderColor: !kit.quantity ? ALERT_LINE : undefined }} value={kit.quantity} onChange={e => updateKit(ki, 'quantity', e.target.value)} placeholder="Es. 50"/>
@@ -474,7 +474,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
               )}
               {pricingMode === 'kit' && discountMode === 'articolo' && (
                 <div style={{ marginBottom: 20, paddingBottom: 16, borderBottom: `1px solid ${BORDER}` }}>
-                  <DiscountFields type={kit.discountType} value={kit.discountValue} accent={CLAY} accentBg={ALERT}
+                  <DiscountFields type={kit.discountType} value={kit.discountValue}
                     onChange={(f, v) => updateKit(ki, f, v)} compact/>
                   {kitLineDiscount(currentQuote, kit) > 0 && (
                     <div style={{ marginTop: 8, fontSize: 11, color: MUTED }}>
@@ -524,7 +524,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
                   </div>
                   {pricingMode === 'singolo' && discountMode === 'articolo' && (
                     <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
-                      <DiscountFields type={art.discountType} value={art.discountValue} accent={CLAY} accentBg={ALERT}
+                      <DiscountFields type={art.discountType} value={art.discountValue}
                         onChange={(f, v) => updateArt(ki, ai, f, v)} compact/>
                       {artLineDiscount(art) > 0 && (
                         <div style={{ marginTop: 8, fontSize: 11, color: MUTED }}>
@@ -565,22 +565,22 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
               <div key={`${ki}-${ai}`} style={{ ...s.card, marginBottom: 20 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <span style={{ background: INK, color: GOLD, padding: '5px 14px', fontSize: 11, letterSpacing: 2, borderRadius: 2, border: `1px solid ${BORDER}` }}>{art.sp || '—'}</span>
+                    <span style={{ background: INK, color: FAINT, padding: '5px 14px', fontSize: 11, letterSpacing: 2, borderRadius: 2, border: `1px solid ${BORDER}` }}>{art.sp || '—'}</span>
                     <div>
-                      <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: CREAM }}>{art.description}</div>
+                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{art.description}</div>
                       <div style={{ fontSize: 11, color: CLAY_TEXT, marginTop: 2 }}>{art.color}</div>
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: 11, color: MUTED, letterSpacing: 2 }}>TOT.</div>
-                    <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 30, color: GOLD, lineHeight: 1 }}>{adT + kiT + uni || '—'}</div>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, lineHeight: 1 }}>{adT + kiT + uni || '—'}</div>
                   </div>
                 </div>
                 <div style={{ marginBottom: 20 }}>
                   <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED, marginBottom: 12 }}>TAGLIA UNICA</div>
                   <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
                     <div style={{ textAlign: 'center' }}>
-                      <div style={{ fontSize: 11, letterSpacing: 2, color: GOLD, marginBottom: 6 }}>TU</div>
+                      <div style={{ fontSize: 11, letterSpacing: 2, color: FAINT, marginBottom: 6 }}>TU</div>
                       <input type="number" min="0" style={{ ...s.input, width: 58, textAlign: 'center', padding: '8px 4px', fontSize: 15 }} value={uni} onChange={e => updateUni(ki, ai, e.target.value)}/>
                     </div>
                     <div style={{ fontSize: 11, color: MUTED, paddingBottom: 10 }}>per articoli senza taglia (es. cappellini, sciarpe, accessori)</div>
@@ -591,13 +591,13 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                     {ADULT_SIZES.map(sz => (
                       <div key={sz} style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 11, letterSpacing: 2, color: GOLD, marginBottom: 6 }}>{sz}</div>
+                        <div style={{ fontSize: 11, letterSpacing: 2, color: FAINT, marginBottom: 6 }}>{sz}</div>
                         <input type="number" min="0" style={{ ...s.input, width: 58, textAlign: 'center', padding: '8px 4px', fontSize: 15 }} value={art.sizes.adult?.[sz] || 0} onChange={e => updateSz(ki, ai, 'adult', sz, e.target.value)}/>
                       </div>
                     ))}
                     <div style={{ borderLeft: `1px solid ${BORDER}`, paddingLeft: 14, marginLeft: 4 }}>
                       <div style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>TOT</div>
-                      <div style={{ width: 58, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: GOLD }}>{adT}</div>
+                      <div style={{ width: 58, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{adT}</div>
                     </div>
                   </div>
                 </div>
@@ -606,13 +606,13 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                     {KIDS_SIZES.map(sz => (
                       <div key={sz} style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 11, letterSpacing: 2, color: GOLD, marginBottom: 6 }}>{sz}</div>
+                        <div style={{ fontSize: 11, letterSpacing: 2, color: FAINT, marginBottom: 6 }}>{sz}</div>
                         <input type="number" min="0" style={{ ...s.input, width: 58, textAlign: 'center', padding: '8px 4px', fontSize: 15 }} value={art.sizes.kids?.[sz] || 0} onChange={e => updateSz(ki, ai, 'kids', sz, e.target.value)}/>
                       </div>
                     ))}
                     <div style={{ borderLeft: `1px solid ${BORDER}`, paddingLeft: 14, marginLeft: 4 }}>
                       <div style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>TOT</div>
-                      <div style={{ width: 58, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: GOLD }}>{kiT}</div>
+                      <div style={{ width: 58, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{kiT}</div>
                     </div>
                   </div>
                 </div>
@@ -631,14 +631,14 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 20 }}>
               {[
                 { l: 'CLUB',      v: club || '—',          serif: true },
-                { l: 'ARTICOLI',  v: allArticles.length,   serif: true, color: GOLD },
+                { l: 'ARTICOLI',  v: allArticles.length,   serif: true },
                 pricingMode === 'kit'
-                  ? { l: 'QUANTITÀ TOTALE', v: kits.reduce((s, k) => s + (parseInt(k.quantity) || 0), 0) || '—', serif: true, color: GOLD }
+                  ? { l: 'QUANTITÀ TOTALE', v: kits.reduce((s, k) => s + (parseInt(k.quantity) || 0), 0) || '—', serif: true }
                   : { l: 'DATA',           v: toItalianDate(orderDate) || '—' },
               ].map(item => (
                 <div key={item.l}>
                   <div style={{ fontSize: 11, color: MUTED, letterSpacing: 2, marginBottom: 6 }}>{item.l}</div>
-                  <div style={{ fontFamily: item.serif ? "'Cormorant Garamond',serif" : undefined, fontSize: item.serif ? 20 : 14, color: item.color || CREAM }}>{item.v}</div>
+                  <div style={{ fontWeight: item.serif ? 500 : 400, fontSize: item.serif ? 15 : 14, color: item.color || CREAM }}>{item.v}</div>
                 </div>
               ))}
             </div>
@@ -650,7 +650,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
               return (
                 <div style={{ marginTop: 16, padding: '16px 18px', border: `1px solid ${BORDER}`, borderRadius: 8, background: SURFACE_2 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
-                    <div style={{ fontSize: 11, letterSpacing: 2, color: GOLD }}>TRATTATIVA · <span style={{ color: st.color }}>{st.label.toUpperCase()}</span></div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 11, letterSpacing: 2, color: FAINT }}>TRATTATIVA <span style={chipStyle(st.color)}>{st.label}</span></div>
                     {onSaveNegotiation && <button style={{ ...btnGoldStyle, padding: '6px 14px', fontSize: 11 }} onClick={() => setNegOpen(true)}>Modifica</button>}
                   </div>
                   <div style={{ fontSize: 12, color: CREAM, lineHeight: 1.8 }}>

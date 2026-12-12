@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, GREEN, GREEN_TEXT, BRASS, LINE, SURFACE_2, ROW_HOVER, RAISED } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, GREEN, GREEN_TEXT, BRASS, LINE, SURFACE_2, ROW_HOVER, RAISED, FAINT, SANS } from '../tokens.js'
 import { s, btnStyle } from '../tokens.js'
 import { orderTotal, paymentSummary, isConfirmed } from '../utils/helpers.js'
 import { fetchOrderForms, formStage, formActivity, lastSendText } from '../lib/orderForms.js'
@@ -95,7 +95,7 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
           padding: '14px 4px 18px', marginBottom: 8, borderBottom: `1px solid ${LINE}`,
         }}>
           <span style={{ fontSize: 11, letterSpacing: 3, color: MUTED, textTransform: 'uppercase' }}>Fatturato {thisYear}</span>
-          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: GOLD }}>{eur(yearRow.value)}</span>
+          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: CREAM }}>{eur(yearRow.value)}</span>
           <span style={{ fontSize: 12, color: MUTED }}>netto IVA {eur(yearRow.net)}</span>
           <span style={{ fontSize: 12, color: MUTED }}>incassato {eur(yearRow.collected)}</span>
           {growth !== null && entries[entries.length - 1][0] === thisYear && (
@@ -103,7 +103,7 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
               {growth >= 0 ? '▲' : '▼'} {Math.abs(growth)}% vs {prevYear}
             </span>
           )}
-          <span style={{ marginLeft: 'auto', fontSize: 11, letterSpacing: 2, color: GOLD }}>ANALYTICS →</span>
+          <span style={{ marginLeft: 'auto', fontSize: 13, color: BRASS }}>Analytics →</span>
         </div>
       )}
 
@@ -127,7 +127,7 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
                 <div style={{ width: 3, alignSelf: 'stretch', minHeight: 34, borderRadius: 2, background: t.color, flexShrink: 0 }}/>
                 <div style={{ width: 150, flexShrink: 0, fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', color: t.color, fontWeight: 700 }}>{t.kind}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 16, color: CREAM }}>{t.title}</div>
+                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{t.title}</div>
                   <div style={{ fontSize: 11, color: MUTED, marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.sub}</div>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
@@ -139,7 +139,7 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
             {todo.length > TODO_VISIBLE && (
               <button onClick={() => setShowAll(!showAll)} style={{
                 alignSelf: 'flex-start', marginTop: 6, background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-                fontSize: 11, letterSpacing: 1, color: GOLD, textDecoration: 'underline', fontFamily: 'inherit',
+                fontSize: 13, color: BRASS, fontFamily: 'inherit',
               }}>{showAll ? 'Mostra meno' : `Mostra tutte (${todo.length})`}</button>
             )}
           </div>
@@ -164,8 +164,8 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
                   onMouseLeave={e => e.currentTarget.style.background = ROW_HOVER}>
                   <div style={{ width: 3, alignSelf: 'stretch', minHeight: 34, borderRadius: 2, background: c, flexShrink: 0 }}/>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 16, color: CREAM }}>{o.client}</div>
-                    <div style={{ fontSize: 11, color: MUTED, marginTop: 1 }}>{o.id}{lastSendText(f) ? ` · inviato via ${lastSendText(f)}` : ''}</div>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{o.client}</div>
+                    <div style={{ whiteSpace: 'nowrap', fontSize: 11, color: MUTED, marginTop: 1 }}>{o.id}{lastSendText(f) ? ` · inviato via ${lastSendText(f)}` : ''}</div>
                   </div>
                   {pct !== null && act.pieces > 0 && (
                     <div style={{ width: 90, flexShrink: 0 }}>

@@ -1,6 +1,6 @@
 import { askConfirm } from './ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, SURFACE_2, RAISED, ALERT, SUCCESS_SOFT, SUCCESS_LINE, LINE_STRONG } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, SURFACE_2, RAISED, ALERT, SUCCESS_SOFT, SUCCESS_LINE, LINE_STRONG, FAINT } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import ActIcon from './ActIcon.jsx'
 import DatePicker from './DatePicker.jsx'
@@ -47,14 +47,14 @@ export function ActivitySummary({ prospect, mobile }) {
     <div style={{ display:'flex', flexDirection:'column', gap:4, marginTop: mobile ? 8 : 7, fontSize:pfs(fs), minWidth:0 }}>
       {last && (
         <div style={{ display:'flex', alignItems:'center', gap:7, color:MUTED, minWidth:0 }}>
-          <span style={{ color:GOLD, display:'inline-flex' }}><ActIcon type={last.type} size={12}/></span>
+          <span style={{ color:MUTED, display:'inline-flex' }}><ActIcon type={last.type} size={12}/></span>
           <span style={{ whiteSpace:'nowrap' }}>{activityLabel(last)} · {fmtDay(actDay(last))}</span>
           {last.outcome && <OutcomeBadge outcome={last.outcome} mobile={mobile}/>}
         </div>
       )}
       {(next || legacy) && (
         <div style={{ display:'flex', alignItems:'center', gap:7, color:CREAM, minWidth:0 }}>
-          <span style={{ color:GOLD }}>→</span>
+          <span style={{ color:MUTED }}>→</span>
           <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>
             {next ? `${TYPE_LABELS[next.type] || next.type}${next.content ? ` — ${next.content}` : ''}` : 'Prossima azione'}
           </span>
@@ -93,7 +93,7 @@ function styles(mobile) {
     box: { background:SURFACE_2, border:`1px solid ${BORDER}`, borderRadius:10, padding:14, marginBottom:14 },
     primary: { ...btn, flex:2, background:GOLD, border:'none', color:NAVY, fontWeight:600 },
     ghost:   { ...btn, background:'transparent', border:`1px solid ${BORDER}`, color:MUTED },
-    small:   { background:RAISED, border:`1px solid ${GOLD}`, borderRadius:5, color:GOLD, fontSize:pfs(11), padding:'6px 10px', cursor:'pointer', fontFamily:"'Inter', sans-serif", WebkitTapHighlightColor:'transparent' },
+    small:   { background:RAISED, border:`1px solid ${LINE_STRONG}`, borderRadius:5, color:CREAM, fontSize:pfs(11), padding:'6px 10px', cursor:'pointer', fontFamily:"'Inter', sans-serif", WebkitTapHighlightColor:'transparent' },
     text: 13, meta: 12, section: 11,
   }
 }
@@ -139,7 +139,7 @@ function ActivityForm({ prospect, initial, showReward, mobile, onSave, onCancel 
 
   return (
     <div style={st.box}>
-      <div style={{ fontSize: pfs(st.section), color:GOLD, letterSpacing:2, textTransform:'uppercase', marginBottom:10 }}>{title}</div>
+      <div style={{ fontSize: pfs(st.section), color:FAINT, letterSpacing:2, textTransform:'uppercase', marginBottom:10 }}>{title}</div>
       {f.mode === 'complete' && (
         <div style={{ fontSize: pfs(st.meta), color:MUTED, marginBottom:10 }}>
           Previsto entro {fmtDay(f.plannedDate)} — il promemoria su Todoist si chiude.
@@ -326,7 +326,7 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
   return (
     <div>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8, marginBottom: mobile ? 12 : 16 }}>
-        <div style={mobile ? { fontSize:pfs(11), letterSpacing:3, color:GOLD, textTransform:'uppercase' } : { ...s.cardTitle, marginBottom:0 }}>Attività</div>
+        <div style={mobile ? { fontSize:pfs(11), letterSpacing:3, color:FAINT, textTransform:'uppercase' } : { ...s.cardTitle, marginBottom:0 }}>Attività</div>
         {!form && (
           <div style={{ display:'flex', gap:8 }}>
             <button style={{ ...st.small, borderColor:BORDER, color:MUTED, background:'transparent' }} onClick={openPlan}>+ Pianifica</button>
@@ -372,7 +372,7 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
               return (
                 <div key={act.id} style={{ padding:12, borderRadius:6, background:RAISED, borderLeft:`3px solid ${late ? CLAY : GOLD}` }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8 }}>
-                    <span style={{ fontSize: pfs(st.text - 1), color:GOLD, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7 }}>
+                    <span style={{ fontSize: pfs(st.text - 1), color:MUTED, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7 }}>
                       <ActIcon type={act.type}/>{TYPE_LABELS[act.type] || act.type}
                     </span>
                     <div style={{ display:'flex', alignItems:'center', gap:8 }}>
@@ -403,7 +403,7 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
               return (
                 <div key={act.id} style={{ padding:12, background:SURFACE_2, borderRadius:6, borderLeft:`3px solid ${OUTCOME_CFG[act.outcome]?.border || LINE_STRONG}`, opacity: replaced ? 0.5 : 1 }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8, marginBottom:4 }}>
-                    <span style={{ fontSize: pfs(st.text - 1), color:GOLD, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7, flexWrap:'wrap' }}>
+                    <span style={{ fontSize: pfs(st.text - 1), color:MUTED, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7, flexWrap:'wrap' }}>
                       <ActIcon type={act.type}/>{replaced ? (TYPE_LABELS[act.type] || act.type) : activityLabel(act)}
                       {act.outcome && <OutcomeBadge outcome={act.outcome} mobile={mobile}/>}
                       {replaced && <span style={{ fontSize: pfs(st.section), color:MUTED, letterSpacing:1.2, textTransform:'uppercase' }}>non fatta · sostituita</span>}

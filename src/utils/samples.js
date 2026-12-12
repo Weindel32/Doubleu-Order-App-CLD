@@ -1,4 +1,4 @@
-import { GOLD, MUTED, CLAY, GREEN, CLAY_TEXT, GREEN_TEXT, LINE_STRONG, RAISED, BRASS, ALERT_LINE, ALERT_SOFT, SUCCESS_LINE, SUCCESS_SOFT } from '../tokens.js'
+import { GOLD, MUTED, CLAY, GREEN, CLAY_TEXT, GREEN_TEXT, LINE_STRONG, RAISED, BRASS, ALERT_LINE, ALERT_SOFT, SUCCESS_LINE, SUCCESS_SOFT, CREAM } from '../tokens.js'
 
 // ─── Registro campionature ───────────────────────────────────────
 // Un invio di campioni (sample_shipments) è il contenitore logistico
@@ -24,8 +24,8 @@ export const PURPOSE_LABELS = {
 export const PURPOSE_CFG = {
   valutazione: { color: MUTED, border: LINE_STRONG,  bg: RAISED  },
   misurazione: { color: MUTED,     border: LINE_STRONG, bg: RAISED },
-  fiera:       { color: BRASS, border: LINE_STRONG,  bg: RAISED  },
-  promozione:  { color: '#b98ad4', border: LINE_STRONG, bg: RAISED },
+  fiera:       { color: MUTED, border: LINE_STRONG,  bg: RAISED  },
+  promozione:  { color: MUTED, border: LINE_STRONG, bg: RAISED },
 }
 
 // Merce regalata: non rientra e non verrà fatturata. Indipendente dal
@@ -56,7 +56,7 @@ export const OUTCOME_CFG = {
   positivo:   { color: GREEN_TEXT,     border: SUCCESS_LINE,  bg: SUCCESS_SOFT  },
   negativo:   { color: CLAY_TEXT,      border: ALERT_LINE,    bg: ALERT_SOFT   },
   preventivo: { color: MUTED, border: LINE_STRONG,  bg: RAISED  },
-  ordine:     { color: GOLD,      border: LINE_STRONG,  bg: RAISED  },
+  ordine:     { color: CREAM,      border: LINE_STRONG,  bg: RAISED  },
 }
 
 // Un articolo è "aperto" finché non ha ricevuto un esito.

@@ -1,6 +1,6 @@
 import { askConfirm } from './ConfirmDialog.jsx'
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, SURFACE_2, BRASS, SUCCESS, STEEL, LINE_STRONG, ALERT, ALERT_LINE, ALERT_SOFT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, SURFACE_2, BRASS, SUCCESS, STEEL, LINE_STRONG, ALERT, ALERT_LINE, ALERT_SOFT, FAINT, SANS } from '../tokens.js'
 import { btnGoldStyle } from '../tokens.js'
 import { fetchContactRequests, setContactRequestStatus } from '../lib/dataService.js'
 import { syncWebLeadToProspectFinder, webLeadSyncMessage } from '../lib/prospectFinder.js'
@@ -47,7 +47,7 @@ function RequestCard({ r, prospects, busy, mobile, onConvert, onArchive, onResto
       <div style={{ display:'flex', justifyContent:'space-between', gap:12, flexWrap:'wrap', alignItems:'flex-start' }}>
         <div style={{ minWidth:0, flex:'1 1 240px' }}>
           <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
-            <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: pfs(mobile ? 18 : 20), color:CREAM }}>
+            <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color:CREAM }}>
               {r.name}{r.club ? <span style={{ color:MUTED }}>{'  ·  '}{r.club}</span> : null}
             </span>
             {r.status === 'nuova'      && <span style={chip(GOLD, BRASS, BRASS)}>nuova</span>}
@@ -173,7 +173,7 @@ export default function WebRequests({ prospects, onUpsert, onAddActivity, onOpen
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, marginBottom: expanded ? 12 : 0, flexWrap:'wrap' }}>
         <button onClick={() => setExpanded(e => !e)}
           style={{ background:'none', border:'none', padding:0, cursor:'pointer', display:'flex', alignItems:'center', gap:10 }}>
-          <span style={{ fontSize:pfs(11), letterSpacing:2, color:GOLD, textTransform:'uppercase' }}>Richieste dal sito</span>
+          <span style={{ fontSize:pfs(11), letterSpacing:2, color:FAINT, textTransform:'uppercase' }}>Richieste dal sito</span>
           {nuove.length > 0 && (
             <span style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, background:ALERT_SOFT, color:ALERT, border:`1px solid ${ALERT_LINE}`, fontSize:pfs(11), fontWeight:700, display:'inline-flex', alignItems:'center', justifyContent:'center' }}>
               {nuove.length}

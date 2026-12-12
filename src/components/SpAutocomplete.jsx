@@ -91,7 +91,7 @@ export default function SpAutocomplete({ value, category, onSelect, inputStyle }
               onMouseEnter={e => e.currentTarget.style.background = RAISED}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
             >
-              <span style={{ fontSize: 11, fontWeight: 700, color: GOLD, letterSpacing: 1, whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: MUTED, letterSpacing: 1, whiteSpace: 'nowrap' }}>
                 {product.code}
               </span>
               <span style={{ fontSize: 12, color: CREAM, letterSpacing: 0.3 }}>
