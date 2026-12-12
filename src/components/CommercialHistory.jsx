@@ -1,19 +1,19 @@
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, LINE_STRONG, SUCCESS_SOFT, SUCCESS_LINE, ALERT_SOFT, ALERT_LINE, SURFACE_2, INK } from '../tokens.js'
 import { orderTotal } from '../utils/helpers.js'
 
 const STATUS_STYLE = {
-  PREVENTIVO:          { label: 'Preventivo',        color: '#8fbcf0', bg: 'rgba(90,130,184,0.21)', border: 'rgba(90,130,184,0.39)' },
-  CONFERMATO:          { label: 'Confermato',        color: GOLD,      bg: 'rgba(184,150,90,0.21)', border: 'rgba(184,150,90,0.39)' },
-  'IN PRODUZIONE':     { label: 'In produzione',     color: GOLD,      bg: 'rgba(184,150,90,0.21)', border: 'rgba(184,150,90,0.39)' },
-  'CONSEGNA PARZIALE': { label: 'Consegna parziale', color: GREEN_TEXT,     bg: 'rgba(74,158,110,0.21)', border: 'rgba(74,158,110,0.39)' },
-  CONSEGNATO:          { label: 'Consegnato',        color: GREEN_TEXT,     bg: 'rgba(74,158,110,0.21)', border: 'rgba(74,158,110,0.39)' },
-  ANNULLATO:           { label: 'Annullato',         color: MUTED,     bg: 'rgba(138,154,181,0.17)', border: 'rgba(138,154,181,0.39)' },
+  PREVENTIVO:          { label: 'Preventivo',        color: MUTED, bg: RAISED, border: LINE_STRONG },
+  CONFERMATO:          { label: 'Confermato',        color: MUTED,      bg: RAISED, border: LINE_STRONG },
+  'IN PRODUZIONE':     { label: 'In produzione',     color: MUTED,      bg: RAISED, border: LINE_STRONG },
+  'CONSEGNA PARZIALE': { label: 'Consegna parziale', color: GREEN_TEXT,     bg: SUCCESS_SOFT, border: SUCCESS_LINE },
+  CONSEGNATO:          { label: 'Consegnato',        color: GREEN_TEXT,     bg: SUCCESS_SOFT, border: SUCCESS_LINE },
+  ANNULLATO:           { label: 'Annullato',         color: MUTED,     bg: RAISED, border: LINE_STRONG },
 }
 
 export function orderStatusInfo(o) {
-  if (o.lost)    return { label: 'Perso',      color: CLAY_TEXT, bg: 'rgba(196,98,58,0.21)',  border: 'rgba(196,98,58,0.39)' }
-  if (o.standby) return { label: 'In standby', color: GOLD, bg: 'rgba(184,150,90,0.21)', border: 'rgba(184,150,90,0.39)' }
-  return STATUS_STYLE[o.status] || { label: o.status, color: MUTED, bg: 'rgba(255,255,255,0.08)', border: BORDER }
+  if (o.lost)    return { label: 'Perso',      color: CLAY_TEXT, bg: ALERT_SOFT,  border: ALERT_LINE }
+  if (o.standby) return { label: 'In standby', color: MUTED, bg: RAISED, border: LINE_STRONG }
+  return STATUS_STYLE[o.status] || { label: o.status, color: MUTED, bg: SURFACE_2, border: BORDER }
 }
 
 // Riga di data italiana "gg/mm/aaaa" -> chiave ordinabile "aaaammgg"
@@ -35,10 +35,10 @@ export default function CommercialHistory({ orders = [], emptyText = 'Nessun ord
         // Perso dopo uno standby: il motivo dello standby resta come storico
         const standbyNote = o.lost && o.standby ? `Era in standby${o.standbyReason ? `: ${o.standbyReason}` : ''}` : null
         return (
-          <div key={o.id} style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.05)', borderRadius: 6, border: `1px solid ${BORDER}` }}>
+          <div key={o.id} style={{ padding: '10px 14px', background: SURFACE_2, borderRadius: 6, border: `1px solid ${BORDER}` }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 12, color: CREAM }}>{o.id}</div>
+                <div style={{ whiteSpace: 'nowrap', fontSize: 12, color: CREAM }}>{o.id}</div>
                 <div style={{ fontSize: 11, color: MUTED, marginTop: 2 }}>{o.date}</div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
@@ -47,7 +47,7 @@ export default function CommercialHistory({ orders = [], emptyText = 'Nessun ord
                   {st.label}
                 </span>
                 {onOpen && (
-                  <button style={{ padding: '4px 10px', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', fontWeight: 600, border: 'none', borderRadius: 3, cursor: 'pointer', background: GOLD, color: '#1a2744' }}
+                  <button style={{ padding: '4px 10px', fontSize: 10, fontWeight: 600, border: 'none', borderRadius: 3, cursor: 'pointer', background: GOLD, color: INK }}
                     onClick={() => onOpen(o)}>
                     Apri
                   </button>

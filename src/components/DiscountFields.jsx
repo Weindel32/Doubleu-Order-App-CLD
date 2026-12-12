@@ -1,16 +1,16 @@
-import { GOLD, MUTED, BORDER, s } from '../tokens.js'
+import { MUTED, BORDER, s, RAISED, CREAM, LINE_STRONG } from '../tokens.js'
 
 // Campi sconto riutilizzabili: selettore % / € + valore.
 // Usati sia per lo sconto sull'intero ordine sia per quello di riga
 // (per articolo in pricing singolo, per kit in pricing kit).
-export default function DiscountFields({ type, value, onChange, accent = GOLD, accentBg = 'rgba(184,150,90,0.17)', label = 'Sconto', compact = false }) {
+export default function DiscountFields({ type, value, onChange, accent = LINE_STRONG, accentBg = RAISED, label = 'Sconto', compact = false }) {
   const active = type === 'importo' ? 'importo' : 'percentuale'
   const btn = (val) => ({
     padding: compact ? '8px 14px' : '10px 28px',
     borderRadius: 3,
     border: `1px solid ${active === val ? accent : BORDER}`,
     background: active === val ? accentBg : 'transparent',
-    color: active === val ? accent : MUTED,
+    color: active === val ? CREAM : MUTED,
     cursor: 'pointer', fontSize: 12, fontWeight: 600,
   })
   return (

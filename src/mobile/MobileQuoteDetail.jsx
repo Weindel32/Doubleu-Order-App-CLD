@@ -1,7 +1,7 @@
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import ContactActions from './ContactActions.jsx'
 import { eur2 } from './format.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, CLAY_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, CLAY_TEXT, LINE, INK, ALERT_LINE, ALERT_SOFT, LINE_STRONG, RAISED, CHIP_BORDER, FAINT, SANS } from '../tokens.js'
 import { orderSubtotal, orderIVA, orderDiscount, orderTotal, artDiscountApplied, kitDiscountApplied, grossUnitPrice } from '../utils/helpers.js'
 import { useState } from 'react'
 import { buildQuotePdf, quotePdfName } from '../utils/pdfQuote.js'
@@ -13,7 +13,7 @@ const fmt = eur2
 
 function SectionTitle({ children }) {
   return (
-    <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 12, marginTop: 24 }}>
+    <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 12, marginTop: 24 }}>
       {children}
     </div>
   )
@@ -24,7 +24,7 @@ function InfoRow({ label, value, valueColor, href }) {
   return (
     <div style={{
       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-      paddingBottom: 10, borderBottom: '1px solid rgba(255,255,255,0.08)', marginBottom: 10,
+      paddingBottom: 10, borderBottom: `1px solid ${LINE}`, marginBottom: 10,
     }}>
       <span style={{ fontSize: 13, color: MUTED, letterSpacing: 1, flexShrink: 0, marginRight: 12 }}>{label}</span>
       {href
@@ -50,33 +50,33 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
     .catch(e => { console.error('Preventivo PDF:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })
 
   return (
-    <div style={{ minHeight: '100vh', background: '#1a2744', color: CREAM }}>
+    <div style={{ minHeight: '100vh', background: INK, color: CREAM }}>
 
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 10,
         padding: '12px 16px', paddingTop: 'calc(12px + env(safe-area-inset-top))', borderBottom: `1px solid ${BORDER}`,
-        background: 'rgba(10,18,40,0.97)',
+        background: INK,
         position: 'sticky', top: 0, zIndex: 20,
       }}>
         <button onClick={onBack} style={{
-          background: 'none', border: 'none', color: GOLD, fontSize: 28,
+          background: 'none', border: 'none', color: CREAM, fontSize: 28,
           cursor: 'pointer', padding: 0, marginLeft: -10, minWidth: 44, minHeight: 44,
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1,
           WebkitTapHighlightColor: 'transparent',
         }}>‹</button>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {quote.client}
           </div>
-          <div style={{ fontSize: 12, color: GOLD, letterSpacing: 1.5 }}>{quote.id}</div>
+          <div style={{ whiteSpace: 'nowrap', fontSize: 12, color: FAINT }}>{quote.id}</div>
         </div>
         <span style={{
-          fontSize: 12, letterSpacing: 1.5, color: CLAY_TEXT,
-          border: '1px solid rgba(196,98,58,0.52)',
-          background: 'rgba(196,98,58,0.14)',
-          padding: '4px 8px', borderRadius: 3, flexShrink: 0,
-        }}>PREVENTIVO</span>
+          fontSize: 12.5, color: CREAM,
+          border: `1px solid ${CHIP_BORDER}`,
+          background: 'transparent',
+          padding: '4px 10px', borderRadius: 13, flexShrink: 0,
+        }}>Preventivo</span>
       </div>
 
       {/* Content */}
@@ -85,8 +85,8 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
 
         {/* Dati */}
         {quote.orderNote && (
-          <div style={{ background: 'rgba(196,98,58,0.14)', border: '1px solid rgba(196,98,58,0.45)', borderRadius: 10, padding: '12px 16px', marginBottom: 8 }}>
-            <div style={{ fontSize: 12, letterSpacing: 1.5, color: CLAY_TEXT, marginBottom: 4 }}>NOTA PREVENTIVO</div>
+          <div style={{ background: RAISED, border: `1px solid ${LINE}`, borderRadius: 10, padding: '12px 16px', marginBottom: 8 }}>
+            <div style={{ fontSize: 12, letterSpacing: 1.5, color: FAINT, marginBottom: 4 }}>NOTA PREVENTIVO</div>
             <div style={{ fontSize: 16, color: CREAM }}>{quote.orderNote}</div>
           </div>
         )}
@@ -101,13 +101,13 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
         {/* Trattativa: stato e condizioni concordate */}
         <SectionTitle>Trattativa</SectionTitle>
         <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
-          <InfoRow label="Stato" value={stage.label} valueColor={stage.color} />
+          <InfoRow label="Stato" value={stage.label} />
           {neg.gifts.map((g, i) => <InfoRow key={i} label={i ? '' : 'Omaggi'} value={`${g.qty || 0} × ${g.label}${g.note ? ` · ${g.note}` : ''}`} />)}
           {neg.depositPct !== null && neg.depositPct !== undefined && <InfoRow label="Acconto" value={`${neg.depositPct}%`} />}
           {neg.installments.length > 0 && <InfoRow label="Rate" value={neg.installments.map(r => `${r.pct}% a ${r.days} gg`).join(' · ')} />}
           {neg.note && <div style={{ fontSize: 15, color: CREAM, lineHeight: 1.5, marginBottom: 10 }}>{neg.note}</div>}
           {onSaveNegotiation && (
-            <button onClick={() => setNegOpen(true)} style={{ width: '100%', padding: '12px', marginTop: 4, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', border: `1px solid rgba(184,150,90,0.52)`, background: 'rgba(184,150,90,0.13)', color: GOLD, borderRadius: 6, cursor: 'pointer' }}>Modifica trattativa</button>
+            <button onClick={() => setNegOpen(true)} style={{ width: '100%', padding: '12px', marginTop: 4, fontSize: 13, border: `1px solid ${LINE_STRONG}`, background: RAISED, color: MUTED, borderRadius: 6, cursor: 'pointer' }}>Modifica trattativa</button>
           )}
         </div>
         {negOpen && <NegotiationModal quote={quote} onClose={() => setNegOpen(false)} onSave={(n) => onSaveNegotiation(quote.id, n)} />}
@@ -140,11 +140,11 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
                   borderRadius: 10, padding: '14px 16px', marginBottom: 8,
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
-                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: CREAM }}>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>
                       {kit.name || `Kit ${ki + 1}`}
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: 12 }}>
-                      <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, color: GOLD }}>{fmt(kitTotal)}</div>
+                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{fmt(kitTotal)}</div>
                       {qty > 0 && <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>{eur2(kit.price)} × {qty}</div>}
                       {parseFloat(kit.omaggio) > 0 && <div style={{ fontSize: 12, color: CLAY_TEXT, marginTop: 2 }}>+ {parseFloat(kit.omaggio)} kit in omaggio</div>}
                       {quote.ivaEnabled && parseFloat(kit.price) > 0 && <div style={{ fontSize: 12, color: CREAM, marginTop: 2 }}>{eur2(grossUnitPrice(quote, kit.price))} IVA incl. a kit</div>}
@@ -154,7 +154,7 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
                     <div key={ai} style={{
                       fontSize: 13, color: MUTED,
                       paddingTop: 6, marginTop: 4,
-                      borderTop: '1px solid rgba(255,255,255,0.06)',
+                      borderTop: `1px solid ${LINE}`,
                     }}>
                       {art.description}{art.color ? ` · ${art.color}` : ''}
                     </div>
@@ -192,11 +192,11 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
                       {artTotal > 0
                         ? <>
-                            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, color: GOLD }}>{fmt(artTotal)}</div>
+                            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{fmt(artTotal)}</div>
                             <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>{eur2(art.price)} × {qty} pz</div>
                           </>
                         : art.price
-                          ? <div style={{ fontSize: 16, color: GOLD }}>{eur2(art.price)} / pz</div>
+                          ? <div style={{ fontSize: 16, color: MUTED }}>{eur2(art.price)} / pz</div>
                           : null
                       }
                     </div>
@@ -217,7 +217,7 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
               <div key={ki} style={{
                 display: 'flex', justifyContent: 'space-between',
                 paddingBottom: 8, marginBottom: 8,
-                borderBottom: '1px solid rgba(255,255,255,0.08)',
+                borderBottom: `1px solid ${LINE}`,
               }}>
                 <span style={{ fontSize: 13, color: MUTED }}>
                   {kit.name || `Kit ${ki + 1}`}
@@ -237,9 +237,9 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
             </>
           )}
           {quote.ivaEnabled && <InfoRow label={`IVA ${quote.ivaRate || 22}%`} value={fmt(iva)} />}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid rgba(184,150,90,0.28)', marginTop: 4 }}>
-            <span style={{ fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: GOLD }}>Totale Preventivo</span>
-            <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GOLD }}>{fmt(total)}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: `1px solid ${LINE_STRONG}`, marginTop: 4 }}>
+            <span style={{ fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: FAINT }}>Totale Preventivo</span>
+            <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CREAM }}>{fmt(total)}</span>
           </div>
         </div>
 
@@ -258,18 +258,18 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
       <div style={{
         position: 'fixed', bottom: 0, left: 0, right: 0,
         padding: `12px 16px env(safe-area-inset-bottom)`,
-        background: 'rgba(10,18,40,0.97)',
+        background: INK,
         borderTop: `1px solid ${BORDER}`,
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
       }}>
         <button onClick={openPDF} style={{
           width: '100%', padding: '14px',
-          background: 'rgba(196,98,58,0.17)',
-          border: '1px solid rgba(196,98,58,0.52)',
-          borderRadius: 8, color: CLAY_TEXT,
-          fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase',
-          cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif",
+          background: 'transparent',
+          border: `1px solid ${LINE_STRONG}`,
+          borderRadius: 10, color: CREAM,
+          fontSize: 15, fontWeight: 500,
+          cursor: 'pointer', fontFamily: "'Inter', sans-serif",
           WebkitTapHighlightColor: 'transparent',
         }}>
           ↓ Apri PDF Preventivo

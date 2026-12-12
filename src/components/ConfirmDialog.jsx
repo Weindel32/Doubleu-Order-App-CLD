@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT } from '../tokens.js'
+import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT, ALERT, OVERLAY, RAISED, ALERT_SOFT, ALERT_LINE, SURFACE_2, LINE_STRONG, BRASS, INK } from '../tokens.js'
 import { pfs } from '../lib/viewport.js'
 
 // Finestre nello stile dell'app al posto di window.confirm / alert / prompt,
@@ -21,7 +21,7 @@ import { pfs } from '../lib/viewport.js'
 // Esc o clic fuori = annulla. askText accetta anche value, placeholder,
 // multiline e required (OK disattivato finche' il campo e' vuoto).
 
-const TONES = { green: GREEN, gold: GOLD, danger: '#ff8585' }
+const TONES = { green: GREEN, gold: GOLD, danger: ALERT }
 
 function Dialog({ title, body = [], warning, list = [], confirmLabel = 'Conferma', cancelLabel = 'Annulla', tone = 'gold',
   mode = 'confirm', value = '', placeholder = '', multiline = false, required = false, onClose }) {
@@ -41,13 +41,13 @@ function Dialog({ title, body = [], warning, list = [], confirmLabel = 'Conferma
 
   return (
     <div onClick={() => finish(false)} style={{
-      position: 'fixed', inset: 0, background: 'rgba(5,10,24,0.72)', zIndex: 3000,
+      position: 'fixed', inset: 0, background: OVERLAY, zIndex: 3000,
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
     }}>
       <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{
-        background: '#1e2d50', border: `1px solid ${BORDER}`, borderTop: `2px solid ${color}`, borderRadius: 12,
+        background: RAISED, border: `1px solid ${BORDER}`, borderTop: `2px solid ${color}`, borderRadius: 12,
         padding: 'clamp(18px, 4vw, 26px)', width: 460, maxWidth: '100%', boxShadow: '0 18px 50px rgba(0,0,0,0.45)',
-        fontFamily: "'Josefin Sans', sans-serif",
+        fontFamily: "'Inter', sans-serif",
       }}>
         <div style={{ fontSize: pfs(9), letterSpacing: 3, color: MUTED, marginBottom: 6 }}>DOUBLEU · ORDER APP</div>
         <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: pfs(24), color: CREAM, lineHeight: 1.2, marginBottom: 14 }}>{title}</div>
@@ -60,7 +60,7 @@ function Dialog({ title, body = [], warning, list = [], confirmLabel = 'Conferma
           </ul>
         )}
         {warning && (
-          <div style={{ background: 'rgba(196,98,58,0.2)', border: '1px solid rgba(196,98,58,0.59)', borderRadius: 6, padding: '10px 12px', fontSize: pfs(12), color: CREAM, lineHeight: 1.55, margin: '4px 0 12px' }}>
+          <div style={{ background: ALERT_SOFT, border: `1px solid ${ALERT_LINE}`, borderRadius: 6, padding: '10px 12px', fontSize: pfs(12), color: CREAM, lineHeight: 1.55, margin: '4px 0 12px' }}>
             <span style={{ color: CLAY_TEXT, fontWeight: 700, letterSpacing: 1 }}>ATTENZIONE · </span>{warning}
           </div>
         )}
@@ -68,19 +68,23 @@ function Dialog({ title, body = [], warning, list = [], confirmLabel = 'Conferma
           const Field = multiline ? 'textarea' : 'input'
           return <Field ref={inputRef} value={text} placeholder={placeholder} onChange={e => setText(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !multiline && !okDisabled) finish(true) }}
-            style={{ width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.08)', border: `1px solid ${BORDER}`, borderRadius: 4,
+            style={{ width: '100%', boxSizing: 'border-box', background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 4,
               padding: '10px 12px', color: CREAM, fontSize: pfs(14), fontFamily: 'inherit', outline: 'none', margin: '4px 0 4px',
               ...(multiline ? { minHeight: 80, resize: 'vertical' } : {}) }}/>
         })()}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
           {mode !== 'alert' && <button onClick={() => finish(false)} style={{
-            padding: '10px 20px', fontSize: pfs(11), letterSpacing: 1.5, textTransform: 'uppercase', borderRadius: 4, cursor: 'pointer',
-            background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, fontFamily: 'inherit',
+            minHeight: 40, padding: '0 18px', fontSize: pfs(13), fontWeight: 500, borderRadius: 10, cursor: 'pointer',
+            background: 'transparent', border: `1px solid ${LINE_STRONG}`, color: CREAM, fontFamily: 'inherit',
           }}>{cancelLabel}</button>}
           <button ref={okRef} disabled={okDisabled} onClick={() => finish(true)} style={{
-            padding: '10px 22px', fontSize: pfs(11), letterSpacing: 1.5, textTransform: 'uppercase', fontWeight: 700, borderRadius: 4,
+            minHeight: 40, padding: '0 20px', fontSize: pfs(13), fontWeight: 600, borderRadius: 10,
             cursor: okDisabled ? 'default' : 'pointer', opacity: okDisabled ? 0.45 : 1,
-            background: color, border: `1px solid ${color}`, color: '#fff', fontFamily: 'inherit',
+            // Distruttivo: secondario con testo ALERT; altrimenti principale in ottone.
+            ...(tone === 'danger'
+              ? { background: 'transparent', border: `1px solid ${ALERT_LINE}`, color: ALERT }
+              : { background: BRASS, border: `1px solid ${BRASS}`, color: INK }),
+            fontFamily: 'inherit',
           }}>{confirmLabel}</button>
         </div>
       </div>

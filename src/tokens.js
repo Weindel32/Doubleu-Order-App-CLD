@@ -1,22 +1,57 @@
 // ─── BRAND TOKENS ────────────────────────────────────────────────
-export const NAVY    = '#0c1630'
-export const CREAM   = '#f5f0e8'
-export const CLAY    = '#c4623a'
-// Oro più luminoso: resta la stessa tinta del brand ma come testo
-// sulle card supera 5.3:1 (prima 4.3, sotto la soglia di leggibilità).
-export const GOLD    = '#d2ae6f'
-export const MUTED   = '#c6d1e8'
-export const GREEN   = '#4a9e6e'
-// Clay e verde restano pieni per bottoni, card e badge (testo bianco sopra);
-// come testo su sfondo scuro servono le varianti chiare, sopra 4.5:1 anche
-// sulle card (il clay pieno come testo era a 2.95).
-export const CLAY_TEXT  = '#ee9670'
-export const GREEN_TEXT = '#62c08b'
-export const WHITE   = '#ffffff'
-// Sfondo pieno e distinto invece di un overlay quasi impercettibile sopra
-// NAVY: una card deve staccarsi subito dallo sfondo pagina, non intuirsi.
-export const SURFACE = '#2b3963'
-export const BORDER  = 'rgba(255,255,255,0.22)'
+// Palette del redesign (design-handoff/DESIGN.md §2): un solo accento
+// (ottone), la terracotta solo per ritardi e allerte.
+export const INK            = '#0B1120' // sfondo pagina
+export const SURFACE        = '#0E1628' // card, tabelle, pannelli
+export const SURFACE_2      = '#111A2E' // campi input, ricerca
+export const RAISED         = '#1A2540' // segmento attivo, traccia barre, menu sospesi
+export const SIDEBAR        = '#1C2740'
+export const SIDEBAR_ACTIVE = '#2B3859'
+export const SIDEBAR_HOVER  = '#243150'
+export const CREAM          = '#EDE8DF' // testo primario
+export const MUTED          = '#A7AFBF' // testo secondario
+export const FAINT          = '#8A93A6' // etichette, meta (minimo per testo)
+export const NAV_TEXT       = '#C9CFDB'
+export const NAV_LABEL      = '#A3ACBF'
+export const BRASS          = '#C9A86A' // bottone principale, barre, link
+export const BRASS_HOVER    = '#E2C68E'
+export const ALERT          = '#E08A5E' // ritardi, scadenze superate, errori
+export const SUCCESS        = '#7FBF9A' // incassato, consegnato, salvato
+export const STEEL          = '#6E7DA0' // stati neutri, seconde serie
+export const CANCELLED      = '#5F6878' // pallino "Annullato"
+export const ROW_HOVER      = '#121B2F'
+export const LINE           = 'rgba(237,232,223,0.08)'  // bordi card e tabelle
+export const LINE_SOFT      = 'rgba(237,232,223,0.07)'  // separatori tra righe
+export const LINE_STRONG    = 'rgba(237,232,223,0.14)'  // bordo bottoni secondari
+export const ICON_BORDER    = 'rgba(237,232,223,0.1)'   // bottoni icona ⋯
+export const CHIP_BORDER    = 'rgba(237,232,223,0.12)'  // chip di stato
+export const FOCUS_RING     = 'rgba(201,168,106,0.35)'
+// Tinte tenui per avvisi ed esiti (sfondo e bordo), mai riempimenti pieni.
+export const ALERT_SOFT     = 'rgba(224,138,94,0.12)'
+export const ALERT_LINE     = 'rgba(224,138,94,0.4)'
+export const SUCCESS_SOFT   = 'rgba(127,191,154,0.12)'
+export const SUCCESS_LINE   = 'rgba(127,191,154,0.4)'
+export const OVERLAY        = 'rgba(5,8,16,0.72)'       // velo dietro le finestre
+// Serie extra dei grafici (Analytics), quando ottone e acciaio non bastano.
+export const CHART_TEAL     = '#4db8c8'
+export const CHART_BLUE     = '#5a8cd2'
+export const CHART_VIOLET   = '#c87ae8'
+export const CHART_LILAC    = '#b48ee8'
+
+// Tipografia (§3): serif solo per titoli e cifre grandi, Inter per il resto.
+export const SERIF = "'Cormorant Garamond', serif"
+export const SANS  = "'Inter', sans-serif"
+export const NUMS  = 'tabular-nums lining-nums'
+
+// Nomi storici, importati da molti file: puntano ai valori nuovi.
+export const NAVY       = INK
+export const GOLD       = BRASS
+export const CLAY       = ALERT
+export const GREEN      = SUCCESS
+export const CLAY_TEXT  = ALERT
+export const GREEN_TEXT = SUCCESS
+export const WHITE      = '#ffffff'
+export const BORDER     = LINE
 
 // ─── ORDER STATUS ─────────────────────────────────────────────────
 export const ORDER_STATUSES = ['PREVENTIVO', 'CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE', 'CONSEGNATO', 'ANNULLATO']
@@ -31,18 +66,27 @@ export const LOSS_REASONS = [
   'Altro',
 ]
 
-// `solid` è il colore pieno usato dai badge di stato (badgeStyle): scurito
-// rispetto al colore "di famiglia" (usato altrove come tinta/testo) quanto
-// basta perché il testo bianco sopra resti leggibile — verificato a un
-// contrasto reale di almeno 4.5:1, non semplicemente più scuro a occhio.
+// Chip neutro con pallino colorato (§5): `dot`/`solid` è il colore del
+// pallino, il testo resta CREAM. Il valore salvato resta in maiuscolo,
+// l'etichetta mostrata è quella di STATUS_LABELS.
+const chip = (dot) => ({ bg: RAISED, color: CREAM, border: CHIP_BORDER, solid: dot, dot })
 export const STATUS_COLORS = {
-  'PREVENTIVO':        { bg: 'rgba(196,98,58,0.25)',  color: '#ee9670', border: 'rgba(196,98,58,0.55)',  solid: '#b85c37' },
-  'CONFERMATO':        { bg: 'rgba(184,150,90,0.22)', color: '#d2ae6f', border: 'rgba(184,150,90,0.5)', solid: '#8c7244' },
-  'IN PRODUZIONE':     { bg: 'rgba(90,130,184,0.25)', color: '#8fbcf0', border: 'rgba(90,130,184,0.55)', solid: '#53769e' },
-  'CONSEGNA PARZIALE': { bg: 'rgba(180,140,50,0.25)', color: '#f0d47e', border: 'rgba(180,140,50,0.55)', solid: '#877540' },
-  'CONSEGNATO':        { bg: 'rgba(74,158,110,0.25)', color: '#62c08b', border: 'rgba(74,158,110,0.55)', solid: '#3d825a' },
-  'ANNULLATO':         { bg: 'rgba(138,143,156,0.22)', color: '#a3abba', border: 'rgba(138,143,156,0.55)', solid: '#6f747e' },
+  'PREVENTIVO':        chip(FAINT),
+  'CONFERMATO':        chip(BRASS),
+  'IN PRODUZIONE':     chip(STEEL),
+  'CONSEGNA PARZIALE': chip(ALERT),
+  'CONSEGNATO':        chip(SUCCESS),
+  'ANNULLATO':         chip(CANCELLED),
 }
+export const STATUS_LABELS = {
+  'PREVENTIVO':        'Preventivo',
+  'CONFERMATO':        'Confermato',
+  'IN PRODUZIONE':     'In produzione',
+  'CONSEGNA PARZIALE': 'Consegna parziale',
+  'CONSEGNATO':        'Consegnato',
+  'ANNULLATO':         'Annullato',
+}
+export const statusLabel = (status) => STATUS_LABELS[status] || status
 
 // ─── CONSTANTS ───────────────────────────────────────────────────
 export const ADULT_SIZES  = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
@@ -62,71 +106,73 @@ export const PRICING_MODES = ['kit', 'singolo']
 
 // ─── SHARED STYLES ───────────────────────────────────────────────
 export const s = {
-  app: { display: 'flex', minHeight: '100vh', background: NAVY, color: CREAM },
+  app: { display: 'flex', minHeight: '100vh', background: INK, color: CREAM },
   sidebar: {
-    width: 220, background: '#070f24', borderRight: `1px solid ${BORDER}`,
+    width: 220, background: SIDEBAR, borderRight: `1px solid ${LINE}`,
     display: 'flex', flexDirection: 'column', padding: '28px 0', flexShrink: 0,
     position: 'sticky', top: 0, height: '100vh',
   },
-  logo: { padding: '0 24px 28px', borderBottom: `1px solid rgba(184,150,90,0.25)`, marginBottom: 8 },
-  logoMark: { fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 600, color: CREAM, letterSpacing: 4, lineHeight: 1 },
-  logoSub: { fontSize: 11, letterSpacing: 2, color: GOLD, marginTop: 5, textTransform: 'uppercase' },
+  logo: { padding: '0 24px 28px', borderBottom: `1px solid ${LINE}`, marginBottom: 8 },
+  logoMark: { fontFamily: SERIF, fontSize: 24, fontWeight: 500, color: CREAM, letterSpacing: '0.32em', lineHeight: 1 },
+  logoSub: { fontSize: 11, letterSpacing: '0.12em', color: NAV_LABEL, marginTop: 6, textTransform: 'uppercase' },
   navItem: (active) => ({
-    padding: '11px 24px', fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase',
-    color: active ? CREAM : MUTED, cursor: 'pointer',
-    borderLeft: active ? `2px solid ${GOLD}` : '2px solid transparent',
-    background: active ? 'rgba(184,150,90,0.16)' : 'transparent',
-    transition: 'all 0.2s', display: 'flex', alignItems: 'center', gap: 10,
+    padding: '9px 14px', margin: '1px 10px', borderRadius: 8, fontSize: 14, fontWeight: 500,
+    color: active ? CREAM : NAV_TEXT, cursor: 'pointer',
+    background: active ? SIDEBAR_ACTIVE : 'transparent',
+    transition: 'background 0.15s', display: 'flex', alignItems: 'center', gap: 10,
   }),
   main: { flex: 1, overflow: 'auto', padding: '40px 48px', maxWidth: 'calc(100vw - 220px)' },
-  pageTitle: { fontFamily: "'Cormorant Garamond', serif", fontSize: 34, fontWeight: 300, color: CREAM, letterSpacing: 2, marginBottom: 4 },
-  pageSub: { fontSize: 11, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 36 },
-  topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 36 },
-  card: { background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '24px 28px', marginBottom: 16 },
-  cardTitle: { fontSize: 11, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 16 },
+  pageTitle: { fontFamily: SERIF, fontSize: 48, fontWeight: 500, lineHeight: 1.05, color: CREAM, marginBottom: 6 },
+  pageSub: { fontSize: 12, letterSpacing: '0.12em', color: FAINT, textTransform: 'uppercase', marginBottom: 32 },
+  topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 32 },
+  card: { background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 14, padding: '22px 26px', marginBottom: 16 },
+  cardTitle: { fontSize: 12, letterSpacing: '0.12em', color: FAINT, textTransform: 'uppercase', marginBottom: 16 },
   grid2: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 },
   grid3: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16 },
   grid4: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 16, marginBottom: 16 },
+  // Mai più pieno arancio: l'accento resta un bordo sottile in ottone.
   statCard: (accent) => ({
-    background: accent ? CLAY : SURFACE,
-    border: accent ? 'none' : `1px solid ${BORDER}`,
-    borderRadius: 10, padding: '24px 28px',
+    background: SURFACE,
+    border: `1px solid ${accent ? 'rgba(201,168,106,0.45)' : LINE}`,
+    borderRadius: 14, padding: '22px 26px',
   }),
-  statLabel: { fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: MUTED, marginBottom: 8 },
-  statValue: { fontFamily: "'Cormorant Garamond', serif", fontSize: 38, fontWeight: 300, color: CREAM, lineHeight: 1.1 },
-  statSub: { fontSize: 12, color: GOLD, marginTop: 6, letterSpacing: 1 },
+  statLabel: { fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: FAINT, marginBottom: 10 },
+  statValue: { fontFamily: SERIF, fontSize: 44, fontWeight: 500, color: CREAM, lineHeight: 1.05, fontVariantNumeric: NUMS },
+  statSub: { fontSize: 12.5, color: MUTED, marginTop: 8 },
   table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', padding: '10px 14px', fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: GOLD, borderBottom: `1px solid rgba(184,150,90,0.45)` },
-  td: { padding: '14px', fontSize: 12, color: CREAM, borderBottom: `1px solid rgba(255,255,255,0.1)`, letterSpacing: 0.5, lineHeight: 1.5 },
-  divider: { height: 1, background: `linear-gradient(90deg, rgba(184,150,90,0.45), transparent)`, margin: '28px 0' },
+  th: { textAlign: 'left', padding: '12px 16px', fontSize: 11.5, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', color: FAINT, borderBottom: `1px solid ${LINE}` },
+  td: { padding: '16px', fontSize: 14, color: CREAM, borderBottom: `1px solid ${LINE_SOFT}`, lineHeight: 1.45, fontVariantNumeric: NUMS },
+  divider: { height: 1, background: LINE_SOFT, margin: '28px 0' },
   input: {
-    background: 'rgba(255,255,255,0.08)', border: `1px solid ${BORDER}`, borderRadius: 4,
-    padding: '10px 14px', color: CREAM, fontSize: 12, letterSpacing: 0.5,
-    outline: 'none', width: '100%', colorScheme: 'dark',
+    background: SURFACE_2, border: `1px solid ${LINE}`, borderRadius: 10,
+    padding: '9px 14px', minHeight: 40, color: CREAM, fontSize: 14, fontFamily: SANS,
+    outline: 'none', width: '100%', colorScheme: 'dark', fontVariantNumeric: NUMS,
   },
-  label: { fontSize: 11, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 6, display: 'block' },
+  label: { fontSize: 13, fontWeight: 500, color: MUTED, marginBottom: 6, display: 'block' },
 }
 
-// Tinta piena e testo bianco, non più sfondo trasparente + testo colorato:
-// un badge di stato deve leggersi a colpo d'occhio in una tabella densa.
-export const badgeStyle = (status) => {
-  const sc = STATUS_COLORS[status] || STATUS_COLORS['PREVENTIVO']
-  return {
-    display: 'inline-block', padding: '3px 10px', borderRadius: 2,
-    fontSize: 11, letterSpacing: 1.5, fontWeight: 700,
-    background: sc.solid, color: WHITE, border: 'none',
-  }
-}
-
-export const btnStyle = (primary) => ({
-  padding: '10px 24px', borderRadius: 3, border: 'none', cursor: 'pointer',
-  fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', fontWeight: 600,
-  background: primary ? CLAY : 'rgba(255,255,255,0.1)',
-  color: primary ? WHITE : CREAM, transition: 'all 0.2s',
+// Chip di stato (§5): bordo sottile, testo CREAM, pallino colorato. Il
+// pallino è disegnato con lo sfondo, così basta lo stile e lo <span> resta
+// quello di oggi.
+export const chipStyle = (dot) => ({
+  display: 'inline-flex', alignItems: 'center', height: 26, padding: '0 11px 0 23px', borderRadius: 13,
+  fontSize: 12.5, fontWeight: 500, letterSpacing: 0, whiteSpace: 'nowrap', lineHeight: 1,
+  color: CREAM, border: `1px solid ${CHIP_BORDER}`, fontFamily: SANS,
+  background: `radial-gradient(circle at 13px 50%, ${dot} 0, ${dot} 3px, transparent 3.5px)`,
 })
 
-export const btnGoldStyle = {
-  padding: '10px 24px', borderRadius: 3, border: `1px solid ${GOLD}`,
-  cursor: 'pointer', fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase',
-  fontWeight: 600, background: 'transparent', color: GOLD,
-}
+export const badgeStyle = (status) => chipStyle((STATUS_COLORS[status] || STATUS_COLORS['PREVENTIVO']).dot)
+
+
+// Principale: ottone, testo INK, uno per schermata. Secondario: trasparente
+// con bordo. Niente maiuscolo sui bottoni.
+export const btnStyle = (primary) => ({
+  minHeight: 40, padding: '0 18px', borderRadius: 10, cursor: 'pointer',
+  fontFamily: SANS, fontSize: 13, fontWeight: primary ? 600 : 500,
+  background: primary ? BRASS : 'transparent',
+  border: primary ? `1px solid ${BRASS}` : `1px solid ${LINE_STRONG}`,
+  color: primary ? INK : CREAM, transition: 'background 0.15s, border-color 0.15s',
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+})
+
+export const btnGoldStyle = btnStyle(false)

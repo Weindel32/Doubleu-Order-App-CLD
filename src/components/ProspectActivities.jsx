@@ -1,6 +1,6 @@
 import { askConfirm } from './ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, SURFACE_2, RAISED, ALERT, SUCCESS_SOFT, SUCCESS_LINE, LINE_STRONG, FAINT } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import ActIcon from './ActIcon.jsx'
 import DatePicker from './DatePicker.jsx'
@@ -25,7 +25,7 @@ export function OutcomeBadge({ outcome, mobile }) {
   const cfg = OUTCOME_CFG[outcome]
   if (!cfg) return null
   return (
-    <span style={{ display:'inline-block', padding:'2px 8px', borderRadius:2, fontSize: pfs(mobile ? 10 : 9), letterSpacing:1.2, textTransform:'uppercase', whiteSpace:'nowrap', color:cfg.color, background:cfg.bg, border:`1px solid ${cfg.border}` }}>
+    <span style={{ display:'inline-block', padding:'2px 8px', borderRadius:2, fontSize: pfs(mobile ? 10 : 9), whiteSpace:'nowrap', color:cfg.color, background:cfg.bg, border:`1px solid ${cfg.border}` }}>
       {OUTCOME_LABELS[outcome]}
     </span>
   )
@@ -47,14 +47,14 @@ export function ActivitySummary({ prospect, mobile }) {
     <div style={{ display:'flex', flexDirection:'column', gap:4, marginTop: mobile ? 8 : 7, fontSize:pfs(fs), minWidth:0 }}>
       {last && (
         <div style={{ display:'flex', alignItems:'center', gap:7, color:MUTED, minWidth:0 }}>
-          <span style={{ color:GOLD, display:'inline-flex' }}><ActIcon type={last.type} size={12}/></span>
+          <span style={{ color:MUTED, display:'inline-flex' }}><ActIcon type={last.type} size={12}/></span>
           <span style={{ whiteSpace:'nowrap' }}>{activityLabel(last)} · {fmtDay(actDay(last))}</span>
           {last.outcome && <OutcomeBadge outcome={last.outcome} mobile={mobile}/>}
         </div>
       )}
       {(next || legacy) && (
         <div style={{ display:'flex', alignItems:'center', gap:7, color:CREAM, minWidth:0 }}>
-          <span style={{ color:GOLD }}>→</span>
+          <span style={{ color:MUTED }}>→</span>
           <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>
             {next ? `${TYPE_LABELS[next.type] || next.type}${next.content ? ` — ${next.content}` : ''}` : 'Prossima azione'}
           </span>
@@ -73,7 +73,7 @@ function styles(mobile) {
       label: s.label,
       input: { ...s.input, boxSizing:'border-box' },
       triggerStyle: { boxSizing:'border-box' },
-      box: { marginBottom:16, padding:14, background:'rgba(255,255,255,0.05)', borderRadius:8, border:`1px solid ${BORDER}` },
+      box: { marginBottom:16, padding:14, background:SURFACE_2, borderRadius:8, border:`1px solid ${BORDER}` },
       primary: { ...btnGoldStyle, padding:'6px 18px', fontSize:pfs(9) },
       ghost:   { ...btnStyle(false), padding:'6px 14px', fontSize:pfs(9) },
       small:   { ...btnGoldStyle, padding:'3px 10px', fontSize:pfs(9) },
@@ -81,19 +81,19 @@ function styles(mobile) {
     }
   }
   const input = {
-    width:'100%', boxSizing:'border-box', background:'rgba(255,255,255,0.06)', border:`1px solid ${BORDER}`,
+    width:'100%', boxSizing:'border-box', background:SURFACE_2, border:`1px solid ${BORDER}`,
     borderRadius:6, padding:'12px 14px', color:CREAM, fontSize:pfs(14), letterSpacing:0.3,
-    outline:'none', fontFamily:"'Josefin Sans', sans-serif", colorScheme:'dark',
+    outline:'none', fontFamily:"'Inter', sans-serif", colorScheme:'dark',
   }
-  const btn = { flex:1, padding:'13px', borderRadius:6, fontSize:pfs(12), letterSpacing:2, textTransform:'uppercase', cursor:'pointer', fontFamily:"'Josefin Sans', sans-serif", WebkitTapHighlightColor:'transparent' }
+  const btn = { flex:1, padding:'13px', borderRadius:6, fontSize:pfs(12), cursor:'pointer', fontFamily:"'Inter', sans-serif", WebkitTapHighlightColor:'transparent' }
   return {
-    label: { fontSize:pfs(11), letterSpacing:2, color:MUTED, textTransform:'uppercase', marginBottom:6, display:'block' },
+    label: { fontSize:pfs(11), color:MUTED, marginBottom:6, display:'block' },
     input,
     triggerStyle: input,
-    box: { background:'rgba(255,255,255,0.05)', border:`1px solid ${BORDER}`, borderRadius:10, padding:14, marginBottom:14 },
+    box: { background:SURFACE_2, border:`1px solid ${BORDER}`, borderRadius:10, padding:14, marginBottom:14 },
     primary: { ...btn, flex:2, background:GOLD, border:'none', color:NAVY, fontWeight:600 },
     ghost:   { ...btn, background:'transparent', border:`1px solid ${BORDER}`, color:MUTED },
-    small:   { background:'rgba(184,150,90,0.17)', border:`1px solid ${GOLD}`, borderRadius:5, color:GOLD, fontSize:pfs(11), letterSpacing:1.5, textTransform:'uppercase', padding:'6px 10px', cursor:'pointer', fontFamily:"'Josefin Sans', sans-serif", WebkitTapHighlightColor:'transparent' },
+    small:   { background:RAISED, border:`1px solid ${LINE_STRONG}`, borderRadius:5, color:CREAM, fontSize:pfs(11), padding:'6px 10px', cursor:'pointer', fontFamily:"'Inter', sans-serif", WebkitTapHighlightColor:'transparent' },
     text: 13, meta: 12, section: 11,
   }
 }
@@ -139,7 +139,7 @@ function ActivityForm({ prospect, initial, showReward, mobile, onSave, onCancel 
 
   return (
     <div style={st.box}>
-      <div style={{ fontSize: pfs(st.section), color:GOLD, letterSpacing:2, textTransform:'uppercase', marginBottom:10 }}>{title}</div>
+      <div style={{ fontSize: pfs(st.section), color:FAINT, letterSpacing:2, textTransform:'uppercase', marginBottom:10 }}>{title}</div>
       {f.mode === 'complete' && (
         <div style={{ fontSize: pfs(st.meta), color:MUTED, marginBottom:10 }}>
           Previsto entro {fmtDay(f.plannedDate)} — il promemoria su Todoist si chiude.
@@ -239,7 +239,7 @@ function ActivityForm({ prospect, initial, showReward, mobile, onSave, onCancel 
         </label>
       )}
 
-      {error && <div style={{ fontSize: pfs(st.meta + 1), color:'#ff8585', marginBottom:10 }}>{error}</div>}
+      {error && <div style={{ fontSize: pfs(st.meta + 1), color:ALERT, marginBottom:10 }}>{error}</div>}
       <div style={{ display:'flex', gap: mobile ? 10 : 8 }}>
         {mobile && <button style={st.ghost} onClick={onCancel}>Annulla</button>}
         <button style={st.primary} onClick={handleSave} disabled={saving}>{saving ? 'Salvataggio…' : 'Salva'}</button>
@@ -326,7 +326,7 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
   return (
     <div>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8, marginBottom: mobile ? 12 : 16 }}>
-        <div style={mobile ? { fontSize:pfs(11), letterSpacing:3, color:GOLD, textTransform:'uppercase' } : { ...s.cardTitle, marginBottom:0 }}>Attività</div>
+        <div style={mobile ? { fontSize:pfs(11), letterSpacing:3, color:FAINT, textTransform:'uppercase' } : { ...s.cardTitle, marginBottom:0 }}>Attività</div>
         {!form && (
           <div style={{ display:'flex', gap:8 }}>
             <button style={{ ...st.small, borderColor:BORDER, color:MUTED, background:'transparent' }} onClick={openPlan}>+ Pianifica</button>
@@ -336,7 +336,7 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
       </div>
 
       {suggest && (
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, flexWrap:'wrap', padding:'10px 12px', marginBottom:12, borderRadius:6, background:'rgba(74,158,110,0.17)', border:'1px solid rgba(74,158,110,0.45)' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, flexWrap:'wrap', padding:'10px 12px', marginBottom:12, borderRadius:6, background:SUCCESS_SOFT, border:`1px solid ${SUCCESS_LINE}` }}>
           <span style={{ fontSize: pfs(st.text), color:CREAM }}>
             Esito positivo. Avanzare da <b>{prospect.stage}</b> a <b>{suggest}</b>?
           </span>
@@ -370,9 +370,9 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
               const due = actDay(act)
               const late = due <= today
               return (
-                <div key={act.id} style={{ padding:12, borderRadius:6, background:'rgba(184,150,90,0.1)', borderLeft:`3px solid ${late ? CLAY : GOLD}` }}>
+                <div key={act.id} style={{ padding:12, borderRadius:6, background:RAISED, borderLeft:`3px solid ${late ? CLAY : GOLD}` }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8 }}>
-                    <span style={{ fontSize: pfs(st.text - 1), color:GOLD, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7 }}>
+                    <span style={{ fontSize: pfs(st.text - 1), color:MUTED, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7 }}>
                       <ActIcon type={act.type}/>{TYPE_LABELS[act.type] || act.type}
                     </span>
                     <div style={{ display:'flex', alignItems:'center', gap:8 }}>
@@ -401,9 +401,9 @@ export default function ProspectActivities({ prospect, mobile = false, showRewar
             {history.map(act => {
               const replaced = isReplaced(act)
               return (
-                <div key={act.id} style={{ padding:12, background:'rgba(255,255,255,0.03)', borderRadius:6, borderLeft:`3px solid ${OUTCOME_CFG[act.outcome]?.border || 'rgba(138,154,181,0.39)'}`, opacity: replaced ? 0.5 : 1 }}>
+                <div key={act.id} style={{ padding:12, background:SURFACE_2, borderRadius:6, borderLeft:`3px solid ${OUTCOME_CFG[act.outcome]?.border || LINE_STRONG}`, opacity: replaced ? 0.5 : 1 }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8, marginBottom:4 }}>
-                    <span style={{ fontSize: pfs(st.text - 1), color:GOLD, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7, flexWrap:'wrap' }}>
+                    <span style={{ fontSize: pfs(st.text - 1), color:MUTED, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7, flexWrap:'wrap' }}>
                       <ActIcon type={act.type}/>{replaced ? (TYPE_LABELS[act.type] || act.type) : activityLabel(act)}
                       {act.outcome && <OutcomeBadge outcome={act.outcome} mobile={mobile}/>}
                       {replaced && <span style={{ fontSize: pfs(st.section), color:MUTED, letterSpacing:1.2, textTransform:'uppercase' }}>non fatta · sostituita</span>}

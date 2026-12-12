@@ -1,4 +1,4 @@
-import { GOLD, CLAY, GREEN, CLAY_TEXT } from '../tokens.js'
+import { GOLD, CLAY, GREEN, CLAY_TEXT, ALERT, STEEL, BRASS, MUTED } from '../tokens.js'
 import { daysUntilDelivery, needsAlert, isConfirmed, isQuote, hasMissingSizes, missingSizeArticles, hasOverduePayment, parseDate } from '../utils/helpers.js'
 import { overdueSummary } from '../utils/payments.js'
 import { needsFollowUp, returnOverdue, fmtDate, daysSince, recipientLabel, followUpBaseDate } from '../utils/samples.js'
@@ -12,7 +12,7 @@ import { formStage } from './formStatus.js'
 
 export const QUOTE_STALE_DAYS = 7   // preventivo senza movimento da almeno 7 giorni
 
-const RED = '#ff8585', BLUE = '#8fbcf0', YELLOW = '#f0d47e'
+const RED = ALERT, BLUE = STEEL, YELLOW = MUTED
 // Punto delle migliaia a mano: toLocaleString('it-IT') non lo mette sotto 10.000 (1800,00).
 const eur2 = (n) => {
   const [int, dec] = Math.abs(n).toFixed(2).split('.')
@@ -40,7 +40,7 @@ export function buildTodo({ orders = [], forms = {}, shipments = [], clients = [
     .sort((a, b) => overdueSummary(b).days - overdueSummary(a).days)
     .forEach(o => {
       const { amount, days } = overdueSummary(o)
-      add({ key: `pay-${o.id}`, prio: 1, color: days > 30 ? RED : GOLD, kind: 'Credito scaduto',
+      add({ key: `pay-${o.id}`, prio: 1, color: days > 30 ? RED : MUTED, kind: 'Credito scaduto',
         title: o.client, sub: o.id, right: eur2(amount), rightSub: `${plural(days, 'giorno', 'giorni')} di ritardo`,
         target: { type: 'order', id: o.id } })
     })

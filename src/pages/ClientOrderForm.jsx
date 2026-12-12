@@ -13,7 +13,7 @@ const C = {
   clay: '#b4532c', green: '#2f7a51', greenSoft: 'rgba(47,122,81,0.1)',
 }
 const serif = "'Cormorant Garamond', serif"
-const sans  = "'Josefin Sans', sans-serif"
+const sans  = "'Inter', sans-serif"
 
 const fmtDateTime = (iso) => iso ? new Date(iso).toLocaleString('it-IT', {
   timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',

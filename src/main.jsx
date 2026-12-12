@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useState } from 'react'
 import ReactDOM from 'react-dom/client'
 import './index.css'
+import { INK } from './tokens.js'
 
 // /taglie/<token> (e il vecchio /m/<token>): modulo taglie del cliente, pubblico e senza login. Tutto
 // il resto e' l'app interna. Caricati separatamente: chi apre il link dal
@@ -36,7 +37,7 @@ function Root() {
   if (courtesy) return <Courtesy onStaff={() => {
     store.set(STAFF_KEY, '1')
     document.body.style.background = ''
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#1a2744')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', INK)
     document.title = 'DOUBLEU · Order App'
     setCourtesy(false)
   }} />

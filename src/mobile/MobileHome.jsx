@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, STATUS_COLORS, GREEN, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, STATUS_COLORS, GREEN, CLAY_TEXT, GREEN_TEXT, LINE, LINE_STRONG, RAISED, SUCCESS_LINE, statusLabel, FAINT, SANS } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { daysUntilDelivery, paymentSummary, orderTotal, isConfirmed } from '../utils/helpers.js'
 import { buildTodo } from '../lib/todo.js'
@@ -10,7 +10,7 @@ function fmt(n) {
 
 function SectionTitle({ children, color }) {
   return (
-    <div style={{ fontSize: 13, letterSpacing: 1.5, color: color || GOLD, textTransform: 'uppercase', marginBottom: 12 }}>
+    <div style={{ fontSize: 13, letterSpacing: 1.5, color: color || FAINT, textTransform: 'uppercase', marginBottom: 12 }}>
       {children}
     </div>
   )
@@ -32,7 +32,7 @@ function TodoItem({ t, onClick }) {
           <span style={{ fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: t.color, fontWeight: 600 }}>{t.kind}</span>
           <span style={{ fontSize: 15, fontWeight: 600, color: t.color, textAlign: 'right' }}>{t.right}</span>
         </div>
-        <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: CREAM, lineHeight: 1.2, marginTop: 4 }}>{t.title}</div>
+        <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, lineHeight: 1.2, marginTop: 4 }}>{t.title}</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 3 }}>
           <span style={{ fontSize: 14, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{t.sub}</span>
           <span style={{ fontSize: 13, color: MUTED, flexShrink: 0 }}>{t.rightSub}</span>
@@ -122,8 +122,8 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
             {todo.length > TODO_VISIBLE && (
               <button onClick={() => setShowAll(v => !v)} style={{
                 width: '100%', minHeight: 44, background: 'none', border: `1px solid ${BORDER}`, borderRadius: 10,
-                color: GOLD, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', cursor: 'pointer',
-                fontFamily: "'Josefin Sans', sans-serif", WebkitTapHighlightColor: 'transparent',
+                color: CREAM, fontSize: 13, cursor: 'pointer',
+                fontFamily: "'Inter', sans-serif", WebkitTapHighlightColor: 'transparent',
               }}>{showAll ? 'Mostra meno' : `Mostra tutte (${todo.length})`}</button>
             )}
           </>
@@ -139,11 +139,11 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
             .map(([status, count], i) => (
               <div key={status} onClick={() => onGoToOrders(status)} style={{
                 display: 'flex', alignItems: 'center', gap: 12, minHeight: 52, padding: '0 16px',
-                borderTop: i ? '1px solid rgba(255,255,255,0.08)' : 'none',
+                borderTop: i ? `1px solid ${LINE}` : 'none',
                 cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
               }}>
                 <span style={{ width: 10, height: 10, borderRadius: 5, background: STATUS_COLORS[status].solid, flexShrink: 0 }}/>
-                <span style={{ flex: 1, fontSize: 15, letterSpacing: 1, color: CREAM, textTransform: 'uppercase' }}>{status}</span>
+                <span style={{ flex: 1, fontSize: 15, color: CREAM }}>{statusLabel(status)}</span>
                 <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, color: CREAM, lineHeight: 1 }}>{count}</span>
                 <span style={{ fontSize: 20, color: MUTED }}>›</span>
               </div>
@@ -168,24 +168,24 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
                 <div style={{ fontSize: 13, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Da incassare (attesi)</div>
-                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: GOLD }}>{fmt(totalPending)}</div>
+                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: CREAM }}>{fmt(totalPending)}</div>
               </div>
               {totalPending > 0 && (
-                <div style={{ fontSize: 20, color: GOLD, opacity: 0.6, marginTop: 4, transition: 'transform 0.2s', transform: showPaymentDetail ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</div>
+                <div style={{ fontSize: 20, color: CREAM, opacity: 0.6, marginTop: 4, transition: 'transform 0.2s', transform: showPaymentDetail ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</div>
               )}
             </div>
           </div>
 
           {/* Dettaglio per cliente — espandibile */}
           {showPaymentDetail && pendingClients.length > 0 && (
-            <div style={{ borderTop: `1px solid rgba(184,150,90,0.21)` }}>
+            <div style={{ borderTop: `1px solid ${LINE_STRONG}` }}>
               {pendingClients.map(([clientName, data]) => (
                 <div
                   key={clientName}
                   onClick={() => onSelectOrder(data.order)}
                   style={{
                     padding: '12px 16px',
-                    borderBottom: `1px solid rgba(255,255,255,0.06)`,
+                    borderBottom: `1px solid ${LINE}`,
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -194,13 +194,13 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
                   }}
                 >
                   <div>
-                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, color: CREAM }}>{clientName}</div>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{clientName}</div>
                     <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>
                       {data.items.map(i => i.type).join(' · ')}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: GOLD }}>{fmt(data.total)}</div>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{fmt(data.total)}</div>
                     <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>›</div>
                   </div>
                 </div>
@@ -211,7 +211,7 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
           {/* Residuo non pianificato */}
           {totalResidual > 0 && (
             <>
-              <div style={{ height: 1, background: `rgba(184,150,90,0.17)` }} />
+              <div style={{ height: 1, background: `${RAISED}` }} />
               <div style={{ padding: '16px' }}>
                 <div style={{ fontSize: 13, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Residuo non pianificato</div>
                 <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: CLAY_TEXT }}>{fmt(totalResidual)}</div>
@@ -230,7 +230,7 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
             return (
               <div key={o.id} onClick={() => onSelectOrder(o)} style={{
                 background: SURFACE,
-                border: `1px solid rgba(74,158,110,0.33)`,
+                border: `1px solid ${SUCCESS_LINE}`,
                 borderRadius: 10,
                 padding: '14px 16px',
                 marginBottom: 10,
@@ -238,13 +238,13 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
                 WebkitTapHighlightColor: 'transparent',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: CREAM }}>{o.client}</div>
-                  <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, color: GREEN_TEXT }}>
+                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{o.client}</div>
+                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: GREEN_TEXT }}>
                     ✓ {fmt(tot)}
                   </div>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                  <span style={{ fontSize: 15, color: MUTED }}>{o.id}</span>
+                  <span style={{ whiteSpace: 'nowrap', fontSize: 15, color: MUTED }}>{o.id}</span>
                   <span style={{ fontSize: 13, color: MUTED }}>{o.date || '—'}</span>
                 </div>
               </div>
@@ -271,11 +271,11 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
                 WebkitTapHighlightColor: 'transparent',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: CREAM, flex: 1, marginRight: 10 }}>{o.client}</div>
-                  <span style={{ ...badgeStyle(o.status), fontSize: 12, letterSpacing: 1, padding: "4px 10px" }}>{o.status}</span>
+                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, flex: 1, marginRight: 10 }}>{o.client}</div>
+                  <span style={badgeStyle(o.status)}>{statusLabel(o.status)}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: 15, color: MUTED }}>{o.id}</span>
+                  <span style={{ whiteSpace: 'nowrap', fontSize: 15, color: MUTED }}>{o.id}</span>
                   {days !== null && (
                     <span style={{ fontSize: 15, color: days <= 3 ? CLAY : MUTED }}>
                       {days < 0 ? `Scaduto ${Math.abs(days)}g` : days === 0 ? 'Consegna oggi' : `Consegna tra ${days}g`}
@@ -284,7 +284,7 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
                 </div>
                 {(pending > 0 || residual > 0) && (
                   <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
-                    {pending > 0 && <span style={{ fontSize: 15, color: GOLD }}>Atteso: {fmt(pending)}</span>}
+                    {pending > 0 && <span style={{ fontSize: 15, color: MUTED }}>Atteso: {fmt(pending)}</span>}
                     {residual > 0 && <span style={{ fontSize: 15, color: CLAY_TEXT }}>Residuo: {fmt(residual)}</span>}
                   </div>
                 )}

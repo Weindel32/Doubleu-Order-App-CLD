@@ -1,4 +1,4 @@
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT, SUCCESS_SOFT, SUCCESS_LINE, ALERT_SOFT, ALERT_LINE, RAISED, LINE_STRONG, BRASS, SURFACE_2, ALERT, SANS } from '../tokens.js'
 import { s, btnGoldStyle } from '../tokens.js'
 import {
   PURPOSE_LABELS, PURPOSE_CFG, GIFT_CFG, isGift, OUTCOME_LABELS, OUTCOME_CFG, fmtDate, euro,
@@ -50,11 +50,11 @@ export function ReturnBadge({ sh }) {
   const back = items.filter(it => it.returned).length
   const done = !!sh.returned_date || (items.length > 0 && back === items.length)
   const look = done
-    ? { c: GREEN, bg: 'rgba(74,158,110,0.21)', bd: 'rgba(74,158,110,0.45)',
+    ? { c: GREEN, bg: SUCCESS_SOFT, bd: SUCCESS_LINE,
         t: `✓ RIENTRATO${sh.returned_date ? ` IL ${fmtDate(sh.returned_date)}` : ''}` }
     : sh.return_due_date && sh.return_due_date < todayISO()
-      ? { c: CLAY, bg: 'rgba(196,98,58,0.21)', bd: 'rgba(196,98,58,0.45)', t: `⚠ RESO SCADUTO IL ${fmtDate(sh.return_due_date)}` }
-      : { c: GOLD, bg: 'rgba(184,150,90,0.17)', bd: 'rgba(184,150,90,0.45)',
+      ? { c: CLAY, bg: ALERT_SOFT, bd: ALERT_LINE, t: `⚠ RESO SCADUTO IL ${fmtDate(sh.return_due_date)}` }
+      : { c: GOLD, bg: RAISED, bd: LINE_STRONG,
           t: `↩ DA RIENTRARE${sh.return_due_date ? ` ENTRO IL ${fmtDate(sh.return_due_date)}` : ''}` }
   const partial = !done && back > 0 ? ` · ${back}/${items.length} RIENTRATI` : ''
   return (
@@ -69,7 +69,7 @@ export function FollowUpBadge({ overdue }) {
   return (
     <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 2, fontSize: pfs(11),
       letterSpacing: 1, fontWeight: 600, color: CLAY_TEXT,
-      background: 'rgba(196,98,58,0.21)', border: '1px solid rgba(196,98,58,0.45)' }}>
+      background: ALERT_SOFT, border: `1px solid ${ALERT_LINE}` }}>
       {overdue ? '⚠ RESO SCADUTO' : '⚠ DA SOLLECITARE'}
     </span>
   )
@@ -86,7 +86,7 @@ function ItemOutcomeRow({ it }) {
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '4px 0' }}>
       <span style={{ fontSize: pfs(13), color: MUTED }}>{label || '—'}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-        {it.revision_requested && <span style={{ fontSize: pfs(11), color: '#f0d47e' }} title="Richiede modifiche">✎</span>}
+        {it.revision_requested && <span style={{ fontSize: pfs(11), color: ALERT }} title="Richiede modifiche">✎</span>}
         <OutcomeBadge outcome={outcome}/>
       </div>
     </div>
@@ -120,12 +120,12 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
             <div style={{ display: 'flex', gap: 24, marginBottom: 14, paddingBottom: 12, borderBottom: `1px solid ${BORDER}` }}>
               <div>
                 <div style={{ fontSize: pfs(9), letterSpacing: 2, color: MUTED }}>INVESTITO IN CAMPIONI</div>
-                <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: pfs(20), color: GOLD }}>{euro(invested, 2)}</div>
+                <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color: CREAM }}>{euro(invested, 2)}</div>
               </div>
               {outstanding > 0 && (
                 <div>
                   <div style={{ fontSize: pfs(9), letterSpacing: 2, color: MUTED }}>DA RIENTRARE</div>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: pfs(20), color: CLAY_TEXT }}>{euro(outstanding, 2)}</div>
+                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color: CLAY_TEXT }}>{euro(outstanding, 2)}</div>
                 </div>
               )}
             </div>
@@ -138,7 +138,7 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
               const days     = daysSince(followUpBaseDate(sh))
               return (
                 <div key={sh.id} onClick={onOpen ? () => onOpen(sh) : undefined}
-                  style={{ padding: '12px 14px', background: 'rgba(255,255,255,0.03)', borderRadius: 6,
+                  style={{ padding: '12px 14px', background: SURFACE_2, borderRadius: 6,
                     borderLeft: `3px solid ${GOLD}`, cursor: onOpen ? 'pointer' : 'default' }}>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -153,7 +153,7 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
                     </div>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
                       <span style={{ fontSize: pfs(13), color: MUTED }}>{samplePieces(sh)} pz</span>
-                      <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: pfs(16), color: GOLD }}>
+                      <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color: CREAM }}>
                         {euro(sampleCostValue(sh), 2)}
                       </span>
                     </div>
@@ -175,7 +175,7 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
 
                   <div style={{ display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap' }}>
                     {returnPending(sh) && !overdue && (
-                      <span style={{ fontSize: pfs(12), color: '#f0d47e' }}>
+                      <span style={{ fontSize: pfs(12), color: MUTED }}>
                         Da rientrare{sh.return_due_date ? ` entro il ${fmtDate(sh.return_due_date)}` : ''}
                       </span>
                     )}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, WHITE, CLAY_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, WHITE, CLAY_TEXT, INK, SURFACE_2, RAISED, LINE_STRONG, ALERT_SOFT, ALERT_LINE, BRASS, FAINT } from '../tokens.js'
 
 export default function Login() {
   const [email, setEmail]       = useState('')
@@ -41,13 +41,13 @@ export default function Login() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#1a2744',
+      background: INK,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      fontFamily: "'Josefin Sans', sans-serif",
+      fontFamily: "'Inter', sans-serif",
     }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Josefin+Sans:wght@300;400;600&display=swap');`}</style>
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');`}</style>
 
       <div style={{
         width: '100%',
@@ -69,7 +69,7 @@ export default function Login() {
           <div style={{
             fontSize: 11,
             letterSpacing: 4,
-            color: GOLD,
+            color: FAINT,
             marginTop: 8,
             textTransform: 'uppercase',
           }}>
@@ -79,7 +79,7 @@ export default function Login() {
 
         {/* Login card */}
         <div style={{
-          background: 'rgba(255,255,255,0.06)',
+          background: SURFACE_2,
           border: `1px solid ${BORDER}`,
           borderRadius: 12,
           padding: '36px 32px',
@@ -87,7 +87,7 @@ export default function Login() {
           <div style={{
             fontSize: 11,
             letterSpacing: 3,
-            color: GOLD,
+            color: FAINT,
             textTransform: 'uppercase',
             marginBottom: 28,
             textAlign: 'center',
@@ -99,9 +99,7 @@ export default function Login() {
             <div style={{ marginBottom: 16 }}>
               <label style={{
                 fontSize: 11,
-                letterSpacing: 2,
                 color: MUTED,
-                textTransform: 'uppercase',
                 display: 'block',
                 marginBottom: 8,
               }}>
@@ -115,14 +113,14 @@ export default function Login() {
                 placeholder="marco@doubleutennis.com"
                 style={{
                   width: '100%',
-                  background: 'rgba(255,255,255,0.08)',
+                  background: SURFACE_2,
                   border: `1px solid ${BORDER}`,
                   borderRadius: 4,
                   padding: '12px 16px',
                   color: CREAM,
                   fontSize: 13,
                   outline: 'none',
-                  fontFamily: "'Josefin Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   boxSizing: 'border-box',
                 }}
               />
@@ -131,9 +129,7 @@ export default function Login() {
             <div style={{ marginBottom: 28 }}>
               <label style={{
                 fontSize: 11,
-                letterSpacing: 2,
                 color: MUTED,
-                textTransform: 'uppercase',
                 display: 'block',
                 marginBottom: 8,
               }}>
@@ -147,14 +143,14 @@ export default function Login() {
                 placeholder="••••••••"
                 style={{
                   width: '100%',
-                  background: 'rgba(255,255,255,0.08)',
+                  background: SURFACE_2,
                   border: `1px solid ${BORDER}`,
                   borderRadius: 4,
                   padding: '12px 16px',
                   color: CREAM,
                   fontSize: 13,
                   outline: 'none',
-                  fontFamily: "'Josefin Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   boxSizing: 'border-box',
                 }}
               />
@@ -162,8 +158,8 @@ export default function Login() {
 
             {notice && (
               <div style={{
-                background: 'rgba(184,150,90,0.17)',
-                border: `1px solid rgba(184,150,90,0.52)`,
+                background: RAISED,
+                border: `1px solid ${LINE_STRONG}`,
                 borderRadius: 6,
                 padding: '10px 14px',
                 color: CREAM,
@@ -178,8 +174,8 @@ export default function Login() {
 
             {error && (
               <div style={{
-                background: 'rgba(196,98,58,0.21)',
-                border: `1px solid rgba(196,98,58,0.52)`,
+                background: ALERT_SOFT,
+                border: `1px solid ${ALERT_LINE}`,
                 borderRadius: 6,
                 padding: '10px 14px',
                 color: CLAY_TEXT,
@@ -197,16 +193,14 @@ export default function Login() {
               style={{
                 width: '100%',
                 padding: '14px',
-                background: loading ? 'rgba(184,150,90,0.52)' : CLAY,
+                background: loading ? RAISED : BRASS,
                 border: 'none',
                 borderRadius: 4,
-                color: WHITE,
+                color: INK,
                 fontSize: 11,
-                letterSpacing: 3,
-                textTransform: 'uppercase',
                 fontWeight: 700,
                 cursor: loading ? 'wait' : 'pointer',
-                fontFamily: "'Josefin Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 transition: 'all 0.2s',
               }}
             >
@@ -227,7 +221,7 @@ export default function Login() {
                 letterSpacing: 1,
                 textDecoration: 'underline',
                 cursor: loading ? 'wait' : 'pointer',
-                fontFamily: "'Josefin Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
               }}
             >
               Password dimenticata?
@@ -240,7 +234,7 @@ export default function Login() {
           marginTop: 24,
           fontSize: 11,
           letterSpacing: 2,
-          color: 'rgba(255,255,255,0.28)',
+          color: MUTED,
         }}>
           MADE IN ITALY · PREMIUM CLUBWEAR
         </div>

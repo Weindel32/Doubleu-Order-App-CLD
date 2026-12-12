@@ -1,4 +1,4 @@
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, CLAY_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, CLAY_TEXT, ALERT_LINE, ALERT_SOFT, CHIP_BORDER, SANS } from '../tokens.js'
 import { eur2 } from './format.js'
 import { orderTotal } from '../utils/helpers.js'
 
@@ -27,19 +27,19 @@ export default function MobileQuotes({ quotes, onSelectQuote }) {
             WebkitTapHighlightColor: 'transparent',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, color: CREAM, flex: 1, marginRight: 10, lineHeight: 1.2 }}>
+              <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, flex: 1, marginRight: 10, lineHeight: 1.2 }}>
                 {q.client}
               </div>
               <span style={{
-                fontSize: 12, letterSpacing: 1.5, color: CLAY_TEXT,
-                border: '1px solid rgba(196,98,58,0.45)',
-                background: 'rgba(196,98,58,0.13)',
-                padding: '3px 8px', borderRadius: 3,
+                fontSize: 12.5, color: CREAM,
+                border: `1px solid ${CHIP_BORDER}`,
+                background: 'transparent',
+                padding: '3px 10px', borderRadius: 13,
                 whiteSpace: 'nowrap', flexShrink: 0,
-              }}>PREV.</span>
+              }}>Prev.</span>
             </div>
 
-            <div style={{ fontSize: 13, color: MUTED, marginBottom: 10 }}>{q.id} · {q.date}</div>
+            <div style={{ whiteSpace: 'nowrap', fontSize: 13, color: MUTED, marginBottom: 10 }}>{q.id} · {q.date}</div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: 12, color: MUTED, letterSpacing: 1 }}>
@@ -47,7 +47,7 @@ export default function MobileQuotes({ quotes, onSelectQuote }) {
                   ? `${kitCount} kit · ${artCount} articoli`
                   : `${artCount} articoli`}
               </span>
-              <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: GOLD }}>
+              <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>
                 {fmt(total)}
               </span>
             </div>

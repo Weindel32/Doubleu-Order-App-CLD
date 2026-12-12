@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { fetchOrderForms } from '../lib/orderForms.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, CLAY_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, CLAY_TEXT, INK, OVERLAY, FAINT } from '../tokens.js'
 import MobileHome        from './MobileHome.jsx'
 import MobileOrders      from './MobileOrders.jsx'
 import MobileClients     from './MobileClients.jsx'
@@ -70,7 +70,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
 
   return (
     <div style={{
-      minHeight: '100vh', background: '#1a2744', color: CREAM,
+      minHeight: '100vh', background: INK, color: CREAM,
       display: 'flex', flexDirection: 'column',
     }}>
       {/* Header: titolo della pagina, si riduce quando si scorre */}
@@ -79,13 +79,13 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
         // il contenuto non ci finisce sotto.
         padding: scrolled ? '10px 20px' : '16px 20px 14px',
         paddingTop: `calc(${scrolled ? 10 : 16}px + env(safe-area-inset-top))`, borderBottom: `1px solid ${scrolled ? BORDER : 'transparent'}`,
-        background: 'rgba(10,18,40,0.97)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
+        background: INK, backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
         position: 'sticky', top: 0, zIndex: 20, transition: 'padding 0.2s, border-color 0.2s',
       }}>
         {tab === 'home' ? (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
             <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: scrolled ? 22 : 28, fontWeight: 600, color: CREAM, letterSpacing: 4, lineHeight: 1.1, transition: 'font-size 0.2s' }}>DOUBLEU</div>
-            {!scrolled && <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase' }}>Order View</div>}
+            {!scrolled && <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase' }}>Order View</div>}
           </div>
         ) : (
           <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: scrolled ? 22 : 32, color: CREAM, lineHeight: 1.1, transition: 'font-size 0.2s' }}>{TITLES[tab]}</div>
@@ -111,12 +111,12 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
       {moreOpen && (
         <>
           <div onClick={() => setMoreOpen(false)} style={{
-            position: 'fixed', inset: 0, background: 'rgba(6,11,24,0.55)', zIndex: 35,
+            position: 'fixed', inset: 0, background: OVERLAY, zIndex: 35,
           }} />
           <div style={{
             position: 'fixed', left: 0, right: 0,
             bottom: 'calc(60px + env(safe-area-inset-bottom))',
-            background: 'rgba(16,26,50,0.99)', borderTop: `1px solid ${BORDER}`,
+            background: INK, borderTop: `1px solid ${BORDER}`,
             borderTopLeftRadius: 16, borderTopRightRadius: 16,
             padding: '10px 8px calc(10px + env(safe-area-inset-bottom))',
             zIndex: 36, backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
@@ -128,8 +128,8 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
                 width: '100%', background: 'none', border: 'none',
                 display: 'flex', alignItems: 'center', gap: 14,
                 padding: '13px 14px', borderRadius: 10, cursor: 'pointer',
-                color: tab === t.key ? GOLD : CREAM,
-                fontFamily: "'Josefin Sans', sans-serif",
+                color: tab === t.key ? CREAM : CREAM,
+                fontFamily: "'Inter', sans-serif",
                 WebkitTapHighlightColor: 'transparent',
               }}>
                 <NavIcon name={t.icon} size={20}/>
@@ -138,7 +138,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
             ))}
             <div style={{ height: 1, background: BORDER, margin: '6px 14px' }}/>
             {[
-              { label: 'Aggiorna app', icon: 'refresh', color: GOLD, onClick: () => { setMoreOpen(false); reloadApp() } },
+              { label: 'Aggiorna app', icon: 'refresh', color: CREAM, onClick: () => { setMoreOpen(false); reloadApp() } },
               { label: 'Cambia password', icon: 'key', color: CREAM, onClick: () => { setMoreOpen(false); onChangePassword() } },
               { label: 'Esci', icon: 'logout', color: CLAY_TEXT, onClick: () => { setMoreOpen(false); onLogout() } },
             ].map(a => (
@@ -146,7 +146,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
                 width: '100%', background: 'none', border: 'none',
                 display: 'flex', alignItems: 'center', gap: 14,
                 padding: '13px 14px', borderRadius: 10, cursor: 'pointer', color: a.color,
-                fontFamily: "'Josefin Sans', sans-serif", WebkitTapHighlightColor: 'transparent',
+                fontFamily: "'Inter', sans-serif", WebkitTapHighlightColor: 'transparent',
               }}>
                 <NavIcon name={a.icon} size={20}/>
                 <span style={{ fontSize: 16, letterSpacing: 1 }}>{a.label}</span>
@@ -164,20 +164,20 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
         position: 'fixed', bottom: 0, left: 0, right: 0,
         height: 'calc(60px + env(safe-area-inset-bottom))',
         paddingBottom: 'env(safe-area-inset-bottom)',
-        background: 'rgba(10,18,40,0.97)', borderTop: `1px solid ${BORDER}`,
+        background: INK, borderTop: `1px solid ${BORDER}`,
         display: 'flex', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', zIndex: 30,
       }}>
         {PRIMARY_TABS.map(t => (
           <button key={t.key} onClick={() => selectTab(t.key)} style={{
             flex: 1, background: 'none', border: 'none',
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            gap: 4, cursor: 'pointer', color: tab === t.key ? GOLD : MUTED,
+            gap: 4, cursor: 'pointer', color: tab === t.key ? CREAM : MUTED,
             transition: 'color 0.2s', padding: '8px 0 4px', position: 'relative',
-            fontFamily: "'Josefin Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             WebkitTapHighlightColor: 'transparent',
           }}>
             <span style={{ lineHeight: 1, display: 'inline-flex' }}><NavIcon name={t.icon} size={20}/></span>
-            <span style={{ fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase' }}>{t.label}</span>
+            <span style={{ fontSize: 12,}}>{t.label}</span>
             {tab === t.key && (
               <span style={{ position: 'absolute', bottom: 'calc(env(safe-area-inset-bottom) + 56px)', width: 24, height: 2, background: GOLD, borderRadius: 1 }} />
             )}
@@ -186,13 +186,13 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
         <button onClick={() => setMoreOpen(o => !o)} style={{
           flex: 1, background: 'none', border: 'none',
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          gap: 4, cursor: 'pointer', color: (moreOpen || isMoreTab) ? GOLD : MUTED,
+          gap: 4, cursor: 'pointer', color: (moreOpen || isMoreTab) ? CREAM : MUTED,
           transition: 'color 0.2s', padding: '8px 0 4px', position: 'relative',
-          fontFamily: "'Josefin Sans', sans-serif",
+          fontFamily: "'Inter', sans-serif",
           WebkitTapHighlightColor: 'transparent',
         }}>
           <span style={{ lineHeight: 1, display: 'inline-flex' }}><NavIcon name="more" size={20}/></span>
-          <span style={{ fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase' }}>Altro</span>
+          <span style={{ fontSize: 12,}}>Altro</span>
           {(moreOpen || isMoreTab) && (
             <span style={{ position: 'absolute', bottom: 'calc(env(safe-area-inset-bottom) + 56px)', width: 24, height: 2, background: GOLD, borderRadius: 1 }} />
           )}

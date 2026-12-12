@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MUTED, CREAM, BORDER } from '../tokens.js'
+import { MUTED, CREAM, BORDER, RAISED } from '../tokens.js'
 import { s } from '../tokens.js'
 
 const groupLabelStyle = { fontSize: 11, letterSpacing: 2, color: MUTED, padding: '10px 14px 4px' }
@@ -34,7 +34,7 @@ export default function GlobalSearch({ clients = [], prospects = [], orders = []
         style={{ ...s.input, paddingLeft: 32 }}
       />
       {open && q && (
-        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 6, background: '#1e2d50', border: `1px solid ${BORDER}`, borderRadius: 8, zIndex: 300, maxHeight: 420, overflowY: 'auto', boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
+        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 6, background: RAISED, border: `1px solid ${BORDER}`, borderRadius: 8, zIndex: 300, maxHeight: 420, overflowY: 'auto', boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
           {!hasResults ? (
             <div style={{ padding: 14, fontSize: 12, color: MUTED, fontStyle: 'italic' }}>Nessun risultato</div>
           ) : (
@@ -64,7 +64,7 @@ export default function GlobalSearch({ clients = [], prospects = [], orders = []
                   <div style={groupLabelStyle}>ORDINI</div>
                   {matchOrders.map(o => (
                     <div key={o.id} style={rowStyle} onMouseDown={() => select(onOpenOrder, o)}>
-                      <span style={{ color: MUTED, fontSize: 11, letterSpacing: 1 }}>{o.id}</span>
+                      <span style={{ whiteSpace: 'nowrap', color: MUTED, fontSize: 11 }}>{o.id}</span>
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.client}</span>
                     </div>
                   ))}

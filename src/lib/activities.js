@@ -4,7 +4,7 @@
 // sola cosa. Esiti e direzione usano gli stessi valori di Prospect
 // Finder: quando un club viene ibernato passano di là senza traduzioni.
 
-import { GOLD, MUTED, CLAY, GREEN, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CLAY, GREEN, CLAY_TEXT, GREEN_TEXT, SUCCESS_SOFT, SUCCESS_LINE, RAISED, LINE_STRONG, ALERT_SOFT, ALERT_LINE } from '../tokens.js'
 
 // Tipi per le attività nuove: la direzione sta nel suo campo, non nel tipo.
 export const ACT_TYPES = ['email','message','call','meeting','note']
@@ -48,12 +48,12 @@ export const OUTCOME_LABELS = {
   rinvio_referente: 'Rinvio a referente',
 }
 export const OUTCOME_CFG = {
-  positivo:         { color: GREEN_TEXT,     bg: 'rgba(74,158,110,0.21)',  border: 'rgba(74,158,110,0.45)' },
-  interessato:      { color: '#8fbcf0', bg: 'rgba(90,130,184,0.21)',  border: 'rgba(90,130,184,0.45)' },
-  neutro:           { color: MUTED,     bg: 'rgba(138,154,181,0.17)', border: 'rgba(138,154,181,0.39)' },
-  negativo:         { color: CLAY_TEXT,      bg: 'rgba(196,98,58,0.17)',   border: 'rgba(196,98,58,0.39)'   },
-  nessuna_risposta: { color: MUTED,     bg: 'transparent',            border: 'rgba(138,154,181,0.39)' },
-  rinvio_referente: { color: GOLD,      bg: 'rgba(184,150,90,0.21)',  border: 'rgba(184,150,90,0.45)' },
+  positivo:         { color: GREEN_TEXT,     bg: SUCCESS_SOFT,  border: SUCCESS_LINE },
+  interessato:      { color: MUTED, bg: RAISED,  border: LINE_STRONG },
+  neutro:           { color: MUTED,     bg: RAISED, border: LINE_STRONG },
+  negativo:         { color: CLAY_TEXT,      bg: ALERT_SOFT,   border: ALERT_LINE   },
+  nessuna_risposta: { color: MUTED,     bg: 'transparent',            border: LINE_STRONG },
+  rinvio_referente: { color: MUTED,      bg: RAISED,  border: LINE_STRONG },
 }
 
 // Etichetta completa: "Email inviata", "Chiamata ricevuta", "Meeting".

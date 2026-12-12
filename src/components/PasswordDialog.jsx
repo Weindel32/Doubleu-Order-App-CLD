@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT } from '../tokens.js'
+import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT, SURFACE_2, OVERLAY, RAISED, ALERT_SOFT, ALERT_LINE, BRASS, INK } from '../tokens.js'
 import { supabase } from '../lib/supabase.js'
 
 // Cambio password, nello stile di ConfirmDialog.
@@ -16,10 +16,10 @@ import { supabase } from '../lib/supabase.js'
 const MIN_LEN = 10
 
 const inp = {
-  width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.08)', border: `1px solid ${BORDER}`, borderRadius: 4,
+  width: '100%', boxSizing: 'border-box', background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 4,
   padding: '10px 12px', color: CREAM, fontSize: 14, fontFamily: 'inherit', outline: 'none',
 }
-const lbl = { fontSize: 11, letterSpacing: 2, color: MUTED, textTransform: 'uppercase', display: 'block', margin: '12px 0 6px' }
+const lbl = { fontSize: 11, color: MUTED, display: 'block', margin: '12px 0 6px' }
 
 function Dialog({ mode, email, onClose }) {
   const recovery = mode === 'recovery'
@@ -67,13 +67,13 @@ function Dialog({ mode, email, onClose }) {
 
   return (
     <div onClick={() => { if (!recovery && !busy) onClose(done) }} style={{
-      position: 'fixed', inset: 0, background: 'rgba(5,10,24,0.72)', zIndex: 3000,
+      position: 'fixed', inset: 0, background: OVERLAY, zIndex: 3000,
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
     }}>
       <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{
-        background: '#1e2d50', border: `1px solid ${BORDER}`, borderTop: `2px solid ${done ? GREEN : GOLD}`, borderRadius: 12,
+        background: RAISED, border: `1px solid ${BORDER}`, borderTop: `2px solid ${done ? GREEN : GOLD}`, borderRadius: 12,
         padding: 'clamp(18px, 4vw, 26px)', width: 420, maxWidth: '100%', boxShadow: '0 18px 50px rgba(0,0,0,0.45)',
-        fontFamily: "'Josefin Sans', sans-serif",
+        fontFamily: "'Inter', sans-serif",
       }}>
         <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED, marginBottom: 6 }}>DOUBLEU · ORDER APP</div>
         <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CREAM, lineHeight: 1.2, marginBottom: 10 }}>
@@ -108,7 +108,7 @@ function Dialog({ mode, email, onClose }) {
               Almeno {MIN_LEN} caratteri. Meglio tre o quattro parole a caso più un numero, usata solo qui.
             </div>
             {error && (
-              <div style={{ background: 'rgba(196,98,58,0.2)', border: '1px solid rgba(196,98,58,0.59)', borderRadius: 6, padding: '10px 12px', fontSize: 12, color: CLAY_TEXT, lineHeight: 1.5, marginTop: 12 }}>
+              <div style={{ background: ALERT_SOFT, border: `1px solid ${ALERT_LINE}`, borderRadius: 6, padding: '10px 12px', fontSize: 12, color: CLAY_TEXT, lineHeight: 1.5, marginTop: 12 }}>
                 {error}
               </div>
             )}
@@ -117,13 +117,13 @@ function Dialog({ mode, email, onClose }) {
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
           {!done && !recovery && <button onClick={() => !busy && onClose(false)} style={{
-            padding: '10px 20px', fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', borderRadius: 4, cursor: 'pointer',
+            padding: '10px 20px', fontSize: 11, borderRadius: 4, cursor: 'pointer',
             background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, fontFamily: 'inherit',
           }}>Annulla</button>}
           <button disabled={busy} onClick={() => done ? onClose(true) : save()} style={{
-            padding: '10px 22px', fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', fontWeight: 700, borderRadius: 4,
+            padding: '10px 22px', fontSize: 11, fontWeight: 700, borderRadius: 4,
             cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.6 : 1,
-            background: done ? GREEN : GOLD, border: `1px solid ${done ? GREEN : GOLD}`, color: '#fff', fontFamily: 'inherit',
+            background: BRASS, border: `1px solid ${BRASS}`, color: INK, fontFamily: 'inherit',
           }}>{done ? 'OK' : busy ? 'Salvataggio…' : 'Salva password'}</button>
         </div>
       </div>

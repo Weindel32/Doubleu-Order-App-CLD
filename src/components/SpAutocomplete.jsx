@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { PRODUCT_CATALOG } from '../data/productCatalog.js'
-import { GOLD, CREAM, MUTED, BORDER } from '../tokens.js'
+import { GOLD, CREAM, MUTED, BORDER, RAISED, LINE_STRONG } from '../tokens.js'
 import { s } from '../tokens.js'
 
 export default function SpAutocomplete({ value, category, onSelect, inputStyle }) {
@@ -67,7 +67,7 @@ export default function SpAutocomplete({ value, category, onSelect, inputStyle }
           left: 0,
           zIndex: 2000,
           marginTop: 4,
-          background: '#1e2d50',
+          background: RAISED,
           border: `1px solid ${BORDER}`,
           borderRadius: 8,
           boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
@@ -83,15 +83,15 @@ export default function SpAutocomplete({ value, category, onSelect, inputStyle }
               style={{
                 padding: '9px 14px',
                 cursor: 'pointer',
-                borderBottom: `1px solid rgba(184,150,90,0.14)`,
+                borderBottom: `1px solid ${LINE_STRONG}`,
                 display: 'flex',
                 alignItems: 'baseline',
                 gap: 12,
               }}
-              onMouseEnter={e => e.currentTarget.style.background = 'rgba(184,150,90,0.14)'}
+              onMouseEnter={e => e.currentTarget.style.background = RAISED}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
             >
-              <span style={{ fontSize: 11, fontWeight: 700, color: GOLD, letterSpacing: 1, whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: MUTED, letterSpacing: 1, whiteSpace: 'nowrap' }}>
                 {product.code}
               </span>
               <span style={{ fontSize: 12, color: CREAM, letterSpacing: 0.3 }}>

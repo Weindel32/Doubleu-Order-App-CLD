@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, BRASS, LINE_STRONG, RAISED, SURFACE_2, SUCCESS_SOFT, SUCCESS_LINE, statusLabel, FAINT, SANS } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { orderTotal, parseDate, isConfirmed } from '../utils/helpers.js'
 import { ordersOfClient, normalizeName } from '../lib/clientStats.js'
@@ -10,9 +10,9 @@ function fmt(n) {
 }
 
 const CATEGORY_STYLE = {
-  ANCHOR: { color: '#b8965a', border: 'rgba(184,150,90,0.52)', bg: 'rgba(184,150,90,0.14)' },
-  ALLIED: { color: '#8fbcf0', border: 'rgba(90,130,184,0.52)', bg: 'rgba(90,130,184,0.14)' },
-  SCOUT:  { color: '#a7b7d6', border: 'rgba(138,154,181,0.39)', bg: 'rgba(138,154,181,0.11)' },
+  ANCHOR: { color: MUTED, border: LINE_STRONG, bg: RAISED },
+  ALLIED: { color: MUTED, border: LINE_STRONG, bg: RAISED },
+  SCOUT:  { color: MUTED, border: LINE_STRONG, bg: RAISED },
 }
 
 function getCategory(clientObj, orders) {
@@ -30,7 +30,7 @@ function CategoryBadge({ category }) {
   return (
     <span style={{
       display: 'inline-block', padding: '3px 10px', borderRadius: 2,
-      fontSize: 12, letterSpacing: 1.5, fontWeight: 700, textTransform: 'uppercase',
+      fontSize: 12, fontWeight: 700,
       background: s.bg, color: s.color, border: `1px solid ${s.border}`,
     }}>{category}</span>
   )
@@ -39,11 +39,11 @@ function CategoryBadge({ category }) {
 function inputStyle(focused) {
   return {
     width: '100%', boxSizing: 'border-box',
-    background: focused ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.06)',
+    background: focused ? RAISED : SURFACE_2,
     border: `1px solid ${focused ? GOLD : BORDER}`,
     borderRadius: 6, padding: '12px 14px',
     color: CREAM, fontSize: 16, letterSpacing: 0.3,
-    outline: 'none', fontFamily: "'Josefin Sans', sans-serif",
+    outline: 'none', fontFamily: "'Inter', sans-serif",
     transition: 'border-color 0.2s, background 0.2s',
   }
 }
@@ -71,11 +71,11 @@ function NewClientForm({ onSave, onCancel }) {
     if (ok !== false) onCancel()
   }
 
-  const labelStyle = { fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 6, display: 'block' }
+  const labelStyle = { fontSize: 12, color: MUTED, marginBottom: 6, display: 'block' }
 
   return (
     <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: '20px 16px', marginBottom: 20 }}>
-      <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 18 }}>Nuovo Cliente</div>
+      <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 18 }}>Nuovo Cliente</div>
 
       <div style={{ marginBottom: 14 }}>
         <label style={labelStyle}>Nome Club *</label>
@@ -163,17 +163,17 @@ function NewClientForm({ onSave, onCancel }) {
         <button onClick={onCancel} style={{
           flex: 1, padding: '13px', borderRadius: 6,
           background: 'transparent', border: `1px solid ${BORDER}`,
-          color: MUTED, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase',
-          cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif",
+          color: MUTED, fontSize: 13,
+          cursor: 'pointer', fontFamily: "'Inter', sans-serif",
           WebkitTapHighlightColor: 'transparent',
         }}>Annulla</button>
         <button onClick={handleSave} disabled={saving} style={{
           flex: 2, padding: '13px', borderRadius: 6,
-          background: saving ? 'rgba(184,150,90,0.39)' : GOLD,
+          background: saving ? RAISED : GOLD,
           border: 'none', color: NAVY,
-          fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase',
+          fontSize: 13,
           cursor: saving ? 'default' : 'pointer',
-          fontFamily: "'Josefin Sans', sans-serif", fontWeight: 600,
+          fontFamily: "'Inter', sans-serif", fontWeight: 600,
           WebkitTapHighlightColor: 'transparent',
         }}>{saving ? 'Salvataggio...' : 'Salva Cliente'}</button>
       </div>
@@ -196,8 +196,8 @@ function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder })
           background: 'none', border: 'none', color: GOLD,
           cursor: 'pointer', padding: '20px 0 10px',
           display: 'flex', alignItems: 'center', gap: 6,
-          fontFamily: "'Josefin Sans', sans-serif",
-          fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase',
+          fontFamily: "'Inter', sans-serif",
+          fontSize: 13,
           WebkitTapHighlightColor: 'transparent',
         }}>‹ Clienti</button>
 
@@ -208,21 +208,21 @@ function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder })
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 20, marginBottom: 20 }}>
           <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '14px 16px' }}>
-            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: GOLD, lineHeight: 1 }}>{activeOrders.length}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: CREAM, lineHeight: 1 }}>{activeOrders.length}</div>
             <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginTop: 6 }}>Ordini Attivi</div>
           </div>
           <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '14px 16px' }}>
-            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GOLD, lineHeight: 1 }}>{fmt(revenue)}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CREAM, lineHeight: 1 }}>{fmt(revenue)}</div>
             <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginTop: 6 }}>Revenue</div>
           </div>
         </div>
 
         {(client.phone || client.email || client.contact || client.city || client.vat_number || client.fiscal_code) && (
           <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px', marginBottom: 20 }}>
-            <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 14 }}>Contatti</div>
+            <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 14 }}>Contatti</div>
             {client.contact && <div style={{ fontSize: 13, color: MUTED, marginBottom: 10 }}>Referente: {client.contact}</div>}
             {client.phone && (
-              <a href={`tel:${client.phone}`} style={{ display: 'block', fontSize: 17, color: GOLD, textDecoration: 'none', marginBottom: 8, fontFamily: "'Cormorant Garamond', serif" }}>
+              <a href={`tel:${client.phone}`} style={{ display: 'block', fontSize: 15, color: GOLD, textDecoration: 'none', marginBottom: 8, fontFamily: SANS, fontWeight: 500 }}>
                 {client.phone}
               </a>
             )}
@@ -247,7 +247,7 @@ function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder })
 
         {clientOrders.length > 0 && (
           <>
-            <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 12 }}>Storico Ordini</div>
+            <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 12 }}>Storico Ordini</div>
             {clientOrders.map(o => (
               <div key={o.id} onClick={() => onSelectOrder(o)} style={{
                 background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10,
@@ -255,8 +255,8 @@ function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder })
                 WebkitTapHighlightColor: 'transparent',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, color: MUTED }}>{o.id} · {o.date}</span>
-                  <span style={{ ...badgeStyle(o.status), fontSize: 12, letterSpacing: 1, padding: "4px 10px" }}>{o.status}</span>
+                  <span style={{ whiteSpace: 'nowrap', fontSize: 13, color: MUTED }}>{o.id} · {o.date}</span>
+                  <span style={badgeStyle(o.status)}>{statusLabel(o.status)}</span>
                 </div>
                 {o.deliveryDate && <div style={{ fontSize: 13, color: MUTED }}>Consegna: {o.deliveryDate}</div>}
               </div>
@@ -272,12 +272,12 @@ const SORT_LABELS = { total: 'Fatturato', name: 'Nome', last: 'Ultimo ordine', o
 
 function mChip(active, tc) {
   return {
-    padding: '7px 12px', minHeight: 44, borderRadius: 6, fontSize: 12, letterSpacing: 1.5, textTransform: 'uppercase',
-    fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: "'Josefin Sans', sans-serif",
+    padding: '7px 12px', minHeight: 44, borderRadius: 6, fontSize: 12,
+    fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: "'Inter', sans-serif",
     WebkitTapHighlightColor: 'transparent',
-    background: active ? (tc?.bg || 'rgba(184,150,90,0.2)') : 'rgba(255,255,255,0.06)',
-    color:      active ? (tc?.color || GOLD) : MUTED,
-    border:     `1px solid ${active ? (tc?.border || 'rgba(184,150,90,0.45)') : BORDER}`,
+    background: active ? (tc?.bg || RAISED) : SURFACE_2,
+    color:      active ? (tc?.color || MUTED) : MUTED,
+    border:     `1px solid ${active ? (tc?.border || LINE_STRONG) : BORDER}`,
   }
 }
 
@@ -356,16 +356,14 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
         </div>
         {!showForm && (
           <button onClick={() => setShowForm(true)} style={{
-            background: 'rgba(184,150,90,0.17)',
-            border: `1px solid ${GOLD}`,
+            background: RAISED,
+            border: `1px solid ${LINE_STRONG}`,
             borderRadius: 6,
-            color: GOLD,
+            color: CREAM,
             fontSize: 12,
-            letterSpacing: 1.5,
-            textTransform: 'uppercase',
             padding: '8px 14px', minHeight: 44,
             cursor: 'pointer',
-            fontFamily: "'Josefin Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             WebkitTapHighlightColor: 'transparent',
           }}>+ Nuovo</button>
         )}
@@ -405,7 +403,7 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
                 {t === 'ALL' ? 'Tutti' : t}
               </button>
             ))}
-            <button onClick={() => setShopOnly(v => !v)} style={mChip(shopOnly, { bg: 'rgba(74,158,110,0.22)', color: GREEN_TEXT, border: 'rgba(74,158,110,0.45)' })}>
+            <button onClick={() => setShopOnly(v => !v)} style={mChip(shopOnly, { bg: SUCCESS_SOFT, color: GREEN_TEXT, border: SUCCESS_LINE })}>
               ● Shop
             </button>
           </div>
@@ -414,11 +412,11 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
             <span style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase' }}>Ordina</span>
             <select value={sortKey} onChange={e => setSortKey(e.target.value)}
-              style={{ flex: 1, background: 'rgba(255,255,255,0.06)', border: `1px solid ${BORDER}`, borderRadius: 6, padding: '9px 12px', minHeight: 44, color: CREAM, fontSize: 16, outline: 'none', fontFamily: "'Josefin Sans', sans-serif" }}>
+              style={{ flex: 1, background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '9px 12px', minHeight: 44, color: CREAM, fontSize: 16, outline: 'none', fontFamily: "'Inter', sans-serif" }}>
               {Object.entries(SORT_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
             <button onClick={() => setSortDir(d => d === 'asc' ? 'desc' : 'asc')}
-              style={{ padding: '9px 13px', minWidth: 44, minHeight: 44, fontSize: 16, color: GOLD, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(184,150,90,0.45)', borderRadius: 6, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>
+              style={{ padding: '9px 13px', minWidth: 44, minHeight: 44, fontSize: 16, color: MUTED, background: SURFACE_2, border: `1px solid ${LINE_STRONG}`, borderRadius: 6, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>
               {sortDir === 'asc' ? '▲' : '▼'}
             </button>
           </div>
@@ -442,10 +440,10 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
           }}>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, color: CREAM }}>{c.name}</span>
+                <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{c.name}</span>
                 <span style={{
                   display: 'inline-block', padding: '2px 8px', borderRadius: 2,
-                  fontSize: 12, letterSpacing: 1.5, fontWeight: 700, textTransform: 'uppercase',
+                  fontSize: 12, fontWeight: 700,
                   background: cat.bg, color: cat.color, border: `1px solid ${cat.border}`,
                 }}>{c.tier}</span>
                 {c.shop_attivo && (
@@ -454,13 +452,13 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
               </div>
               {sub && <div style={{ fontSize: 13, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div>}
               {c.active > 0 && (
-                <div style={{ fontSize: 13, color: GOLD, marginTop: 2 }}>
+                <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>
                   {c.active} attiv{c.active > 1 ? 'i' : 'o'}
                 </div>
               )}
             </div>
             <div style={{ textAlign: 'right', flexShrink: 0 }}>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: c.revenue > 0 ? GOLD : MUTED, lineHeight: 1 }}>
+              <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: c.revenue > 0 ? CREAM : MUTED, lineHeight: 1 }}>
                 {c.revenue > 0 ? fmt(c.revenue) : '—'}
               </div>
               <div style={{ fontSize: 12, color: MUTED, letterSpacing: 1, marginTop: 4 }}>

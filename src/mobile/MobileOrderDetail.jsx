@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import ContactActions from './ContactActions.jsx'
 import { eur2 } from './format.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT, STEEL, ALERT_SOFT, SUCCESS_SOFT, LINE, INK, ALERT_LINE, RAISED, LINE_STRONG, SUCCESS_LINE, ALERT, statusLabel, FAINT, SANS } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { getAllArticles, artPieceCount, orderSubtotal, orderIVA, orderShipping, orderDiscount, orderTotal, paymentSummary, daysUntilDelivery, artDiscountApplied } from '../utils/helpers.js'
 import { paymentDue, paymentDelay, formatItalian, orderInvoices } from '../utils/payments.js'
@@ -39,24 +39,24 @@ function OrderFormCard({ order, onOrderUpdated }) {
   const stage = formStage(form)
   const req = stage.key === 'request'
   const got = stage.key === 'received'
-  const color = { muted: MUTED, gold: GOLD, green: GREEN, blue: '#7fa3cc', clay: CLAY }[stage.tone]
+  const color = { muted: MUTED, gold: GOLD, green: GREEN, blue: STEEL, clay: CLAY }[stage.tone]
   const text = form === undefined ? 'Caricamento…' : stage.text
   return (
     <>
       <button onClick={openModal} style={{
         width: '100%', marginTop: 16, display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left',
-        background: req ? 'rgba(196,98,58,0.2)' : got ? 'rgba(74,158,110,0.2)' : SURFACE,
-        border: `1px solid ${req ? 'rgba(196,98,58,0.5)' : got ? 'rgba(74,158,110,0.5)' : BORDER}`,
+        background: req ? ALERT_SOFT : got ? SUCCESS_SOFT : SURFACE,
+        border: `1px solid ${req ? ALERT_LINE : got ? SUCCESS_LINE : BORDER}`,
         borderRadius: 10, padding: '14px 16px', cursor: 'pointer', color: CREAM,
-        fontFamily: "'Josefin Sans', sans-serif", WebkitTapHighlightColor: 'transparent',
+        fontFamily: "'Inter', sans-serif", WebkitTapHighlightColor: 'transparent',
       }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13, letterSpacing: 1.5, color, textTransform: 'uppercase' }}>
+          <div style={{ fontSize: 13, color,}}>
             Taglie cliente{form ? ` · ${stage.badge}` : ''}
           </div>
           <div style={{ fontSize: 15, color: CREAM, marginTop: 4 }}>{text}</div>
         </div>
-        <span style={{ color: GOLD, fontSize: 24, lineHeight: 1 }}>›</span>
+        <span style={{ color: CREAM, fontSize: 24, lineHeight: 1 }}>›</span>
       </button>
       {open && <OrderFormModal order={order} form={form} onClose={() => setOpen(false)}
         onFormChange={f => setForm(f.status === 'revocato' ? null : f)}
@@ -69,7 +69,7 @@ const fmt = eur2
 
 function SectionTitle({ children }) {
   return (
-    <div style={{ fontSize: 13, letterSpacing: 1.5, color: GOLD, textTransform: 'uppercase', marginBottom: 12, marginTop: 24 }}>
+    <div style={{ fontSize: 13, letterSpacing: 1.5, color: FAINT, textTransform: 'uppercase', marginBottom: 12, marginTop: 24 }}>
       {children}
     </div>
   )
@@ -83,10 +83,10 @@ function InfoRow({ label, value, valueColor, href }) {
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingBottom: 10,
-      borderBottom: '1px solid rgba(255,255,255,0.08)',
+      borderBottom: `1px solid ${LINE}`,
       marginBottom: 10,
     }}>
-      <span style={{ fontSize: 13, color: '#a8b8d0', letterSpacing: 1, flexShrink: 0, marginRight: 12 }}>{label}</span>
+      <span style={{ fontSize: 13, color: MUTED, letterSpacing: 1, flexShrink: 0, marginRight: 12 }}>{label}</span>
       {href ? (
         <a href={href} style={{ fontSize: 16, color: valueColor || GOLD, textDecoration: 'none', textAlign: 'right', padding: '11px 0', margin: '-11px 0' }}>{value}</a>
       ) : (
@@ -110,7 +110,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#1a2744',
+      background: INK,
       color: CREAM,
     }}>
       {/* Nav bar */}
@@ -121,7 +121,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
         padding: '12px 16px',
         paddingTop: 'calc(12px + env(safe-area-inset-top))',
         borderBottom: `1px solid ${BORDER}`,
-        background: 'rgba(10,18,40,0.97)',
+        background: INK,
         position: 'sticky',
         top: 0,
         zIndex: 20,
@@ -129,7 +129,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
         <button onClick={onBack} style={{
           background: 'none',
           border: 'none',
-          color: GOLD,
+          color: CREAM,
           fontSize: 28,
           cursor: 'pointer',
           padding: 0, marginLeft: -10, minWidth: 44, minHeight: 44,
@@ -138,10 +138,10 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
           WebkitTapHighlightColor: 'transparent',
         }}>‹</button>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{order.client}</div>
-          <div style={{ fontSize: 13, color: GOLD, letterSpacing: 1.5 }}>{order.id}</div>
+          <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{order.client}</div>
+          <div style={{ whiteSpace: 'nowrap', fontSize: 13, color: FAINT }}>{order.id}</div>
         </div>
-        <span style={{ ...badgeStyle(order.status), fontSize: 12, letterSpacing: 1, padding: "4px 10px" }}>{order.status}</span>
+        <span style={badgeStyle(order.status)}>{statusLabel(order.status)}</span>
       </div>
 
       {/* Content */}
@@ -152,8 +152,8 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
         {/* Alert banner */}
         {(isOverdue || isUrgent) && (
           <div style={{
-            background: 'rgba(196,98,58,0.17)',
-            border: '1px solid rgba(196,98,58,0.45)',
+            background: ALERT_SOFT,
+            border: `1px solid ${ALERT_LINE}`,
             borderRadius: 8,
             padding: '12px 16px',
             marginTop: 16,
@@ -186,8 +186,8 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
 
         {/* Nota ordine */}
         {order.orderNote && (
-          <div style={{ background: 'rgba(184,150,90,0.14)', border: '1px solid rgba(184,150,90,0.45)', borderRadius: 10, padding: '12px 16px', marginBottom: 8 }}>
-            <div style={{ fontSize: 12, letterSpacing: 1.5, color: GOLD, marginBottom: 4 }}>NOTA ORDINE</div>
+          <div style={{ background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 10, padding: '12px 16px', marginBottom: 8 }}>
+            <div style={{ fontSize: 12, letterSpacing: 1.5, color: FAINT, marginBottom: 4 }}>NOTA ORDINE</div>
             <div style={{ fontSize: 16, color: CREAM }}>{order.orderNote}</div>
           </div>
         )}
@@ -262,22 +262,22 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                         <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                           {adultEntries.map(sz => (
                             <span key={sz} style={{
-                              fontSize: 12, background: 'rgba(184,150,90,0.17)',
-                              border: '1px solid rgba(184,150,90,0.36)',
-                              borderRadius: 3, padding: '2px 6px', color: GOLD, letterSpacing: 0.5,
+                              fontSize: 12, background: RAISED,
+                              border: `1px solid ${LINE_STRONG}`,
+                              borderRadius: 3, padding: '2px 6px', color: MUTED, letterSpacing: 0.5,
                             }}>{sz} · {art.sizes.adult[sz]}</span>
                           ))}
                           {kidsEntries.map(sz => (
                             <span key={`k${sz}`} style={{
-                              fontSize: 12, background: 'rgba(138,154,181,0.14)',
-                              border: '1px solid rgba(138,154,181,0.36)',
+                              fontSize: 12, background: RAISED,
+                              border: `1px solid ${LINE_STRONG}`,
                               borderRadius: 3, padding: '2px 6px', color: MUTED, letterSpacing: 0.5,
                             }}>{sz} · {art.sizes.kids[sz]}</span>
                           ))}
                           {uni > 0 && (
                             <span style={{
-                              fontSize: 12, background: 'rgba(74,158,110,0.17)',
-                              border: '1px solid rgba(74,158,110,0.36)',
+                              fontSize: 12, background: SUCCESS_SOFT,
+                              border: `1px solid ${SUCCESS_LINE}`,
                               borderRadius: 3, padding: '2px 6px', color: GREEN_TEXT, letterSpacing: 0.5,
                             }}>TU · {uni}</span>
                           )}
@@ -286,12 +286,12 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                     })()}
                   </div>
                   <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GOLD, lineHeight: 1 }}>{artPieceCount(art)}</div>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, lineHeight: 1 }}>{artPieceCount(art)}</div>
                     <div style={{ fontSize: 13, color: MUTED, letterSpacing: 1, marginTop: 2 }}>pezzi</div>
                   </div>
                 </div>
                 {art.delivered && (
-                  <div style={{ marginTop: 8, fontSize: 13, color: GREEN_TEXT, letterSpacing: 1.5, textTransform: 'uppercase' }}>✓ Consegnato</div>
+                  <div style={{ marginTop: 8, fontSize: 13, color: GREEN_TEXT,}}>✓ Consegnato</div>
                 )}
               </div>
             ))}
@@ -314,9 +314,9 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
           {shipping > 0 && (
             <InfoRow label="Spese di spedizione" value={fmt(shipping)} />
           )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid rgba(184,150,90,0.28)', marginTop: 4 }}>
-            <span style={{ fontSize: 15, letterSpacing: 1.5, textTransform: 'uppercase', color: GOLD }}>Totale</span>
-            <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GOLD }}>{fmt(total)}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: `1px solid ${LINE_STRONG}`, marginTop: 4 }}>
+            <span style={{ fontSize: 15, letterSpacing: 1.5, textTransform: 'uppercase', color: FAINT }}>Totale</span>
+            <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CREAM }}>{fmt(total)}</span>
           </div>
           {orderInvoices(order).length > 0 && (
             <div style={{ marginTop: 4 }}>
@@ -337,7 +337,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                   alignItems: 'center',
                   marginBottom: isLast ? 0 : 12,
                   paddingBottom: isLast ? 0 : 12,
-                  borderBottom: isLast ? 'none' : '1px solid rgba(255,255,255,0.08)',
+                  borderBottom: isLast ? 'none' : `1px solid ${LINE}`,
                 }}>
                   <div>
                     <div style={{ fontSize: 15, color: p.paid ? GREEN : MUTED, textTransform: 'uppercase', letterSpacing: 1 }}>
@@ -348,26 +348,26 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                       const delay = paymentDelay(order, p)
                       const late  = !p.paid && delay !== null && delay > 0
                       return (<>
-                        {due.date && <div style={{ fontSize: 13, color: late ? '#ff8585' : MUTED, marginTop: 2 }}>
+                        {due.date && <div style={{ fontSize: 13, color: late ? ALERT : MUTED, marginTop: 2 }}>
                           {formatItalian(due.date)}{late ? ` · scaduto da ${delay}gg` : ''}
                         </div>}
                         {p.paid && p.paidDate && <div style={{ fontSize: 13, color: GREEN_TEXT, marginTop: 2 }}>Incassato il {p.paidDate}</div>}
                       </>)
                     })()}
                     {p.method && <div style={{ fontSize: 13, color: MUTED }}>{p.method}</div>}
-                    {p.invoiceNumber && <div style={{ fontSize: 13, color: GOLD }}>Fatt. {p.invoiceNumber}</div>}
+                    {p.invoiceNumber && <div style={{ fontSize: 13, color: MUTED }}>Fatt. {p.invoiceNumber}</div>}
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 16, color: p.paid ? GREEN : CREAM, fontFamily: "'Cormorant Garamond', serif" }}>
+                    <div style={{ fontSize: 15, color: p.paid ? GREEN : CREAM, fontFamily: SANS, fontWeight: 500 }}>
                       {fmt(parseFloat(p.amount) || 0)}
                     </div>
                   </div>
                 </div>
               )
             })}
-            <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(184,150,90,0.21)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+            <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${LINE_STRONG}`, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
               <span style={{ fontSize: 15, color: GREEN_TEXT }}>Pagato: {fmt(paid)}</span>
-              {pending > 0 && <span style={{ fontSize: 15, color: GOLD }}>Atteso: {fmt(pending)}</span>}
+              {pending > 0 && <span style={{ fontSize: 15, color: MUTED }}>Atteso: {fmt(pending)}</span>}
               {residual > 0 && <span style={{ fontSize: 15, color: CLAY_TEXT }}>Residuo: {fmt(residual)}</span>}
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, RAISED, LINE_STRONG } from '../tokens.js'
 import { btnStyle } from '../tokens.js'
 
 function fmtTime(ts) {
@@ -15,7 +15,7 @@ export function DraftBanner({ pendingDraft, onAccept, onDiscard }) {
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
       padding: '14px 20px', marginBottom: 20, borderRadius: 8,
-      background: 'rgba(184,150,90,0.14)', border: `1px solid rgba(184,150,90,0.45)`,
+      background: RAISED, border: `1px solid ${LINE_STRONG}`,
     }}>
       <div style={{ fontSize: 12, color: CREAM }}>
         Trovata una bozza non salvata{club ? ` — ${club}` : ''}, delle {fmtTime(pendingDraft.savedAt)}.
@@ -34,7 +34,7 @@ export function SaveStatusBadge({ isDirty }) {
   return (
     <div style={{
       display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, letterSpacing: 1.5,
-      textTransform: 'uppercase', color: isDirty ? GOLD : MUTED,
+ color: isDirty ? CREAM : MUTED,
     }}>
       <span style={{ width: 6, height: 6, borderRadius: '50%', background: isDirty ? GOLD : GREEN, display: 'inline-block' }} />
       {isDirty ? 'Modifiche da salvare' : 'Salvato'}

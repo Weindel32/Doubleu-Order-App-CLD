@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { GOLD, CREAM, NAVY, BORDER } from '../tokens.js'
+import { GOLD, CREAM, NAVY, BORDER, MUTED, LINE_STRONG } from '../tokens.js'
 
 // Pulsante «Aggiorna»: ricarica l'app scaricando l'ultima versione
 // pubblicata. Serve nelle app installate (Dock del Mac, schermata Home),
@@ -26,8 +26,8 @@ export function ReloadButton() {
   return (
     <button onClick={reloadApp} title="Aggiorna l'app all'ultima versione" style={{
       marginTop: 16, width: '100%', padding: '8px', background: 'transparent',
-      border: `1px solid ${GOLD}66`, borderRadius: 4, color: GOLD, fontSize: 11, letterSpacing: 2,
-      textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif",
+      border: `1px solid ${LINE_STRONG}`, borderRadius: 4, color: CREAM, fontSize: 11, letterSpacing: 2,
+ cursor: 'pointer', fontFamily: "'Inter', sans-serif",
       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
     }}>
       <RefreshIcon size={13}/> Aggiorna
@@ -60,9 +60,9 @@ export function ReloadNotice() {
       bottom: 'calc(80px + env(safe-area-inset-bottom))', zIndex: 1000,
       padding: '10px 18px', borderRadius: 999, background: NAVY, color: CREAM,
       border: `1px solid ${BORDER}`, boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
-      fontFamily: "'Josefin Sans', sans-serif", fontSize: 13, letterSpacing: 1, whiteSpace: 'nowrap',
+      fontFamily: "'Inter', sans-serif", fontSize: 13, letterSpacing: 1, whiteSpace: 'nowrap',
     }}>
-      <span style={{ color: GOLD, marginRight: 8 }}>✓</span>{text}
+      <span style={{ color: MUTED, marginRight: 8 }}>✓</span>{text}
     </div>
   )
 }

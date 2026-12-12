@@ -4,12 +4,12 @@
 // qualcosa di chiuso, restano sotto e attenuate. Sola lettura.
 
 import { useEffect, useState } from 'react'
-import { GOLD, MUTED, CREAM, BORDER, GREEN_TEXT, s } from '../tokens.js'
+import { GOLD, MUTED, CREAM, BORDER, GREEN_TEXT, s, STEEL, SURFACE_2 } from '../tokens.js'
 import { APP_URLS, buildWorkspace } from '../lib/workspace.js'
 import { fetchClientWorkspace } from '../lib/workspaceApi.js'
 
 const APP_LABEL = { production: 'Production Sheet', kit: 'Kit Builder', design: 'Design Sheet' }
-const APP_COLOR = { production: '#8fbcf0', kit: GOLD, design: GREEN_TEXT }
+const APP_COLOR = { production: STEEL, kit: GOLD, design: GREEN_TEXT }
 
 const fmtDay = (d) => {
   const t = Date.parse(d || '')
@@ -20,7 +20,7 @@ function OpenLink({ href, children = 'Apri ↗', small }) {
   if (!href) return null
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-      style={{ fontSize: small ? 10 : 11, letterSpacing: 1, color: GOLD, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+      style={{ fontSize: small ? 10 : 11, letterSpacing: 1, color: MUTED, textDecoration: 'none', whiteSpace: 'nowrap' }}>
       {children}
     </a>
   )
@@ -28,9 +28,9 @@ function OpenLink({ href, children = 'Apri ↗', small }) {
 
 function Item({ item }) {
   return (
-    <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.03)', borderRadius: 6, borderLeft: `3px solid ${APP_COLOR[item.app]}` }}>
+    <div style={{ padding: '10px 14px', background: SURFACE_2, borderRadius: 6, borderLeft: `3px solid ${APP_COLOR[item.app]}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 10, letterSpacing: 1.5, color: APP_COLOR[item.app], textTransform: 'uppercase' }}>{APP_LABEL[item.app]}</span>
+        <span style={{ fontSize: 10, color: APP_COLOR[item.app],}}>{APP_LABEL[item.app]}</span>
         <span style={{ fontSize: 13, color: CREAM, fontWeight: 500 }}>{item.title}</span>
         {item.status && <span style={{ fontSize: 10, letterSpacing: 1, color: MUTED, border: `1px solid ${BORDER}`, borderRadius: 2, padding: '1px 7px' }}>{item.status}</span>}
         <span style={{ marginLeft: 'auto', display: 'flex', gap: 12, alignItems: 'center' }}>

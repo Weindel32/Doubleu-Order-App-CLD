@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT, OVERLAY, RAISED, LINE, LINE_STRONG, SURFACE_2, SANS } from '../tokens.js'
 import { getAllArticles, artPieceCount } from '../utils/helpers.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
@@ -115,12 +115,12 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
   const sortedDeliveries = [...deliveries].sort((a, b) => toISO(b.date).localeCompare(toISO(a.date)))
 
   return (
-    <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.7)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center' }}>
-      <div style={{ background:'#1e2d50', border:`1px solid ${BORDER}`, borderRadius:12, padding:28, width:480, maxWidth:'90vw', maxHeight:'85vh', overflowY:'auto', display:'flex', flexDirection:'column', gap:16 }}>
+    <div style={{ position:'fixed', inset:0, background:OVERLAY, zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center' }}>
+      <div style={{ background:RAISED, border:`1px solid ${BORDER}`, borderRadius:12, padding:28, width:480, maxWidth:'90vw', maxHeight:'85vh', overflowY:'auto', display:'flex', flexDirection:'column', gap:16 }}>
 
         <div>
           <div style={{ fontSize:11, letterSpacing:3, color:MUTED, marginBottom:4 }}>BOLLA DI CONSEGNA</div>
-          <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:22, color:CREAM }}>{order.client}</div>
+          <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM }}>{order.client}</div>
           <div style={{ fontSize:11, color:MUTED, marginTop:2 }}>Seleziona gli articoli da includere in questa spedizione</div>
         </div>
 
@@ -128,12 +128,12 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
           <div>
             <div style={{ fontSize:11, letterSpacing:2, color:MUTED, marginBottom:6 }}>SPEDIZIONI REGISTRATE</div>
             {sortedDeliveries.map(d => (
-              <div key={d.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'6px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>
+              <div key={d.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'6px 0', borderBottom:`1px solid ${LINE}` }}>
                 <div style={{ flex:1, fontSize:12, color:CREAM }}>
                   {d.date} <span style={{ color:MUTED }}>· {(d.articles || []).length} articol{(d.articles || []).length === 1 ? 'o' : 'i'} · {piecesOf(d)} pz</span>
                   <div style={{ fontSize:11, color: d.arrived ? GREEN : MUTED, marginTop:2 }}>{d.arrived ? `✓ Arrivata il ${short(d.arrived)}` : 'In viaggio'}</div>
                 </div>
-                <button onClick={() => redownload(d)} disabled={busy} style={{ padding:'4px 10px', fontSize:11, background:'transparent', border:'1px solid rgba(122,174,232,0.52)', color:'#8fbcf0', borderRadius:4, cursor:'pointer' }}>↓ Bolla</button>
+                <button onClick={() => redownload(d)} disabled={busy} style={{ padding:'4px 10px', fontSize:11, background:'transparent', border:`1px solid ${LINE_STRONG}`, color:MUTED, borderRadius:4, cursor:'pointer' }}>↓ Bolla</button>
                 <button onClick={() => cancel(d)} disabled={busy} title="Annulla spedizione" style={{ padding:'4px 8px', fontSize:11, background:'transparent', border:`1px solid ${BORDER}`, color:MUTED, borderRadius:4, cursor:'pointer' }}>✕</button>
               </div>
             ))}
@@ -143,7 +143,7 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
         <DatePicker label="Data spedizione" value={shipISO} onChange={v => setShipISO(v || todayISO())} />
 
         <div style={{ borderTop:`1px solid ${BORDER}`, borderBottom:`1px solid ${BORDER}`, overflowY:'auto', maxHeight:340, paddingTop:8, paddingBottom:8 }}>
-          <label style={{ display:'flex', alignItems:'center', gap:10, padding:'6px 0', cursor:'pointer', borderBottom:`1px solid rgba(255,255,255,0.1)`, marginBottom:4 }}>
+          <label style={{ display:'flex', alignItems:'center', gap:10, padding:'6px 0', cursor:'pointer', borderBottom:`1px solid ${LINE}`, marginBottom:4 }}>
             <input type="checkbox" checked={selected.size === allArticles.length && allArticles.length > 0} onChange={toggleAll} style={{ accentColor:GOLD, width:15, height:15 }} />
             <span style={{ fontSize:11, letterSpacing:2, color:MUTED }}>SELEZIONA TUTTI</span>
           </label>
@@ -152,7 +152,7 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
             const pz = artPieceCount(art)
             const done = art.delivered
             return (
-              <label key={art.id || i} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 4px', cursor:'pointer', borderRadius:4, background: selected.has(i) ? 'rgba(184,150,90,0.13)' : 'transparent', opacity: done && !selected.has(i) ? 0.6 : 1 }}>
+              <label key={art.id || i} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 4px', cursor:'pointer', borderRadius:4, background: selected.has(i) ? RAISED : 'transparent', opacity: done && !selected.has(i) ? 0.6 : 1 }}>
                 <input type="checkbox" checked={selected.has(i)} onChange={() => toggle(i)} style={{ accentColor:GOLD, width:15, height:15, flexShrink:0 }} />
                 <div style={{ flex:1 }}>
                   <div style={{ fontSize:13, color:CREAM }}>{art.description}</div>
@@ -161,7 +161,7 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
                 </div>
                 <div style={{ textAlign:'right', flexShrink:0 }}>
                   <div style={{ fontSize:11, color:CLAY_TEXT, fontWeight:600 }}>{art.color}</div>
-                  <div style={{ fontSize:12, color:GOLD }}>{pz} pz</div>
+                  <div style={{ fontSize:12, color:MUTED }}>{pz} pz</div>
                 </div>
               </label>
             )
@@ -184,7 +184,7 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
             <button onClick={onClose} style={{ padding:'8px 18px', fontSize:11, letterSpacing:1, background:'transparent', border:`1px solid ${BORDER}`, color:MUTED, borderRadius:4, cursor:'pointer' }}>
               Chiudi
             </button>
-            <button onClick={generate} disabled={selected.size === 0 || busy} style={{ padding:'8px 18px', fontSize:11, letterSpacing:1, background: selected.size > 0 ? 'rgba(122,174,232,0.21)' : 'rgba(255,255,255,0.06)', border:`1px solid ${selected.size > 0 ? 'rgba(122,174,232,0.52)' : BORDER}`, color: selected.size > 0 ? '#8fbcf0' : MUTED, borderRadius:4, cursor: selected.size > 0 && !busy ? 'pointer' : 'default' }}>
+            <button onClick={generate} disabled={selected.size === 0 || busy} style={{ padding:'8px 18px', fontSize:11, letterSpacing:1, background: selected.size > 0 ? RAISED : SURFACE_2, border:`1px solid ${selected.size > 0 ? LINE_STRONG : BORDER}`, color: selected.size > 0 ? MUTED : MUTED, borderRadius:4, cursor: selected.size > 0 && !busy ? 'pointer' : 'default' }}>
               {busy ? 'Registrazione…' : canRecord ? '↓ Genera e registra' : '↓ Genera Bolla'}
             </button>
           </div>

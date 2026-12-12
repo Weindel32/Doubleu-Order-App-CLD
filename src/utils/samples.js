@@ -1,4 +1,4 @@
-import { GOLD, MUTED, CLAY, GREEN, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CLAY, GREEN, CLAY_TEXT, GREEN_TEXT, LINE_STRONG, RAISED, BRASS, ALERT_LINE, ALERT_SOFT, SUCCESS_LINE, SUCCESS_SOFT, CREAM } from '../tokens.js'
 
 // ─── Registro campionature ───────────────────────────────────────
 // Un invio di campioni (sample_shipments) è il contenitore logistico
@@ -22,17 +22,17 @@ export const PURPOSE_LABELS = {
 
 // Colori badge per motivo invio, a colpo d'occhio nelle liste.
 export const PURPOSE_CFG = {
-  valutazione: { color: '#8fbcf0', border: 'rgba(90,130,184,0.45)',  bg: 'rgba(90,130,184,0.21)'  },
-  misurazione: { color: MUTED,     border: 'rgba(138,154,181,0.39)', bg: 'rgba(138,154,181,0.17)' },
-  fiera:       { color: '#f0d47e', border: 'rgba(180,140,50,0.52)',  bg: 'rgba(180,140,50,0.25)'  },
-  promozione:  { color: '#b98ad4', border: 'rgba(150,110,190,0.4)', bg: 'rgba(150,110,190,0.15)' },
+  valutazione: { color: MUTED, border: LINE_STRONG,  bg: RAISED  },
+  misurazione: { color: MUTED,     border: LINE_STRONG, bg: RAISED },
+  fiera:       { color: MUTED, border: LINE_STRONG,  bg: RAISED  },
+  promozione:  { color: MUTED, border: LINE_STRONG, bg: RAISED },
 }
 
 // Merce regalata: non rientra e non verrà fatturata. Indipendente dal
 // motivo, così resta lo storico di quanto è stato dato via.
 export const isGift = (sh) => !!(sh && sh.omaggio)
 
-export const GIFT_CFG = { color: CLAY_TEXT, border: 'rgba(196,98,58,0.52)', bg: 'rgba(196,98,58,0.21)' }
+export const GIFT_CFG = { color: CLAY_TEXT, border: ALERT_LINE, bg: ALERT_SOFT }
 
 // I set misure servono a provare le taglie e rientrano sempre.
 export const alwaysReturned = (purpose) => purpose === 'misurazione'
@@ -52,11 +52,11 @@ export const OUTCOME_LABELS = {
 // ordine acquisito, come il resto dei valori economici nell'app). Un
 // feedback positivo non implica un ordine: sono stati indipendenti.
 export const OUTCOME_CFG = {
-  in_attesa:  { color: MUTED,     border: 'rgba(138,154,181,0.39)',  bg: 'rgba(138,154,181,0.17)' },
-  positivo:   { color: GREEN_TEXT,     border: 'rgba(74,158,110,0.45)',  bg: 'rgba(74,158,110,0.21)'  },
-  negativo:   { color: CLAY_TEXT,      border: 'rgba(196,98,58,0.39)',    bg: 'rgba(196,98,58,0.17)'   },
-  preventivo: { color: '#8fbcf0', border: 'rgba(90,130,184,0.45)',  bg: 'rgba(90,130,184,0.21)'  },
-  ordine:     { color: GOLD,      border: 'rgba(184,150,90,0.45)',  bg: 'rgba(184,150,90,0.21)'  },
+  in_attesa:  { color: MUTED,     border: LINE_STRONG,  bg: RAISED },
+  positivo:   { color: GREEN_TEXT,     border: SUCCESS_LINE,  bg: SUCCESS_SOFT  },
+  negativo:   { color: CLAY_TEXT,      border: ALERT_LINE,    bg: ALERT_SOFT   },
+  preventivo: { color: MUTED, border: LINE_STRONG,  bg: RAISED  },
+  ordine:     { color: CREAM,      border: LINE_STRONG,  bg: RAISED  },
 }
 
 // Un articolo è "aperto" finché non ha ricevuto un esito.

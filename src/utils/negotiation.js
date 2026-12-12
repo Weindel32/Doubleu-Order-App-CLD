@@ -1,3 +1,4 @@
+import { FAINT, BRASS, SUCCESS } from '../tokens.js'
 // Trattativa di un preventivo: stato e condizioni concordate con il club.
 // Le condizioni possono arrivare dall'Analisi ordine del Kit Builder, ma
 // restano sempre modificabili qui: Order App e' dove si tiene traccia di
@@ -8,9 +9,9 @@
 //   note, source: { from, analysis, at } | null, editedAt }
 
 export const NEG_STAGES = [
-  { key: 'inviato',    label: 'Inviato',                color: '#8a9ab5' },
-  { key: 'trattativa', label: 'In trattativa',          color: '#b8965a' },
-  { key: 'accettato',  label: 'Accettato con condizioni', color: '#4a9e6e' },
+  { key: 'inviato',    label: 'Inviato',                color: FAINT },
+  { key: 'trattativa', label: 'In trattativa',          color: BRASS },
+  { key: 'accettato',  label: 'Accettato con condizioni', color: SUCCESS },
 ]
 
 export const stageOf = (neg) => NEG_STAGES.find(s => s.key === neg?.stage) || NEG_STAGES[0]
