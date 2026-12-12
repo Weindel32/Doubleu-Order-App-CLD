@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, ORDER_STATUSES, CLAY_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, ORDER_STATUSES, CLAY_TEXT, SURFACE_2, RAISED, statusLabel } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { daysUntilDelivery, paymentSummary } from '../utils/helpers.js'
 
@@ -34,8 +34,8 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
           placeholder="Cerca club, n. ordine, referente…" autoCapitalize="none" autoCorrect="off" enterKeyHint="search"
           style={{
             width: '100%', minHeight: 46, boxSizing: 'border-box', padding: '12px 40px 12px 14px',
-            background: 'rgba(255,255,255,0.06)', border: `1px solid ${query ? GOLD : BORDER}`, borderRadius: 10,
-            color: CREAM, fontSize: 16, outline: 'none', fontFamily: "'Josefin Sans', sans-serif",
+            background: SURFACE_2, border: `1px solid ${query ? GOLD : BORDER}`, borderRadius: 10,
+            color: CREAM, fontSize: 16, outline: 'none', fontFamily: "'Inter', sans-serif",
             WebkitAppearance: 'none', appearance: 'none',
           }}/>
         {query && (
@@ -64,13 +64,11 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
               padding: '7px 14px', minHeight: 44,
               borderRadius: 22,
               border: `1px solid ${active ? GOLD : BORDER}`,
-              background: active ? 'rgba(184,150,90,0.17)' : 'transparent',
+              background: active ? RAISED : 'transparent',
               color: active ? GOLD : MUTED,
               fontSize: 13,
-              letterSpacing: 1.5,
-              textTransform: 'uppercase',
               cursor: 'pointer',
-              fontFamily: "'Josefin Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               whiteSpace: 'nowrap',
               WebkitTapHighlightColor: 'transparent',
             }}>{f}</button>
@@ -97,7 +95,7 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
               <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: CREAM, flex: 1, marginRight: 10, lineHeight: 1.2 }}>{o.client}</div>
-              <span style={{ ...badgeStyle(o.status), fontSize: 12, letterSpacing: 1, padding: "4px 10px" }}>{o.status}</span>
+              <span style={badgeStyle(o.status)}>{statusLabel(o.status)}</span>
             </div>
 
             <div style={{ fontSize: 15, color: MUTED, marginBottom: 8 }}>{o.id} · {o.date}</div>

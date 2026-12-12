@@ -9,10 +9,10 @@ export default function StatCard({ label, value, sub, accent, onClick }) {
       onMouseEnter={e => { if (onClick) e.currentTarget.style.opacity = '0.8' }}
       onMouseLeave={e => { if (onClick) e.currentTarget.style.opacity = '1' }}
     >
-      <div style={{ ...s.statLabel, color: accent ? 'rgba(255,255,255,0.6)' : MUTED }}>{label}</div>
+      <div style={{ ...s.statLabel, color: accent ? MUTED : MUTED }}>{label}</div>
       <div style={s.statValue}>{value}</div>
-      {sub && <div style={{ ...s.statSub, color: accent ? 'rgba(255,255,255,0.75)' : GOLD }}>{sub}</div>}
-      {onClick && <div style={{ fontSize: 10, letterSpacing: 2, color: accent ? 'rgba(255,255,255,0.85)' : GOLD, marginTop: 8 }}>VEDI ORDINI →</div>}
+      {sub && <div style={{ ...s.statSub, color: accent ? MUTED : GOLD }}>{sub}</div>}
+      {onClick && <div style={{ fontSize: 10, letterSpacing: 2, color: accent ? MUTED : GOLD, marginTop: 8 }}>VEDI ORDINI →</div>}
     </div>
   )
 }

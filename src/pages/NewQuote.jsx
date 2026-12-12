@@ -1,6 +1,6 @@
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, CATEGORIES, LINES, ADULT_SIZES, KIDS_SIZES, withCurrent, CLAY_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, CATEGORIES, LINES, ADULT_SIZES, KIDS_SIZES, withCurrent, CLAY_TEXT, RAISED, LINE, LINE_STRONG, ALERT, ALERT_SOFT, ALERT_LINE, SURFACE_2, INK, BRASS } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import { orderSubtotal, orderIVA, orderDiscount, orderTotal as calcOrderTotal,
          artPieceCount, artLineBase, artLineDiscount, kitLineBase, kitLineDiscount, kitProductionQty, grossUnitPrice } from '../utils/helpers.js'
@@ -45,11 +45,11 @@ function ClientSearch({ clients, onSelect, inputStyle }) {
         placeholder="Digita per cercare..."
       />
       {open && filtered.length > 0 && (
-        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1000, background: '#1e2d50', border: `1px solid ${BORDER}`, borderRadius: 6, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', maxHeight: 240, overflowY: 'auto' }}>
+        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1000, background: RAISED, border: `1px solid ${BORDER}`, borderRadius: 6, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', maxHeight: 240, overflowY: 'auto' }}>
           {filtered.map(c => (
             <div key={c.name} onMouseDown={() => { onSelect(c); setQuery(''); setOpen(false) }}
-              style={{ padding: '10px 16px', cursor: 'pointer', borderBottom: `1px solid rgba(255,255,255,0.08)` }}
-              onMouseEnter={e => e.currentTarget.style.background = 'rgba(184,150,90,0.14)'}
+              style={{ padding: '10px 16px', cursor: 'pointer', borderBottom: `1px solid ${LINE}` }}
+              onMouseEnter={e => e.currentTarget.style.background = RAISED}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
               <div style={{ fontSize: 13, color: CREAM }}>{c.name}</div>
               {(c.city || c.email) && <div style={{ fontSize: 11, color: MUTED, marginTop: 2 }}>{[c.city, c.email].filter(Boolean).join(' · ')}</div>}
@@ -231,7 +231,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
   )
 
   const TotalBox = () => (
-    <div style={{ ...s.card, background: 'rgba(184,150,90,0.11)', border: `1px solid rgba(184,150,90,0.28)` }}>
+    <div style={{ ...s.card, background: RAISED, border: `1px solid ${LINE_STRONG}` }}>
       <div style={s.cardTitle}>Importo Preventivo</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {pricingMode === 'kit' && kits.map((kit, ki) => {
@@ -256,7 +256,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
               {kitDisc > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, paddingLeft: 14 }}>
                   <span>sconto{kit.discountType !== 'importo' ? ` ${parseFloat(kit.discountValue) || 0}%` : ''}</span>
-                  <span style={{ color: '#ff8585' }}>− € {kitDisc.toFixed(2)}</span>
+                  <span style={{ color: ALERT }}>− € {kitDisc.toFixed(2)}</span>
                 </div>
               )}
               {kitOmaggio > 0 && (
@@ -284,13 +284,13 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
               {artOmaggio > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, paddingLeft: 14 }}>
                   <span>omaggio {artOmaggio} pz</span>
-                  <span style={{ color: '#ff8585' }}>− € {(price * artOmaggio).toFixed(2)}</span>
+                  <span style={{ color: ALERT }}>− € {(price * artOmaggio).toFixed(2)}</span>
                 </div>
               )}
               {disc > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, paddingLeft: 14 }}>
                   <span>sconto{art.discountType !== 'importo' ? ` ${parseFloat(art.discountValue) || 0}%` : ''}</span>
-                  <span style={{ color: '#ff8585' }}>− € {disc.toFixed(2)}</span>
+                  <span style={{ color: ALERT }}>− € {disc.toFixed(2)}</span>
                 </div>
               )}
             </div>
@@ -305,7 +305,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
         {discAmount > 0 && (
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
             <span>{discountMode === 'articolo' ? 'Sconto totale' : `Sconto${discountType === 'percentuale' ? ` ${parseFloat(discountValue) || 0}%` : ''}`}</span>
-            <span style={{ color: '#ff8585' }}>− € {discAmount.toFixed(2)}</span>
+            <span style={{ color: ALERT }}>− € {discAmount.toFixed(2)}</span>
           </div>
         )}
         {discAmount > 0 && (
@@ -347,7 +347,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
       <div style={{ display: 'flex', marginBottom: 36 }}>
         {STEPS.map((label, i) => (
           <div key={label} style={{ flex: 1, cursor: 'pointer' }} onClick={() => setStep(i + 1)}>
-            <div style={{ height: 2, background: i + 1 <= step ? CLAY : 'rgba(255,255,255,0.13)', marginBottom: 6, transition: 'all 0.3s' }}/>
+            <div style={{ height: 2, background: i + 1 <= step ? BRASS : RAISED, marginBottom: 6, transition: 'all 0.3s' }}/>
             <div style={{ fontSize: 11, letterSpacing: 2, color: i + 1 <= step ? CLAY : MUTED, textTransform: 'uppercase' }}>{label}</div>
           </div>
         ))}
@@ -372,7 +372,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
               <div style={{fontSize:11,color:MUTED,marginTop:8}}>Seleziona un cliente per pre-compilare i campi — puoi modificarli prima di salvare</div>
             </div>
           )}
-          <div style={{ ...s.card, background: 'rgba(196,98,58,0.11)', border: `1px solid rgba(196,98,58,0.33)` }}>
+          <div style={s.card}>
             <div style={s.cardTitle}>Nota Preventivo</div>
             <input style={inp} value={orderNote} onChange={e => setOrderNote(e.target.value)} placeholder="Es. Richiesta da Fabian Arnold per conto di MTC"/>
             <div style={{ fontSize: 11, color: MUTED, marginTop: 8 }}>Nota in evidenza sul singolo preventivo — compare nel dettaglio e nel PDF. Il campo Referente qui sotto resta invece salvato sulla scheda cliente.</div>
@@ -415,7 +415,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
             <div style={s.cardTitle}>Modalità Pricing</div>
             <div style={{ display: 'flex', gap: 10, marginBottom: 8 }}>
               {['singolo', 'kit'].map(mode => (
-                <button key={mode} style={{ padding: '10px 28px', borderRadius: 3, border: `1px solid ${pricingMode === mode ? CLAY : BORDER}`, background: pricingMode === mode ? 'rgba(196,98,58,0.17)' : 'transparent', color: pricingMode === mode ? CLAY : MUTED, cursor: 'pointer', fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', fontWeight: 600 }}
+                <button key={mode} style={{ padding: '10px 28px', borderRadius: 3, border: `1px solid ${pricingMode === mode ? LINE_STRONG : BORDER}`, background: pricingMode === mode ? RAISED : 'transparent', color: pricingMode === mode ? CREAM : MUTED, cursor: 'pointer', fontSize: 11, fontWeight: 600 }}
                   onClick={() => setPM(mode)}>{mode === 'singolo' ? 'Articolo singolo' : 'Prezzo per Kit'}</button>
               ))}
             </div>
@@ -423,8 +423,8 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
           <div style={s.card}>
             <div style={s.cardTitle}>IVA</div>
             <label style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
-              <div onClick={() => setIvaEnabled(!ivaEnabled)} style={{ width: 40, height: 22, borderRadius: 11, position: 'relative', cursor: 'pointer', background: ivaEnabled ? GOLD : 'rgba(255,255,255,0.17)', transition: 'background 0.2s' }}>
-                <div style={{ position: 'absolute', top: 3, left: ivaEnabled ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: 'white', transition: 'left 0.2s' }}/>
+              <div onClick={() => setIvaEnabled(!ivaEnabled)} style={{ width: 40, height: 22, borderRadius: 11, position: 'relative', cursor: 'pointer', background: ivaEnabled ? GOLD : RAISED, transition: 'background 0.2s' }}>
+                <div style={{ position: 'absolute', top: 3, left: ivaEnabled ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
               </div>
               <span style={{ fontSize: 12, color: CREAM }}>Applica IVA 22%</span>
             </label>
@@ -433,13 +433,13 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
             <div style={s.cardTitle}>Sconto</div>
             <div style={{ display: 'flex', gap: 10, marginBottom: discountMode === 'nessuno' ? 0 : 16, flexWrap: 'wrap' }}>
               {[['nessuno', 'Nessuno'], ['ordine', 'Intero preventivo'], ['articolo', pricingMode === 'kit' ? 'Per kit' : 'Per articolo']].map(([val, label]) => (
-                <button key={val} onClick={() => setDiscountMode(val)} style={{ padding: '10px 28px', borderRadius: 3, border: `1px solid ${discountMode === val ? CLAY : BORDER}`, background: discountMode === val ? 'rgba(196,98,58,0.17)' : 'transparent', color: discountMode === val ? CLAY : MUTED, cursor: 'pointer', fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', fontWeight: 600 }}>
+                <button key={val} onClick={() => setDiscountMode(val)} style={{ padding: '10px 28px', borderRadius: 3, border: `1px solid ${discountMode === val ? CLAY : BORDER}`, background: discountMode === val ? ALERT_SOFT : 'transparent', color: discountMode === val ? CLAY : MUTED, cursor: 'pointer', fontSize: 11, fontWeight: 600 }}>
                   {label}
                 </button>
               ))}
             </div>
             {discountMode === 'ordine' && (
-              <DiscountFields type={discountType} value={discountValue} accent={CLAY} accentBg="rgba(196,98,58,0.17)"
+              <DiscountFields type={discountType} value={discountValue} accent={CLAY} accentBg={ALERT}
                 onChange={(f, v) => f === 'discountType' ? setDiscountType(v) : setDiscountValue(v)}/>
             )}
             {discountMode === 'articolo' && (
@@ -449,13 +449,13 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
             )}
             {discAmount > 0 && (
               <div style={{ marginTop: 12, fontSize: 11, color: MUTED }}>
-                Sconto applicato sul subtotale (imponibile): <span style={{ color: '#ff8585' }}>− € {discAmount.toFixed(2)}</span>
+                Sconto applicato sul subtotale (imponibile): <span style={{ color: ALERT }}>− € {discAmount.toFixed(2)}</span>
               </div>
             )}
           </div>
 
           {kits.map((kit, ki) => (
-            <div key={ki} style={{ ...s.card, border: `1px solid rgba(196,98,58,0.33)` }}>
+            <div key={ki} style={s.card}>
               {pricingMode === 'kit' && (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px 140px 140px', gap: 16, marginBottom: 20, alignItems: 'end' }}>
                   <div><label style={s.label}>Nome Kit</label><input style={inp} value={kit.name} onChange={e => updateKit(ki, 'name', e.target.value)} placeholder="Es. Kit Scuola Tennis"/></div>
@@ -463,29 +463,29 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
                     {ivaEnabled && parseFloat(kit.price) > 0 && <div style={{ fontSize: 11, color: GOLD, marginTop: 4 }}>= € {grossUnitPrice(currentQuote, kit.price).toFixed(2).replace('.', ',')} IVA incl.</div>}</div>
                   <div>
                     <label style={s.label}>Quantità *</label>
-                    <input type="number" min="1" style={{ ...inp, borderColor: !kit.quantity ? 'rgba(196,98,58,0.5)' : undefined }} value={kit.quantity} onChange={e => updateKit(ki, 'quantity', e.target.value)} placeholder="Es. 50"/>
+                    <input type="number" min="1" style={{ ...inp, borderColor: !kit.quantity ? ALERT_LINE : undefined }} value={kit.quantity} onChange={e => updateKit(ki, 'quantity', e.target.value)} placeholder="Es. 50"/>
                   </div>
                   <div>
                     <label style={s.label}>Kit omaggio (in più)</label>
-                    <input type="number" min="0" step="1" style={{ ...inp, borderColor: parseFloat(kit.omaggio) > 0 ? 'rgba(196,98,58,0.6)' : undefined }} value={kit.omaggio} onChange={e => updateKit(ki, 'omaggio', e.target.value)} placeholder="0"/>
+                    <input type="number" min="0" step="1" style={{ ...inp, borderColor: parseFloat(kit.omaggio) > 0 ? ALERT_LINE : undefined }} value={kit.omaggio} onChange={e => updateKit(ki, 'omaggio', e.target.value)} placeholder="0"/>
                     {parseFloat(kit.omaggio) > 0 && <div style={{ fontSize: 11, color: CLAY_TEXT, marginTop: 4 }}>Da produrre: {kitProductionQty(currentQuote, kit)} kit</div>}
                   </div>
                 </div>
               )}
               {pricingMode === 'kit' && discountMode === 'articolo' && (
                 <div style={{ marginBottom: 20, paddingBottom: 16, borderBottom: `1px solid ${BORDER}` }}>
-                  <DiscountFields type={kit.discountType} value={kit.discountValue} accent={CLAY} accentBg="rgba(196,98,58,0.17)"
+                  <DiscountFields type={kit.discountType} value={kit.discountValue} accent={CLAY} accentBg={ALERT}
                     onChange={(f, v) => updateKit(ki, f, v)} compact/>
                   {kitLineDiscount(currentQuote, kit) > 0 && (
                     <div style={{ marginTop: 8, fontSize: 11, color: MUTED }}>
-                      € {kitLineBase(currentQuote, kit).toFixed(2)} <span style={{ color: '#ff8585' }}>− € {kitLineDiscount(currentQuote, kit).toFixed(2)}</span> = € {(kitLineBase(currentQuote, kit) - kitLineDiscount(currentQuote, kit)).toFixed(2)}
+                      € {kitLineBase(currentQuote, kit).toFixed(2)} <span style={{ color: ALERT }}>− € {kitLineDiscount(currentQuote, kit).toFixed(2)}</span> = € {(kitLineBase(currentQuote, kit) - kitLineDiscount(currentQuote, kit)).toFixed(2)}
                     </div>
                   )}
                 </div>
               )}
               <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED, marginBottom: 14 }}>{pricingMode === 'kit' ? 'ARTICOLI NEL KIT' : 'ARTICOLI'}</div>
               {kit.articles.map((art, ai) => (
-                <div key={ai} style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, borderRadius: 8, padding: '14px', marginBottom: 10 }}>
+                <div key={ai} style={{ background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '14px', marginBottom: 10 }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px 1fr 1fr 1fr', gap: 10, marginBottom: 10, alignItems: 'end' }}>
                     <div><label style={s.label}>Categoria</label><select style={inp} value={art.category} onChange={e => updateArt(ki, ai, 'category', e.target.value)}>{withCurrent(CATEGORIES, art.category).map(c => <option key={c}>{c}</option>)}</select></div>
                     <SpAutocomplete
@@ -506,7 +506,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
                       <div><label style={s.label}>Quantità stimata</label><input type="number" min="1" style={inp} value={art.estimatedQty || ''} onChange={e => updateArt(ki, ai, 'estimatedQty', e.target.value)} placeholder="10"/></div>
                       <div>
                         <label style={s.label}>Pz Omaggio</label>
-                        <input type="number" min="0" style={{...inp,borderColor:art.omaggio>0?'rgba(196,98,58,0.6)':undefined}} value={art.omaggio||''} onChange={e => updateArt(ki, ai, 'omaggio', parseInt(e.target.value)||0)} placeholder="0"/>
+                        <input type="number" min="0" style={{...inp,borderColor:art.omaggio>0?ALERT_LINE:undefined}} value={art.omaggio||''} onChange={e => updateArt(ki, ai, 'omaggio', parseInt(e.target.value)||0)} placeholder="0"/>
                       </div>
                     </div>
                   )}
@@ -514,7 +514,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
                     {pricingMode === 'kit' && (
                       <div>
                         <label style={s.label}>Pz Omaggio</label>
-                        <input type="number" min="0" style={{...inp,borderColor:art.omaggio>0?'rgba(196,98,58,0.6)':undefined}} value={art.omaggio||''} onChange={e => updateArt(ki, ai, 'omaggio', parseInt(e.target.value)||0)} placeholder="0"/>
+                        <input type="number" min="0" style={{...inp,borderColor:art.omaggio>0?ALERT_LINE:undefined}} value={art.omaggio||''} onChange={e => updateArt(ki, ai, 'omaggio', parseInt(e.target.value)||0)} placeholder="0"/>
                       </div>
                     )}
                     <div>
@@ -524,11 +524,11 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
                   </div>
                   {pricingMode === 'singolo' && discountMode === 'articolo' && (
                     <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
-                      <DiscountFields type={art.discountType} value={art.discountValue} accent={CLAY} accentBg="rgba(196,98,58,0.17)"
+                      <DiscountFields type={art.discountType} value={art.discountValue} accent={CLAY} accentBg={ALERT}
                         onChange={(f, v) => updateArt(ki, ai, f, v)} compact/>
                       {artLineDiscount(art) > 0 && (
                         <div style={{ marginTop: 8, fontSize: 11, color: MUTED }}>
-                          € {artLineBase(art).toFixed(2)} <span style={{ color: '#ff8585' }}>− € {artLineDiscount(art).toFixed(2)}</span> = € {(artLineBase(art) - artLineDiscount(art)).toFixed(2)}
+                          € {artLineBase(art).toFixed(2)} <span style={{ color: ALERT }}>− € {artLineDiscount(art).toFixed(2)}</span> = € {(artLineBase(art) - artLineDiscount(art)).toFixed(2)}
                         </div>
                       )}
                     </div>
@@ -554,8 +554,8 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
       {/* ── STEP 3 ── Taglie (opzionale) */}
       {step === 3 && (
         <div>
-          <div style={{ ...s.card, background: 'rgba(196,98,58,0.06)', border: `1px solid rgba(196,98,58,0.21)`, marginBottom: 16 }}>
-            <div style={{ fontSize: 11, color: CLAY_TEXT, letterSpacing: 1 }}>Opzionale — inserisci le taglie solo se il cliente le ha già indicate. Puoi procedere senza compilarle.</div>
+          <div style={{ ...s.card, marginBottom: 16 }}>
+            <div style={{ fontSize: 13, color: MUTED }}>Opzionale — inserisci le taglie solo se il cliente le ha già indicate. Puoi procedere senza compilarle.</div>
           </div>
           {kits.map((kit, ki) => kit.articles.map((art, ai) => {
             const adT = ADULT_SIZES.reduce((s, sz) => s + (art.sizes.adult?.[sz] || 0), 0)
@@ -565,7 +565,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
               <div key={`${ki}-${ai}`} style={{ ...s.card, marginBottom: 20 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <span style={{ background: 'rgba(26,39,68,0.9)', color: GOLD, padding: '5px 14px', fontSize: 11, letterSpacing: 2, borderRadius: 2, border: `1px solid ${BORDER}` }}>{art.sp || '—'}</span>
+                    <span style={{ background: INK, color: GOLD, padding: '5px 14px', fontSize: 11, letterSpacing: 2, borderRadius: 2, border: `1px solid ${BORDER}` }}>{art.sp || '—'}</span>
                     <div>
                       <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: CREAM }}>{art.description}</div>
                       <div style={{ fontSize: 11, color: CLAY_TEXT, marginTop: 2 }}>{art.color}</div>
@@ -648,7 +648,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
               const st = stageOf(negotiation)
               const terms = paymentTermsLines(negotiation, total)
               return (
-                <div style={{ marginTop: 16, padding: '16px 18px', border: `1px solid ${BORDER}`, borderRadius: 8, background: 'rgba(255,255,255,0.03)' }}>
+                <div style={{ marginTop: 16, padding: '16px 18px', border: `1px solid ${BORDER}`, borderRadius: 8, background: SURFACE_2 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
                     <div style={{ fontSize: 11, letterSpacing: 2, color: GOLD }}>TRATTATIVA · <span style={{ color: st.color }}>{st.label.toUpperCase()}</span></div>
                     {onSaveNegotiation && <button style={{ ...btnGoldStyle, padding: '6px 14px', fontSize: 11 }} onClick={() => setNegOpen(true)}>Modifica</button>}
@@ -665,7 +665,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
             {negOpen && <NegotiationModal quote={{ ...editOrder, negotiation }} onClose={() => setNegOpen(false)}
               onSave={async (n) => { const ok = await onSaveNegotiation(editOrder.id, n); if (ok !== false) setNegotiation(n); return ok }}/>}
             {saveError && (
-              <div style={{ marginTop: 12, padding: '10px 16px', background: 'rgba(239,68,68,0.14)', border: '1px solid rgba(239,68,68,0.39)', borderRadius: 6, color: '#ff8585', fontSize: 12 }}>{saveError}</div>
+              <div style={{ marginTop: 12, padding: '10px 16px', background: ALERT_SOFT, border: `1px solid ${ALERT_LINE}`, borderRadius: 6, color: ALERT, fontSize: 12 }}>{saveError}</div>
             )}
           </div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'space-between', marginTop: 8 }}>

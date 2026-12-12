@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, STATUS_COLORS, GREEN, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, STATUS_COLORS, GREEN, CLAY_TEXT, GREEN_TEXT, LINE, LINE_STRONG, RAISED, SUCCESS_LINE, statusLabel } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { daysUntilDelivery, paymentSummary, orderTotal, isConfirmed } from '../utils/helpers.js'
 import { buildTodo } from '../lib/todo.js'
@@ -122,8 +122,8 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
             {todo.length > TODO_VISIBLE && (
               <button onClick={() => setShowAll(v => !v)} style={{
                 width: '100%', minHeight: 44, background: 'none', border: `1px solid ${BORDER}`, borderRadius: 10,
-                color: GOLD, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', cursor: 'pointer',
-                fontFamily: "'Josefin Sans', sans-serif", WebkitTapHighlightColor: 'transparent',
+                color: GOLD, fontSize: 13, cursor: 'pointer',
+                fontFamily: "'Inter', sans-serif", WebkitTapHighlightColor: 'transparent',
               }}>{showAll ? 'Mostra meno' : `Mostra tutte (${todo.length})`}</button>
             )}
           </>
@@ -139,11 +139,11 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
             .map(([status, count], i) => (
               <div key={status} onClick={() => onGoToOrders(status)} style={{
                 display: 'flex', alignItems: 'center', gap: 12, minHeight: 52, padding: '0 16px',
-                borderTop: i ? '1px solid rgba(255,255,255,0.08)' : 'none',
+                borderTop: i ? `1px solid ${LINE}` : 'none',
                 cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
               }}>
                 <span style={{ width: 10, height: 10, borderRadius: 5, background: STATUS_COLORS[status].solid, flexShrink: 0 }}/>
-                <span style={{ flex: 1, fontSize: 15, letterSpacing: 1, color: CREAM, textTransform: 'uppercase' }}>{status}</span>
+                <span style={{ flex: 1, fontSize: 15, color: CREAM }}>{statusLabel(status)}</span>
                 <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, color: CREAM, lineHeight: 1 }}>{count}</span>
                 <span style={{ fontSize: 20, color: MUTED }}>›</span>
               </div>
@@ -178,14 +178,14 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
 
           {/* Dettaglio per cliente — espandibile */}
           {showPaymentDetail && pendingClients.length > 0 && (
-            <div style={{ borderTop: `1px solid rgba(184,150,90,0.21)` }}>
+            <div style={{ borderTop: `1px solid ${LINE_STRONG}` }}>
               {pendingClients.map(([clientName, data]) => (
                 <div
                   key={clientName}
                   onClick={() => onSelectOrder(data.order)}
                   style={{
                     padding: '12px 16px',
-                    borderBottom: `1px solid rgba(255,255,255,0.06)`,
+                    borderBottom: `1px solid ${LINE}`,
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -211,7 +211,7 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
           {/* Residuo non pianificato */}
           {totalResidual > 0 && (
             <>
-              <div style={{ height: 1, background: `rgba(184,150,90,0.17)` }} />
+              <div style={{ height: 1, background: `${RAISED}` }} />
               <div style={{ padding: '16px' }}>
                 <div style={{ fontSize: 13, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Residuo non pianificato</div>
                 <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: CLAY_TEXT }}>{fmt(totalResidual)}</div>
@@ -230,7 +230,7 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
             return (
               <div key={o.id} onClick={() => onSelectOrder(o)} style={{
                 background: SURFACE,
-                border: `1px solid rgba(74,158,110,0.33)`,
+                border: `1px solid ${SUCCESS_LINE}`,
                 borderRadius: 10,
                 padding: '14px 16px',
                 marginBottom: 10,
@@ -272,7 +272,7 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                   <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: CREAM, flex: 1, marginRight: 10 }}>{o.client}</div>
-                  <span style={{ ...badgeStyle(o.status), fontSize: 12, letterSpacing: 1, padding: "4px 10px" }}>{o.status}</span>
+                  <span style={badgeStyle(o.status)}>{statusLabel(o.status)}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 15, color: MUTED }}>{o.id}</span>

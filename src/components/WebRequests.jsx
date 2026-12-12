@@ -1,6 +1,6 @@
 import { askConfirm } from './ConfirmDialog.jsx'
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, SURFACE_2, BRASS, SUCCESS, STEEL, LINE_STRONG, ALERT, ALERT_LINE, ALERT_SOFT } from '../tokens.js'
 import { btnGoldStyle } from '../tokens.js'
 import { fetchContactRequests, setContactRequestStatus } from '../lib/dataService.js'
 import { syncWebLeadToProspectFinder, webLeadSyncMessage } from '../lib/prospectFinder.js'
@@ -23,7 +23,7 @@ const fmtDate = (iso) => new Date(iso).toLocaleString('it-IT', {
 
 const chip = (color, bg, border) => ({
   display:'inline-block', padding:'2px 8px', borderRadius:2, fontSize:pfs(9), letterSpacing:1.2,
-  color, background:bg, border:`1px solid ${border}`, textTransform:'uppercase',
+  color, background:bg, border:`1px solid ${border}`,
 })
 
 // Un prospect gia' esistente per la stessa persona o lo stesso club: meglio
@@ -43,16 +43,16 @@ function RequestCard({ r, prospects, busy, mobile, onConvert, onArchive, onResto
   const text   = open || !long ? r.message : r.message.slice(0, 220).trimEnd() + '…'
 
   return (
-    <div style={{ padding: mobile ? '14px 14px' : '16px 22px', background:'rgba(255,255,255,0.05)', border:`1px solid ${r.status === 'nuova' ? 'rgba(184,150,90,0.59)' : BORDER}`, borderRadius:10 }}>
+    <div style={{ padding: mobile ? '14px 14px' : '16px 22px', background:SURFACE_2, border:`1px solid ${r.status === 'nuova' ? LINE_STRONG : BORDER}`, borderRadius:10 }}>
       <div style={{ display:'flex', justifyContent:'space-between', gap:12, flexWrap:'wrap', alignItems:'flex-start' }}>
         <div style={{ minWidth:0, flex:'1 1 240px' }}>
           <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
             <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: pfs(mobile ? 18 : 20), color:CREAM }}>
               {r.name}{r.club ? <span style={{ color:MUTED }}>{'  ·  '}{r.club}</span> : null}
             </span>
-            {r.status === 'nuova'      && <span style={chip(GOLD, 'rgba(184,150,90,0.21)', 'rgba(184,150,90,0.45)')}>nuova</span>}
-            {r.status === 'convertita' && <span style={chip(GREEN, 'rgba(74,158,110,0.21)', 'rgba(74,158,110,0.45)')}>in pipeline</span>}
-            {r.status === 'archiviata' && <span style={chip(MUTED, 'rgba(138,154,181,0.17)', 'rgba(138,154,181,0.39)')}>archiviata</span>}
+            {r.status === 'nuova'      && <span style={chip(GOLD, BRASS, BRASS)}>nuova</span>}
+            {r.status === 'convertita' && <span style={chip(GREEN, SUCCESS, SUCCESS)}>in pipeline</span>}
+            {r.status === 'archiviata' && <span style={chip(MUTED, STEEL, STEEL)}>archiviata</span>}
           </div>
           <div style={{ fontSize:pfs(11), color:MUTED, marginTop:5, display:'flex', gap:10, flexWrap:'wrap' }}>
             <span>{fmtDate(r.created_at)}</span>
@@ -70,7 +70,7 @@ function RequestCard({ r, prospects, busy, mobile, onConvert, onArchive, onResto
                 Converti in prospect
               </button>
               <button disabled={busy} onClick={() => onArchive(r)}
-                style={{ padding:'6px 14px', fontSize:pfs(9), letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:`1px solid ${BORDER}`, color:MUTED, textTransform:'uppercase' }}>
+                style={{ padding:'6px 14px', fontSize:pfs(9), cursor:'pointer', borderRadius:3, background:'transparent', border:`1px solid ${BORDER}`, color:MUTED,}}>
                 Archivia
               </button>
             </>
@@ -82,7 +82,7 @@ function RequestCard({ r, prospects, busy, mobile, onConvert, onArchive, onResto
           )}
           {r.status === 'archiviata' && (
             <button disabled={busy} onClick={() => onRestore(r)}
-              style={{ padding:'6px 14px', fontSize:pfs(9), letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:`1px solid ${BORDER}`, color:MUTED, textTransform:'uppercase' }}>
+              style={{ padding:'6px 14px', fontSize:pfs(9), cursor:'pointer', borderRadius:3, background:'transparent', border:`1px solid ${BORDER}`, color:MUTED,}}>
               Rimetti tra le nuove
             </button>
           )}
@@ -91,7 +91,7 @@ function RequestCard({ r, prospects, busy, mobile, onConvert, onArchive, onResto
 
       <div style={{ fontSize:pfs(13), color:CREAM, lineHeight:1.6, marginTop:12, whiteSpace:'pre-line', opacity:0.92 }}>{text}</div>
       {long && (
-        <button onClick={() => setOpen(o => !o)} style={{ background:'none', border:'none', color:GOLD, fontSize:pfs(10), letterSpacing:1.5, cursor:'pointer', padding:'6px 0 0', textTransform:'uppercase' }}>
+        <button onClick={() => setOpen(o => !o)} style={{ background:'none', border:'none', color:GOLD, fontSize:pfs(10), cursor:'pointer', padding:'6px 0 0',}}>
           {open ? 'Riduci' : 'Leggi tutto'}
         </button>
       )}
@@ -175,7 +175,7 @@ export default function WebRequests({ prospects, onUpsert, onAddActivity, onOpen
           style={{ background:'none', border:'none', padding:0, cursor:'pointer', display:'flex', alignItems:'center', gap:10 }}>
           <span style={{ fontSize:pfs(11), letterSpacing:2, color:GOLD, textTransform:'uppercase' }}>Richieste dal sito</span>
           {nuove.length > 0 && (
-            <span style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, background:CLAY, color:'#fff', fontSize:pfs(11), fontWeight:700, display:'inline-flex', alignItems:'center', justifyContent:'center' }}>
+            <span style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, background:ALERT_SOFT, color:ALERT, border:`1px solid ${ALERT_LINE}`, fontSize:pfs(11), fontWeight:700, display:'inline-flex', alignItems:'center', justifyContent:'center' }}>
               {nuove.length}
             </span>
           )}
@@ -183,7 +183,7 @@ export default function WebRequests({ prospects, onUpsert, onAddActivity, onOpen
         </button>
         {expanded && (
           <button onClick={() => setShowAll(v => !v)}
-            style={{ background:'none', border:'none', color:MUTED, fontSize:pfs(10), letterSpacing:1.5, cursor:'pointer', textTransform:'uppercase' }}>
+            style={{ background:'none', border:'none', color:MUTED, fontSize:pfs(10), cursor:'pointer',}}>
             {showAll ? 'Solo nuove' : `Archivio (${requests.length})`}
           </button>
         )}

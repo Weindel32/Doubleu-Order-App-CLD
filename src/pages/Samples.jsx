@@ -1,6 +1,6 @@
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, SURFACE_2, BRASS, ALERT_LINE, OVERLAY } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
 import SampleModal, { emptyShipment, shipmentToForm } from '../components/SampleModal.jsx'
@@ -137,7 +137,7 @@ export default function Samples({
             <button key={f.k} onClick={() => setFilter(f.k)}
               style={{ padding: '6px 13px', borderRadius: 3, fontSize: 11, letterSpacing: 1.5, cursor: 'pointer',
                 border: `1px solid ${filter === f.k ? GOLD : BORDER}`,
-                background: filter === f.k ? 'rgba(184,150,90,0.17)' : 'transparent',
+                background: filter === f.k ? RAISED : 'transparent',
                 color: filter === f.k ? GOLD : MUTED }}>
               {f.label}
             </button>
@@ -172,7 +172,7 @@ export default function Samples({
             const followUp = needsFollowUp(sh)
             return (
             <div key={sh.id} className="du-card"
-              style={{ padding: '24px 30px', background: 'rgba(255,255,255,0.05)',
+              style={{ padding: '24px 30px', background: SURFACE_2,
                 border: `1px solid ${BORDER}`, borderLeft: `3px solid ${GOLD}`, borderRadius: 10,
                 display: 'flex', alignItems: 'center', gap: 36, flexWrap: 'wrap' }}>
 
@@ -184,10 +184,10 @@ export default function Samples({
                     {recipientLabel(sh, clients, prospects)}
                   </span>
                   {sh.prospect_id && (
-                    <span style={{ fontSize: 11, letterSpacing: 1.5, color: '#8fbcf0' }}>PROSPECT</span>
+                    <span style={{ fontSize: 11, letterSpacing: 1.5, color: MUTED }}>PROSPECT</span>
                   )}
                   {shipmentNeedsRevision(sh) && (
-                    <span style={{ fontSize: 11, letterSpacing: 1, color: '#f0d47e' }}>✎ DA RIVEDERE</span>
+                    <span style={{ fontSize: 11, letterSpacing: 1, color: BRASS }}>✎ DA RIVEDERE</span>
                   )}
                 </div>
 
@@ -207,7 +207,7 @@ export default function Samples({
                     sh.contact_name, sh.carrier,
                   ].filter(Boolean).join('  ·  ')}
                   {foreignCountryLabel(sh, clients, prospects) && (
-                    <span style={{ color: '#8fbcf0' }}>
+                    <span style={{ color: MUTED }}>
                       {'  ·  '}{foreignCountryLabel(sh, clients, prospects)}
                     </span>
                   )}
@@ -247,7 +247,7 @@ export default function Samples({
                 {/* Rientro completo in un clic; i rientri parziali si segnano
                     articolo per articolo dentro l'invio. */}
                 {onMarkReturned && returnPending(sh) && (
-                  <button style={{ padding: '7px 14px', fontSize: 11, letterSpacing: 1.5, cursor: 'pointer', borderRadius: 3, textTransform: 'uppercase',
+                  <button style={{ padding: '7px 14px', fontSize: 11, cursor: 'pointer', borderRadius: 3,
                     background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN_TEXT }}
                     onClick={async () => {
                       const n = (sh.items || []).length
@@ -268,7 +268,7 @@ export default function Samples({
                 </button>
                 <button disabled={deleting}
                   style={{ padding: '7px 16px', fontSize: 11, letterSpacing: 1.5, cursor: 'pointer', borderRadius: 3,
-                    background: 'transparent', border: '1px solid rgba(196,98,58,0.45)', color: CLAY_TEXT }}
+                    background: 'transparent', border: `1px solid ${ALERT_LINE}`, color: CLAY_TEXT }}
                   onClick={() => handleDelete(sh)}>
                   Elimina
                 </button>
@@ -280,10 +280,10 @@ export default function Samples({
 
       {/* Modal */}
       {form && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', zIndex: 600,
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: OVERLAY, zIndex: 600,
           display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '32px 20px', overflowY: 'auto' }}
           onClick={() => setForm(null)}>
-          <div style={{ background: '#1e2d50', border: `1px solid ${BORDER}`, borderRadius: 14, width: '100%', maxWidth: 900 }}
+          <div style={{ background: RAISED, border: `1px solid ${BORDER}`, borderRadius: 14, width: '100%', maxWidth: 900 }}
             onClick={e => e.stopPropagation()}>
             <SampleModal form={form} setForm={setForm} clients={clients} prospects={prospects} orders={orders}
               onSave={handleSave} onCancel={() => setForm(null)} saving={saving}

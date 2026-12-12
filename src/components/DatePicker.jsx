@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, BORDER } from '../tokens.js'
+import { GOLD, MUTED, CREAM, BORDER, RAISED, INK } from '../tokens.js'
 import { s } from '../tokens.js'
 import { pfs } from '../lib/viewport.js'
 
@@ -66,7 +66,7 @@ export default function DatePicker({ value, onChange, label, placeholder = 'Sele
         <span style={{ color: GOLD, fontSize: pfs(14) }}>📅</span>
       </div>
       {open && (
-        <div style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, marginTop: 4, background: '#1e2d50',
+        <div style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, marginTop: 4, background: RAISED,
           border: `1px solid ${BORDER}`, borderRadius: 10, padding: 16, width: 280, maxWidth: 'calc(100vw - 32px)',
           boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -80,7 +80,7 @@ export default function DatePicker({ value, onChange, label, placeholder = 'Sele
             {years.map(y => (
               <button key={y} onClick={() => setViewYear(y)}
                 style={{ padding: '3px 10px', borderRadius: 3, border: `1px solid ${y === viewYear ? GOLD : BORDER}`,
-                  background: y === viewYear ? 'rgba(184,150,90,0.28)' : 'transparent',
+                  background: y === viewYear ? RAISED : 'transparent',
                   color: y === viewYear ? GOLD : MUTED, cursor: 'pointer', fontSize: pfs(10) }}>{y}</button>
             ))}
           </div>
@@ -96,8 +96,8 @@ export default function DatePicker({ value, onChange, label, placeholder = 'Sele
               return (
                 <button key={day} onClick={() => selectDay(day)}
                   style={{ padding: '6px 2px', borderRadius: 4, border: 'none', cursor: 'pointer', textAlign: 'center', fontSize: pfs(12),
-                    fontWeight: isSel ? 700 : 400, background: isSel ? GOLD : isTod ? 'rgba(184,150,90,0.21)' : 'transparent',
-                    color: isSel ? '#1a2744' : isTod ? GOLD : CREAM }}>{day}</button>
+                    fontWeight: isSel ? 700 : 400, background: isSel ? GOLD : isTod ? RAISED : 'transparent',
+                    color: isSel ? INK : isTod ? GOLD : CREAM }}>{day}</button>
               )
             })}
           </div>

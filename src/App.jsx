@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { isPhoneViewport } from './lib/viewport.js'
 import MobileApp from './mobile/MobileApp.jsx'
 import { saveProspectActivity, removeProspectActivity, retireOpenSteps } from './lib/prospectActivities.js'
-import { GOLD, MUTED, BORDER, CLAY, CLAY_TEXT } from './tokens.js'
+import { GOLD, MUTED, BORDER, CLAY, CLAY_TEXT, ALERT_SOFT, ALERT_LINE, INK, CREAM, SIDEBAR_ACTIVE } from './tokens.js'
 import { s } from './tokens.js'
 import Dashboard from './pages/Dashboard.jsx'
 import Orders    from './pages/Orders.jsx'
@@ -54,7 +54,7 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
     { key: 'prospects',  label: 'Prospects',          icon: 'prospects' },
     { key: 'samples',    label: 'Campionature',       icon: 'samples',   badge: sampleCount > 0 ? sampleCount : null },
     { key: 'analytics',  label: 'Analytics',          icon: 'analytics' },
-    { key: 'newQuote',   label: '+ Nuovo Preventivo', icon: 'plus', accent: CLAY },
+    { key: 'newQuote',   label: '+ Nuovo Preventivo', icon: 'plus' },
     { key: 'new',        label: '+ Nuovo Ordine',     icon: 'plus' },
   ]
 
@@ -72,7 +72,7 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
             <span style={{ opacity: 0.9, color: item.accent || undefined, display: 'inline-flex' }}><NavIcon name={item.icon}/></span>
             <span style={{ flex: 1, color: item.accent && view !== item.key ? item.accent : undefined }}>{item.label}</span>
             {item.badge && (
-              <span style={{ background: item.badgeColor || CLAY, color: 'white', borderRadius: '50%', width: 18, height: 18, fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <span style={{ background: SIDEBAR_ACTIVE, color: CREAM, borderRadius: '50%', width: 18, height: 18, fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 {item.badge}
               </span>
             )}
@@ -83,10 +83,10 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
         <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>BUILD</div>
         <div style={{ fontSize: 11, color: GOLD, marginTop: 4 }}>v{__APP_VERSION__} · Supabase</div>
         <ReloadButton/>
-        <button onClick={onChangePassword} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 4, color: MUTED, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
+        <button onClick={onChangePassword} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 4, color: MUTED, fontSize: 11, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>
           Cambia password
         </button>
-        <button onClick={onLogout} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'rgba(196,98,58,0.14)', border: `1px solid rgba(196,98,58,0.39)`, borderRadius: 4, color: CLAY_TEXT, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
+        <button onClick={onLogout} style={{ marginTop: 8, width: '100%', padding: '8px', background: 'transparent', border: `1px solid ${ALERT_LINE}`, borderRadius: 4, color: CLAY_TEXT, fontSize: 11, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>
           Esci
         </button>
       </div>
@@ -437,7 +437,7 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <div style={{ minHeight: '100vh', background: '#1a2744', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ minHeight: '100vh', background: INK, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: GOLD, letterSpacing: 6, marginBottom: 16 }}>DOUBLEU</div>
           <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED }}>CARICAMENTO...</div>

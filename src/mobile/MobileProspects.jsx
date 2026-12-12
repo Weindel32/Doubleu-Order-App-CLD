@@ -1,6 +1,6 @@
 import { askConfirm } from '../components/ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, LINE_STRONG, RAISED, SUCCESS_LINE, SUCCESS_SOFT, ALERT_LINE, ALERT_SOFT, SURFACE_2 } from '../tokens.js'
 import ProspectActivities, { ActivitySummary } from '../components/ProspectActivities.jsx'
 import { fmtDay } from '../lib/activities.js'
 import WebRequests from '../components/WebRequests.jsx'
@@ -9,37 +9,37 @@ import { ChannelOptions, channelLabel } from '../utils/channels.jsx'
 
 // ─── Config (allineata alla pagina desktop) ──────────────────────
 const STAGE_CFG = {
-  contatto:     { color: MUTED,     border: 'rgba(138,154,181,0.39)',  bg: 'rgba(138,154,181,0.17)' },
-  sample:       { color: '#8fbcf0', border: 'rgba(90,130,184,0.45)',  bg: 'rgba(90,130,184,0.21)'  },
-  negoziazione: { color: GOLD,      border: 'rgba(184,150,90,0.45)',  bg: 'rgba(184,150,90,0.21)'  },
-  won:          { color: GREEN_TEXT,     border: 'rgba(74,158,110,0.45)',  bg: 'rgba(74,158,110,0.21)'  },
-  lost:         { color: CLAY_TEXT,      border: 'rgba(196,98,58,0.39)',    bg: 'rgba(196,98,58,0.17)'   },
+  contatto:     { color: MUTED,     border: LINE_STRONG,  bg: RAISED },
+  sample:       { color: MUTED, border: LINE_STRONG,  bg: RAISED  },
+  negoziazione: { color: GOLD,      border: LINE_STRONG,  bg: RAISED  },
+  won:          { color: GREEN_TEXT,     border: SUCCESS_LINE,  bg: SUCCESS_SOFT  },
+  lost:         { color: CLAY_TEXT,      border: ALERT_LINE,    bg: ALERT_SOFT   },
 }
 const STAGES = ['contatto','sample','negoziazione','won','lost']
 
 const CT_CFG = {
-  cliente:     { color: GOLD,     border: 'rgba(184,150,90,0.39)',  bg: 'rgba(184,150,90,0.21)'  },
-  ambassador:  { color: '#8fbcf0',border: 'rgba(90,130,184,0.45)', bg: 'rgba(90,130,184,0.21)'  },
-  segnalatore: { color: GREEN_TEXT,    border: 'rgba(74,158,110,0.39)',  bg: 'rgba(74,158,110,0.21)'  },
+  cliente:     { color: GOLD,     border: LINE_STRONG,  bg: RAISED  },
+  ambassador:  { color: MUTED,border: LINE_STRONG, bg: RAISED  },
+  segnalatore: { color: GREEN_TEXT,    border: SUCCESS_LINE,  bg: SUCCESS_SOFT  },
 }
 const CT_LABELS = { cliente:'cliente', ambassador:'ambassador', segnalatore:'referral' }
 
 const fmt = n => '€ ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 
 // ─── UI helpers ───────────────────────────────────────────────────
-const labelStyle = { fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 6, display: 'block' }
+const labelStyle = { fontSize: 12, color: MUTED, marginBottom: 6, display: 'block' }
 
 const inputStyle = {
   width: '100%', boxSizing: 'border-box',
-  background: 'rgba(255,255,255,0.06)', border: `1px solid ${BORDER}`,
+  background: SURFACE_2, border: `1px solid ${BORDER}`,
   borderRadius: 6, padding: '12px 14px',
   color: CREAM, fontSize: 16, letterSpacing: 0.3,
-  outline: 'none', fontFamily: "'Josefin Sans', sans-serif", colorScheme: 'dark',
+  outline: 'none', fontFamily: "'Inter', sans-serif", colorScheme: 'dark',
 }
 
 function Chip({ cfg, children }) {
   return (
-    <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize: 12, letterSpacing:1.5, textTransform:'uppercase', background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.border}` }}>
+    <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize: 12, background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.border}` }}>
       {children}
     </span>
   )
@@ -49,9 +49,9 @@ function BtnGold({ children, onClick, disabled, flex }) {
   return (
     <button onClick={onClick} disabled={disabled} style={{
       flex: flex || 'none', padding: '13px', borderRadius: 6,
-      background: disabled ? 'rgba(184,150,90,0.39)' : GOLD,
-      border: 'none', color: NAVY, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase',
-      cursor: disabled ? 'default' : 'pointer', fontFamily: "'Josefin Sans', sans-serif", fontWeight: 600,
+      background: disabled ? RAISED : GOLD,
+      border: 'none', color: NAVY, fontSize: 13,
+      cursor: disabled ? 'default' : 'pointer', fontFamily: "'Inter', sans-serif", fontWeight: 600,
       WebkitTapHighlightColor: 'transparent',
     }}>{children}</button>
   )
@@ -62,11 +62,11 @@ function BtnGhost({ children, onClick, flex, danger, solid }) {
     <button onClick={onClick} style={{
       flex: flex || 'none', padding: '13px', borderRadius: 6,
       background: solid ? GOLD : 'transparent',
-      border: solid ? 'none' : `1px solid ${danger ? 'rgba(196,98,58,0.45)' : BORDER}`,
+      border: solid ? 'none' : `1px solid ${danger ? ALERT_LINE : BORDER}`,
       color: solid ? NAVY : (danger ? CLAY : MUTED),
-      fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase',
+      fontSize: 13,
       fontWeight: solid ? 600 : 400,
-      cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif",
+      cursor: 'pointer', fontFamily: "'Inter', sans-serif",
       WebkitTapHighlightColor: 'transparent',
     }}>{children}</button>
   )
@@ -259,8 +259,8 @@ function ProspectDetail({ prospect: p, prospects, onBack, onSelectProspect, onUp
     <div style={{ padding: '0 16px', paddingBottom: 'calc(40px + env(safe-area-inset-bottom))' }}>
       <button onClick={onBack} style={{
         background: 'none', border: 'none', color: GOLD, cursor: 'pointer', padding: '20px 0 10px',
-        display: 'flex', alignItems: 'center', gap: 6, fontFamily: "'Josefin Sans', sans-serif",
-        fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', WebkitTapHighlightColor: 'transparent',
+        display: 'flex', alignItems: 'center', gap: 6, fontFamily: "'Inter', sans-serif",
+        fontSize: 13, WebkitTapHighlightColor: 'transparent',
       }}>‹ Prospects</button>
 
       <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, color: CREAM, lineHeight: 1.2, marginBottom: 8 }}>
@@ -285,7 +285,7 @@ function ProspectDetail({ prospect: p, prospects, onBack, onSelectProspect, onUp
                   padding: '9px 13px', borderRadius: 5, border: `1px solid ${active ? c.border : BORDER}`,
                   background: active ? c.bg : 'transparent', color: active ? c.color : MUTED,
                   cursor: 'pointer', fontSize: 12, letterSpacing: 1.5, fontWeight: active ? 700 : 400,
-                  fontFamily: "'Josefin Sans', sans-serif", WebkitTapHighlightColor: 'transparent',
+                  fontFamily: "'Inter', sans-serif", WebkitTapHighlightColor: 'transparent',
                 }}>{st}</button>
               )
             })}
@@ -304,7 +304,7 @@ function ProspectDetail({ prospect: p, prospects, onBack, onSelectProspect, onUp
           ) : referred.map(c => (
             <div key={c.id} onClick={() => onSelectProspect(c.id)} style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10,
-              padding: '11px 12px', background: 'rgba(255,255,255,0.05)', borderRadius: 6,
+              padding: '11px 12px', background: SURFACE_2, borderRadius: 6,
               border: `1px solid ${BORDER}`, marginBottom: 8, cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
             }}>
               <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: CREAM }}>{c.name}</span>
@@ -351,7 +351,7 @@ function ProspectDetail({ prospect: p, prospects, onBack, onSelectProspect, onUp
       {/* Prospect Finder — solo club: se si ferma, lo invii come
           ibernato così non lo ricontatta in automatico */}
       {!isRete && (
-        <div style={{ background: 'rgba(184,150,90,0.13)', border: `1px solid ${GOLD}`, borderRadius: 10, padding: 16, marginBottom: 14 }}>
+        <div style={{ background: RAISED, border: `1px solid ${GOLD}`, borderRadius: 10, padding: 16, marginBottom: 14 }}>
           <div style={{ fontSize: 12, letterSpacing: 2, color: GOLD, textTransform: 'uppercase', marginBottom: 12 }}>Prospect Finder</div>
           {p.hibernated_at ? (
             <>
@@ -447,13 +447,13 @@ export default function MobileProspects({ prospects, onUpsert, onAddActivity, on
         onOpenProspect={id => { setTab('club'); setSelectedId(id) }}/>
 
       {/* Segmented control */}
-      <div style={{ display: 'flex', background: 'rgba(255,255,255,0.06)', border: `1px solid ${BORDER}`, borderRadius: 8, padding: 3, marginBottom: 16 }}>
+      <div style={{ display: 'flex', background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 8, padding: 3, marginBottom: 16 }}>
         {[{ k:'club', label:`Club (${allClubs.filter(p => !p.hibernated_at).length})` }, { k:'rete', label:`Ambassador / Referral (${rete.length})` }].map(t => (
           <button key={t.k} onClick={() => { setTab(t.k); setShowForm(false) }} style={{
             flex: 1, padding: '10px 6px', borderRadius: 6, border: 'none',
-            background: tab === t.k ? 'rgba(184,150,90,0.25)' : 'transparent',
-            color: tab === t.k ? GOLD : MUTED, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase',
-            cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif", fontWeight: tab === t.k ? 700 : 400,
+            background: tab === t.k ? RAISED : 'transparent',
+            color: tab === t.k ? GOLD : MUTED, fontSize: 12,
+            cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontWeight: tab === t.k ? 700 : 400,
             WebkitTapHighlightColor: 'transparent',
           }}>{t.label}</button>
         ))}
@@ -467,19 +467,19 @@ export default function MobileProspects({ prospects, onUpsert, onAddActivity, on
           </div>
           {!isRete && hibCount > 0 && (
             <button onClick={() => setShowHib(v => !v)} style={{
-              background: showHib ? 'rgba(184,150,90,0.25)' : 'transparent',
+              background: showHib ? RAISED : 'transparent',
               border: `1px solid ${showHib ? GOLD : BORDER}`, borderRadius: 5,
-              color: showHib ? GOLD : MUTED, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase',
-              padding: '5px 10px', cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif",
+              color: showHib ? GOLD : MUTED, fontSize: 12,
+              padding: '5px 10px', cursor: 'pointer', fontFamily: "'Inter', sans-serif",
               WebkitTapHighlightColor: 'transparent',
             }}>{showHib ? 'Torna alla pipeline' : `Ibernati (${hibCount})`}</button>
           )}
         </div>
         {!showForm && (
           <button onClick={() => setShowForm(true)} style={{
-            background: 'rgba(184,150,90,0.17)', border: `1px solid ${GOLD}`, borderRadius: 6,
-            color: GOLD, fontSize: 12, letterSpacing: 1.5, textTransform: 'uppercase', padding: '8px 14px', minHeight: 44,
-            cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif", WebkitTapHighlightColor: 'transparent',
+            background: RAISED, border: `1px solid ${GOLD}`, borderRadius: 6,
+            color: GOLD, fontSize: 12, padding: '8px 14px', minHeight: 44,
+            cursor: 'pointer', fontFamily: "'Inter', sans-serif", WebkitTapHighlightColor: 'transparent',
           }}>+ Nuovo</button>
         )}
       </div>

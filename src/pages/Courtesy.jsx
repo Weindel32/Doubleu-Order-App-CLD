@@ -7,7 +7,7 @@ import { useEffect } from 'react'
 
 const C = { bg: '#f6f2ea', ink: '#111d38', muted: '#5f6a80', faint: '#9aa3b5', gold: '#8c6d3a', line: '#e4dccd' }
 const serif = "'Cormorant Garamond', serif"
-const sans  = "'Josefin Sans', sans-serif"
+const sans  = "'Inter', sans-serif"
 
 export default function Courtesy({ onStaff }) {
   useEffect(() => {

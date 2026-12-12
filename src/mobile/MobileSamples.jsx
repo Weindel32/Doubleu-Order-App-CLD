@@ -1,6 +1,6 @@
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, CATEGORIES, WHITE, CLAY_TEXT, GREEN_TEXT } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, CATEGORIES, WHITE, CLAY_TEXT, GREEN_TEXT, SURFACE_2, RAISED, BRASS, ALERT_LINE, INK } from '../tokens.js'
 import {
   PURPOSES, PURPOSE_LABELS, alwaysReturned, OUTCOMES, OUTCOME_LABELS, OUTCOME_CFG,
   fmtDate, euro, todayISO, addDaysISO, samplePieces, sampleCostValue,
@@ -13,12 +13,12 @@ import { shareOrDownload } from '../lib/sizesPdf.js'
 import DatePicker from '../components/DatePicker.jsx'
 
 const inputStyle = {
-  width: '100%', background: 'rgba(255,255,255,0.1)', border: `1px solid ${BORDER}`,
+  width: '100%', background: SURFACE_2, border: `1px solid ${BORDER}`,
   borderRadius: 8, padding: '12px 14px', color: CREAM, fontSize: 17,
-  outline: 'none', fontFamily: "'Josefin Sans', sans-serif", colorScheme: 'dark',
+  outline: 'none', fontFamily: "'Inter', sans-serif", colorScheme: 'dark',
 }
-const labelStyle = { fontSize: 13, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 6, display: 'block' }
-const cardStyle  = { background: 'rgba(255,255,255,0.05)', border: `1px solid ${BORDER}`, borderRadius: 12, padding: 16 }
+const labelStyle = { fontSize: 13, color: MUTED, marginBottom: 6, display: 'block' }
+const cardStyle  = { background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 16 }
 
 const EMPTY_ITEM = () => ({
   sp: '', description: '', category: '', color: '', size: '', quantity: 1,
@@ -202,8 +202,8 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, paddingBottom: 14, borderBottom: `1px solid ${BORDER}` }}>
               <div onClick={toggleGift}
                 style={{ width: 44, height: 24, borderRadius: 12, position: 'relative', flexShrink: 0, cursor: 'pointer',
-                  background: isOmaggio ? CLAY : 'rgba(255,255,255,0.17)' }}>
-                <div style={{ position: 'absolute', top: 3, left: isOmaggio ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: 'white', transition: 'left 0.2s' }}/>
+                  background: isOmaggio ? BRASS : RAISED }}>
+                <div style={{ position: 'absolute', top: 3, left: isOmaggio ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
               </div>
               <div>
                 <div style={{ fontSize: 16, color: isOmaggio ? CLAY : MUTED }}>
@@ -219,8 +219,8 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
               <div onClick={() => { if (!forcedRet && !isOmaggio) set('return_required', !form.return_required) }}
                 style={{ width: 44, height: 24, borderRadius: 12, position: 'relative', flexShrink: 0,
                   cursor: forcedRet ? 'not-allowed' : 'pointer', opacity: forcedRet ? 0.6 : 1,
-                  background: mustReturn ? GREEN : 'rgba(255,255,255,0.17)' }}>
-                <div style={{ position: 'absolute', top: 3, left: mustReturn ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: 'white', transition: 'left 0.2s' }}/>
+                  background: mustReturn ? GREEN : RAISED }}>
+                <div style={{ position: 'absolute', top: 3, left: mustReturn ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
               </div>
               <span style={{ fontSize: 16, color: mustReturn ? GREEN : MUTED }}>
                 {mustReturn ? 'Da restituire' : 'A fondo perduto'}
@@ -286,10 +286,10 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                         <>
                           <input style={{ ...inputStyle, marginTop: 8 }} placeholder="Nota sul feedback…"
                             value={it.outcome_note || ''} onChange={e => setItem(i, 'outcome_note', e.target.value)}/>
-                          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 15, color: it.revision_requested ? '#f0d47e' : MUTED }}>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 15, color: it.revision_requested ? BRASS : MUTED }}>
                             <input type="checkbox" checked={!!it.revision_requested}
                               onChange={e => setItem(i, 'revision_requested', e.target.checked)}
-                              style={{ accentColor: '#f0d47e' }}/>
+                              style={{ accentColor: BRASS }}/>
                             Richiede modifiche prima di riproporlo
                           </label>
                         </>
@@ -328,9 +328,9 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
 
           <button onClick={handleSave} disabled={saving || !canSave}
             style={{ width: '100%', padding: '15px', borderRadius: 8, border: 'none', marginTop: 4,
-              background: canSave ? CLAY : 'rgba(255,255,255,0.1)',
-              color: canSave ? WHITE : MUTED, fontSize: 15, letterSpacing: 1.5, textTransform: 'uppercase',
-              fontWeight: 600, cursor: canSave ? 'pointer' : 'not-allowed', fontFamily: "'Josefin Sans', sans-serif" }}>
+              background: canSave ? BRASS : SURFACE_2,
+              color: canSave ? INK : MUTED, fontSize: 15,
+              fontWeight: 600, cursor: canSave ? 'pointer' : 'not-allowed', fontFamily: "'Inter', sans-serif" }}>
             {saving ? 'Salvataggio…' : 'Salva invio'}
           </button>
         </div>
@@ -350,7 +350,7 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
         </div>
         <button onClick={() => setForm(emptyForm())}
           style={{ background: 'transparent', border: `1px solid ${GOLD}`, borderRadius: 8, color: GOLD,
-            fontSize: 13, letterSpacing: 1.5, padding: '9px 14px', minHeight: 44, cursor: 'pointer', fontFamily: "'Josefin Sans', sans-serif" }}>
+            fontSize: 13, letterSpacing: 1.5, padding: '9px 14px', minHeight: 44, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>
           + Invio
         </button>
       </div>
@@ -362,9 +362,9 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
         {FILTERS.map(f => (
           <button key={f.k} onClick={() => setFilter(f.k)}
             style={{ padding: '7px 14px', minHeight: 44, borderRadius: 22, whiteSpace: 'nowrap', flexShrink: 0, cursor: 'pointer',
-              fontSize: 15, letterSpacing: 1, fontFamily: "'Josefin Sans', sans-serif",
+              fontSize: 15, letterSpacing: 1, fontFamily: "'Inter', sans-serif",
               border: `1px solid ${filter === f.k ? GOLD : BORDER}`,
-              background: filter === f.k ? 'rgba(184,150,90,0.21)' : 'transparent',
+              background: filter === f.k ? RAISED : 'transparent',
               color: filter === f.k ? GOLD : MUTED }}>
             {f.label}
           </button>
@@ -394,7 +394,7 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                       <div style={{ fontSize: 16, color: MUTED, marginTop: 4 }}>
                         {fmtDate(sh.shipped_date)}{sh.delivery_date ? ` → ${fmtDate(sh.delivery_date)}` : ''} · {samplePieces(sh)} pz
                         {foreignCountryLabel(sh, clients, prospects) && (
-                          <span style={{ color: '#8fbcf0' }}> · {foreignCountryLabel(sh, clients, prospects)}</span>
+                          <span style={{ color: MUTED }}> · {foreignCountryLabel(sh, clients, prospects)}</span>
                         )}
                       </div>
                     </div>
@@ -420,7 +420,7 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                         <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                           <span style={{ fontSize: 16, color: MUTED }}>{label || '—'}</span>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
-                            {it.revision_requested && <span style={{ fontSize: 16, color: '#f0d47e' }} title="Richiede modifiche">✎</span>}
+                            {it.revision_requested && <span style={{ fontSize: 16, color: BRASS }} title="Richiede modifiche">✎</span>}
                             <OutcomeBadge outcome={itemOutcome(it)}/>
                           </div>
                         </div>
@@ -452,7 +452,7 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                                 return (
                                   <button key={o} onClick={() => onItemOutcome(it.id, o)}
                                     style={{ padding: '6px 12px', borderRadius: 6, cursor: 'pointer', fontSize: 15, letterSpacing: 0.5,
-                                      fontFamily: "'Josefin Sans', sans-serif",
+                                      fontFamily: "'Inter', sans-serif",
                                       border: `1px solid ${active ? c.border : BORDER}`,
                                       background: active ? c.bg : 'transparent',
                                       color: active ? c.color : MUTED }}>
@@ -472,7 +472,7 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                         const openPDF = (l) => buildSamplePdf(sh, clients, prospects, l)
                           .then(b => shareOrDownload(b, samplePdfName(sh, clients, prospects, l))).catch(e => { console.error('Bolla campioni:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })
                         const btn = { padding: '11px', borderRadius: 8, cursor: 'pointer', fontSize: 15, letterSpacing: 1.5,
-                          background: 'transparent', border: `1px solid ${GOLD}`, color: GOLD, fontFamily: "'Josefin Sans', sans-serif" }
+                          background: 'transparent', border: `1px solid ${GOLD}`, color: GOLD, fontFamily: "'Inter', sans-serif" }
                         return (
                           <div style={{ display: 'flex', gap: 8, flex: '1 1 100%' }}>
                             <button style={{ ...btn, flex: 1 }} onClick={() => openPDF(lang)}>Bolla Campioni</button>
@@ -486,18 +486,18 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                       {returnPending(sh) && (
                         <button onClick={() => onMarkReturned(sh.id, todayISO())}
                           style={{ flex: 1, padding: '11px', borderRadius: 8, cursor: 'pointer', fontSize: 15, letterSpacing: 1.5,
-                            background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN_TEXT, fontFamily: "'Josefin Sans', sans-serif" }}>
+                            background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN_TEXT, fontFamily: "'Inter', sans-serif" }}>
                           Segna rientrato
                         </button>
                       )}
                       <button onClick={() => setForm(toEditForm(sh))}
                         style={{ flex: 1, padding: '11px', borderRadius: 8, cursor: 'pointer', fontSize: 15, letterSpacing: 1.5,
-                          background: 'transparent', border: `1px solid ${GOLD}`, color: GOLD, fontFamily: "'Josefin Sans', sans-serif" }}>
+                          background: 'transparent', border: `1px solid ${GOLD}`, color: GOLD, fontFamily: "'Inter', sans-serif" }}>
                         Modifica
                       </button>
                       <button onClick={() => handleDelete(sh)}
                         style={{ padding: '11px 16px', borderRadius: 8, cursor: 'pointer', fontSize: 15, letterSpacing: 1.5,
-                          background: 'transparent', border: '1px solid rgba(196,98,58,0.45)', color: CLAY_TEXT, fontFamily: "'Josefin Sans', sans-serif" }}>
+                          background: 'transparent', border: `1px solid ${ALERT_LINE}`, color: CLAY_TEXT, fontFamily: "'Inter', sans-serif" }}>
                         Elimina
                       </button>
                     </div>
