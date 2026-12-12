@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order App — Ordini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B1120}
+a{color:#C9A86A;text-decoration:none}a:hover{color:#E2C68E}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;color:#C9CFDB;font-size:13.5px}
+.nav a:hover{background:#243150;color:#EDE8DF}
+.row:hover{background:#121B2F}
+</style>
+</head>
+<body>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;background:#0B1120;color:#EDE8DF;font-family:Inter,system-ui,sans-serif;font-size:14px">
+
+<aside style="flex:1 1 232px;max-width:248px;box-sizing:border-box;padding:28px 16px;margin:12px;border:1px solid rgba(237,232,223,.08);border-radius:16px;display:flex;flex-direction:column;gap:28px;background:#1C2740">
+<div style="padding:0 12px">
+<div style="font-family:'Cormorant Garamond',serif;font-size:24px;letter-spacing:.32em;font-weight:500">DOUBLEU</div>
+<div style="font-size:11px;letter-spacing:.14em;color:#A3ACBF;margin-top:4px">ORDER APP</div>
+</div>
+<nav class="nav" style="display:flex;flex-direction:column;gap:2px">
+<div style="font-size:11px;letter-spacing:.12em;color:#A3ACBF;padding:0 12px 8px">OPERATIVO</div>
+<a href="Dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+<a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Preventivi<span class="num" style="margin-left:auto;font-size:12px;color:#EDE8DF">2</span></a>
+<a href="#" style="background:#2B3859;color:#EDE8DF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EDE8DF" stroke-width="1.6" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l2-4h14l2 4M9 11h6"/></svg>Ordini<span class="num" style="margin-left:auto;font-size:12px;color:#EDE8DF">3</span></a>
+<a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 3l4 3 4-3 5 4-3 3v11H6V10L3 7z"/></svg>Campionature<span class="num" style="margin-left:auto;font-size:12px;color:#EDE8DF">1</span></a>
+<div style="font-size:11px;letter-spacing:.12em;color:#A3ACBF;padding:20px 12px 8px">RELAZIONI</div>
+<a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg>Clienti</a>
+<a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg>Prospect</a>
+<a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</a>
+</nav>
+<div style="margin-top:auto;display:flex;align-items:center;gap:12px;padding:12px;border-top:1px solid rgba(237,232,223,.07)">
+<div style="width:32px;height:32px;border-radius:50%;background:#0E1628;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:16px;color:#EDE8DF">M</div>
+<div style="flex:1"><div style="font-size:13px">Marco</div><div style="font-size:12px;color:#A3ACBF">Account e impostazioni</div></div>
+</div>
+</aside>
+
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px clamp(20px,4vw,56px) 56px">
+<div style="max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
+
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div>
+<div class="num" style="font-size:12px;letter-spacing:.12em;color:#8A93A6">30 ORDINI · € 60.443 CONFERMATI</div>
+<h1 style="margin:6px 0 0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:48px;line-height:1.05">Ordini</h1>
+</div>
+<div style="display:flex;gap:10px">
+<button style="height:40px;padding:0 16px;border-radius:10px;background:transparent;border:1px solid rgba(237,232,223,.14);color:#EDE8DF;font:500 13px Inter,sans-serif">Esporta CSV</button>
+<button style="height:40px;padding:0 18px;border-radius:10px;background:#C9A86A;border:0;color:#0B1120;font:600 13px Inter,sans-serif">Nuovo ordine</button>
+</div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+<div role="tablist" aria-label="Stato ordine" style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:#0E1628;border:1px solid rgba(237,232,223,.08)">
+<button role="tab" aria-selected="true" style="height:32px;padding:0 14px;border-radius:7px;border:0;background:#1A2540;color:#EDE8DF;font:500 13px Inter,sans-serif">Tutti <span class="num" style="color:#8A93A6">30</span></button>
+<button role="tab" style="height:32px;padding:0 14px;border-radius:7px;border:0;background:none;color:#A7AFBF;font:500 13px Inter,sans-serif">Confermati</button>
+<button role="tab" style="height:32px;padding:0 14px;border-radius:7px;border:0;background:none;color:#A7AFBF;font:500 13px Inter,sans-serif">In produzione</button>
+<button role="tab" style="height:32px;padding:0 14px;border-radius:7px;border:0;background:none;color:#A7AFBF;font:500 13px Inter,sans-serif">Consegnati</button>
+<button role="tab" style="height:32px;padding:0 14px;border-radius:7px;border:0;background:none;color:#A7AFBF;font:500 13px Inter,sans-serif">Da incassare</button>
+<button role="tab" style="height:32px;padding:0 14px;border-radius:7px;border:0;background:none;color:#A7AFBF;font:500 13px Inter,sans-serif">Altri ▾</button>
+</div>
+<label style="flex:0 1 300px;display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:10px;background:#111A2E;border:1px solid rgba(237,232,223,.08);color:#8A93A6">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input aria-label="Cerca ordini" placeholder="Cliente o codice" style="flex:1;background:none;border:0;outline:0;color:#EDE8DF;font:13px Inter,sans-serif">
+</label>
+</div>
+
+<div style="overflow-x:auto;border:1px solid rgba(237,232,223,.08);border-radius:14px;background:#0E1628">
+<table style="width:100%;min-width:900px;border-collapse:collapse">
+<thead>
+<tr style="font-size:11.5px;letter-spacing:.1em;color:#8A93A6;text-align:left">
+<th style="padding:16px 20px;font-weight:500">CLIENTE</th>
+<th style="padding:16px 12px;font-weight:500">STATO</th>
+<th style="padding:16px 12px;font-weight:500">CONSEGNA</th>
+<th style="padding:16px 12px;font-weight:500;text-align:right">TOTALE</th>
+<th style="padding:16px 12px;font-weight:500;width:190px">INCASSATO</th>
+<th style="padding:16px 20px;width:40px"><span style="position:absolute;left:-9999px">Azioni</span></th>
+</tr>
+</thead>
+<tbody>
+
+<tr class="row" style="border-top:1px solid rgba(237,232,223,.07)">
+<td style="padding:18px 20px">
+<div style="font-size:15px;font-weight:500">SNAUWAERT S.R.L.</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1632 · 18/11/2026</div>
+</td>
+<td style="padding:18px 12px">
+<span style="display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:13px;border:1px solid rgba(237,232,223,.12);font-size:12.5px;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:#C9A86A"></span>Confermato</span>
+</td>
+<td style="padding:18px 12px">
+<div class="num" style="font-size:13.5px;color:#EDE8DF">17/12/2026</div>
+<div style="font-size:12px;color:#8A93A6;margin-top:3px">tra 5 giorni</div>
+</td>
+<td class="num" style="padding:18px 12px;text-align:right;font-family:'Cormorant Garamond',serif;font-size:20px">€ 442,00</td>
+<td style="padding:18px 12px">
+<div style="height:4px;border-radius:2px;background:#1A2540;overflow:hidden"><div style="height:100%;width:0%;background:#C9A86A"></div></div>
+<div class="num" style="font-size:12px;color:#A7AFBF;margin-top:7px">Saldo € 442 da incassare</div>
+</td>
+<td style="padding:18px 20px;text-align:right">
+<button aria-label="Azioni ordine" style="width:34px;height:34px;border-radius:8px;background:none;border:1px solid rgba(237,232,223,.1);color:#A7AFBF;font-size:16px;line-height:1">⋯</button>
+</td>
+</tr>
+
+<tr class="row" style="border-top:1px solid rgba(237,232,223,.07)">
+<td style="padding:18px 20px">
+<div style="font-size:15px;font-weight:500">Sporting Stelle Del Sud</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1631 · 18/11/2026</div>
+</td>
+<td style="padding:18px 12px">
+<span style="display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:13px;border:1px solid rgba(237,232,223,.12);font-size:12.5px;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:#C9A86A"></span>Confermato</span>
+</td>
+<td style="padding:18px 12px">
+<div class="num" style="font-size:13.5px;color:#EDE8DF">17/12/2026</div>
+<div style="font-size:12px;color:#8A93A6;margin-top:3px">tra 5 giorni</div>
+</td>
+<td class="num" style="padding:18px 12px;text-align:right;font-family:'Cormorant Garamond',serif;font-size:20px">€ 88,50</td>
+<td style="padding:18px 12px">
+<div style="height:4px;border-radius:2px;background:#1A2540;overflow:hidden"><div style="height:100%;width:0%;background:#C9A86A"></div></div>
+<div class="num" style="font-size:12px;color:#A7AFBF;margin-top:7px">Saldo € 89 da incassare</div>
+</td>
+<td style="padding:18px 20px;text-align:right">
+<button aria-label="Azioni ordine" style="width:34px;height:34px;border-radius:8px;background:none;border:1px solid rgba(237,232,223,.1);color:#A7AFBF;font-size:16px;line-height:1">⋯</button>
+</td>
+</tr>
+
+<tr class="row" style="border-top:1px solid rgba(237,232,223,.07)">
+<td style="padding:18px 20px">
+<div style="font-size:15px;font-weight:500">Tennis Eco Village</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1629 · 05/11/2026</div>
+</td>
+<td style="padding:18px 12px">
+<span style="display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:13px;border:1px solid rgba(237,232,223,.12);font-size:12.5px;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:#C9A86A"></span>Confermato</span>
+</td>
+<td style="padding:18px 12px">
+<div class="num" style="font-size:13.5px;color:#EDE8DF">25/01/2027</div>
+<div style="font-size:12px;color:#8A93A6;margin-top:3px">tra 44 giorni</div>
+</td>
+<td class="num" style="padding:18px 12px;text-align:right;font-family:'Cormorant Garamond',serif;font-size:20px">€ 3.900,00</td>
+<td style="padding:18px 12px">
+<div style="height:4px;border-radius:2px;background:#1A2540;overflow:hidden"><div style="height:100%;width:50%;background:#C9A86A"></div></div>
+<div class="num" style="font-size:12px;color:#A7AFBF;margin-top:7px">€ 1.950 di € 3.900</div>
+</td>
+<td style="padding:18px 20px;text-align:right">
+<button aria-label="Azioni ordine" style="width:34px;height:34px;border-radius:8px;background:none;border:1px solid rgba(237,232,223,.1);color:#A7AFBF;font-size:16px;line-height:1">⋯</button>
+</td>
+</tr>
+
+<tr class="row" style="border-top:1px solid rgba(237,232,223,.07)">
+<td style="padding:18px 20px">
+<div style="font-size:15px;font-weight:500">Fiori Tennis Center</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1627 · 03/11/2026</div>
+</td>
+<td style="padding:18px 12px">
+<span style="display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:13px;border:1px solid rgba(237,232,223,.12);font-size:12.5px;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:#6E7DA0"></span>In produzione</span>
+</td>
+<td style="padding:18px 12px">
+<div class="num" style="font-size:13.5px;color:#A7AFBF">Da fissare</div>
+<div style="font-size:12px;color:#8A93A6;margin-top:3px">—</div>
+</td>
+<td class="num" style="padding:18px 12px;text-align:right;font-family:'Cormorant Garamond',serif;font-size:20px">€ 7.068,00</td>
+<td style="padding:18px 12px">
+<div style="height:4px;border-radius:2px;background:#1A2540;overflow:hidden"><div style="height:100%;width:60%;background:#C9A86A"></div></div>
+<div class="num" style="font-size:12px;color:#A7AFBF;margin-top:7px">€ 4.241 di € 7.068</div>
+</td>
+<td style="padding:18px 20px;text-align:right">
+<button aria-label="Azioni ordine" style="width:34px;height:34px;border-radius:8px;background:none;border:1px solid rgba(237,232,223,.1);color:#A7AFBF;font-size:16px;line-height:1">⋯</button>
+</td>
+</tr>
+
+<tr class="row" style="border-top:1px solid rgba(237,232,223,.07)">
+<td style="padding:18px 20px">
+<div style="font-size:15px;font-weight:500">Sporting Stelle Del Sud</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1625 · 05/10/2026</div>
+</td>
+<td style="padding:18px 12px">
+<span style="display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:13px;border:1px solid rgba(237,232,223,.12);font-size:12.5px;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:#E08A5E"></span>Consegna parziale</span>
+</td>
+<td style="padding:18px 12px">
+<div class="num" style="font-size:13.5px;color:#E08A5E">30/11/2026</div>
+<div style="font-size:12px;color:#8A93A6;margin-top:3px">in ritardo di 12 gg</div>
+</td>
+<td class="num" style="padding:18px 12px;text-align:right;font-family:'Cormorant Garamond',serif;font-size:20px">€ 15.270,00</td>
+<td style="padding:18px 12px">
+<div style="height:4px;border-radius:2px;background:#1A2540;overflow:hidden"><div style="height:100%;width:50%;background:#C9A86A"></div></div>
+<div class="num" style="font-size:12px;color:#A7AFBF;margin-top:7px">€ 7.635 di € 15.270</div>
+</td>
+<td style="padding:18px 20px;text-align:right">
+<button aria-label="Azioni ordine" style="width:34px;height:34px;border-radius:8px;background:none;border:1px solid rgba(237,232,223,.1);color:#A7AFBF;font-size:16px;line-height:1">⋯</button>
+</td>
+</tr>
+
+<tr class="row" style="border-top:1px solid rgba(237,232,223,.07)">
+<td style="padding:18px 20px">
+<div style="font-size:15px;font-weight:500">Sporting Stelle Del Sud</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1624 · 02/10/2026</div>
+</td>
+<td style="padding:18px 12px">
+<span style="display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:13px;border:1px solid rgba(237,232,223,.12);font-size:12.5px;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:#7FBF9A"></span>Consegnato</span>
+</td>
+<td style="padding:18px 12px">
+<div class="num" style="font-size:13.5px;color:#A7AFBF">23/10/2026</div>
+<div style="font-size:12px;color:#8A93A6;margin-top:3px">consegnato</div>
+</td>
+<td class="num" style="padding:18px 12px;text-align:right;font-family:'Cormorant Garamond',serif;font-size:20px">€ 177,00</td>
+<td style="padding:18px 12px">
+<div style="height:4px;border-radius:2px;background:#1A2540;overflow:hidden"><div style="height:100%;width:100%;background:#C9A86A"></div></div>
+<div class="num" style="font-size:12px;color:#A7AFBF;margin-top:7px">Saldato</div>
+</td>
+<td style="padding:18px 20px;text-align:right">
+<button aria-label="Azioni ordine" style="width:34px;height:34px;border-radius:8px;background:none;border:1px solid rgba(237,232,223,.1);color:#A7AFBF;font-size:16px;line-height:1">⋯</button>
+</td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+</div>
+</main>
+</div>
+</body>
+</html>

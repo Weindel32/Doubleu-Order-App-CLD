@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order App — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B1120}
+a{color:#C9A86A;text-decoration:none}a:hover{color:#E2C68E}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;color:#C9CFDB;font-size:13.5px}
+.nav a:hover{background:#243150;color:#EDE8DF}
+.row:hover{background:#121B2F}
+</style>
+</head>
+<body>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;background:#0B1120;color:#EDE8DF;font-family:Inter,system-ui,sans-serif;font-size:14px">
+
+<aside style="flex: 1 1 232px; max-width: 248px; box-sizing: border-box; padding: 28px 16px; margin: 12px; border: 1px solid rgba(237,232,223,.08); border-radius: 16px; display: flex; flex-direction: column; gap: 28px; background-color: #1C2740">
+<div style="padding:0 12px">
+<div style="font-family:'Cormorant Garamond',serif;font-size:24px;letter-spacing:.32em;font-weight:500">DOUBLEU</div>
+<div style="font-size:11px;letter-spacing:.14em;color:#A3ACBF;margin-top:4px">ORDER APP</div>
+</div>
+<nav class="nav" style="display:flex;flex-direction:column;gap:2px">
+<div style="font-size:11px;letter-spacing:.12em;color:#A3ACBF;padding:0 12px 8px">OPERATIVO</div>
+<a href="#" style="background:#2B3859;color:#EDE8DF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EDE8DF" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>Dashboard</a>
+<a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h5"></path></svg>Preventivi<span class="num" style="margin-left:auto;font-size:12px;color:#EDE8DF">2</span></a>
+<a href="Ordini.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l2-4h14l2 4M9 11h6"></path></svg>Ordini<span class="num" style="margin-left:auto;font-size:12px;color:#EDE8DF">3</span></a>
+<a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 3l4 3 4-3 5 4-3 3v11H6V10L3 7z"></path></svg>Campionature<span class="num" style="margin-left:auto;font-size:12px;color:#EDE8DF">1</span></a>
+<div style="font-size:11px;letter-spacing:.12em;color:#A3ACBF;padding:20px 12px 8px">RELAZIONI</div>
+<a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>Clienti</a>
+<a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r=".8"></circle></svg>Prospect</a>
+<a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Analytics</a>
+</nav>
+<div style="margin-top:auto;display:flex;align-items:center;gap:12px;padding:12px;border-top:1px solid rgba(237,232,223,.07)">
+<div style="width:32px;height:32px;border-radius:50%;background:#0E1628;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:16px;color:#EDE8DF">M</div>
+<div style="flex:1"><div style="font-size:13px">Marco</div><div style="font-size:12px;color:#A3ACBF">Account e impostazioni</div></div>
+</div>
+</aside>
+
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px clamp(20px,4vw,56px) 56px">
+<div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:36px">
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+<label style="flex:0 1 420px;display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:10px;background:#111A2E;border:1px solid rgba(237,232,223,.08);color:#8A93A6;font-size:13px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<input aria-label="Cerca" placeholder="Cerca cliente, ordine, prospect…" style="flex:1;background:none;border:0;outline:0;color:#EDE8DF;font:inherit">
+<span style="font-size:11px;border:1px solid rgba(237,232,223,.15);border-radius:5px;padding:2px 6px">⌘K</span>
+</label>
+<div style="display:flex;gap:10px">
+<button style="height:40px;padding:0 16px;border-radius:10px;background:transparent;border:1px solid rgba(237,232,223,.14);color:#EDE8DF;font:500 13px Inter,sans-serif">Nuovo preventivo</button>
+<button style="height:40px;padding:0 18px;border-radius:10px;background:#C9A86A;border:0;color:#0B1120;font:600 13px Inter,sans-serif">Nuovo ordine</button>
+</div>
+</div>
+
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div>
+<div style="font-size:12px;letter-spacing:.12em;color:#8A93A6">SABATO 12 DICEMBRE 2026</div>
+<h1 style="margin:6px 0 0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:48px;line-height:1.05">Buonasera, Marco</h1>
+</div>
+<div style="font-size:14px;color:#A7AFBF">6 attività richiedono attenzione · <span style="color:#E08A5E">1 in ritardo</span></div>
+</header>
+
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border:1px solid rgba(237,232,223,.08);border-radius:14px;background:#0E1628">
+<div style="padding:26px 28px;border-right:1px solid rgba(237,232,223,.07)">
+<div style="font-size:12px;letter-spacing:.1em;color:#8A93A6">FATTURATO 2026</div>
+<div class="num" style="font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1.1;margin-top:10px">€ 34.755</div>
+<div style="font-size:12.5px;color:#8A93A6;margin-top:6px"><span style="color:#7FBF9A">▲ 35%</span> vs 2025 · netto IVA € 29.947</div>
+</div>
+<div style="padding:26px 28px;border-right:1px solid rgba(237,232,223,.07)">
+<div style="font-size:12px;letter-spacing:.1em;color:#8A93A6">DA INCASSARE</div>
+<div class="num" style="font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1.1;margin-top:10px">€ 12.501</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:6px">€ 10.551 attesi · € 1.950 da pianificare</div>
+</div>
+<div style="padding:26px 28px;border-right:1px solid rgba(237,232,223,.07)">
+<div style="font-size:12px;letter-spacing:.1em;color:#8A93A6">ORDINI CONFERMATI</div>
+<div class="num" style="font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1.1;margin-top:10px">29</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:6px">€ 60.443 · 1 in produzione</div>
+</div>
+<div style="padding:26px 28px">
+<div style="font-size:12px;letter-spacing:.1em;color:#8A93A6">PREVENTIVI APERTI</div>
+<div class="num" style="font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1.1;margin-top:10px">5</div>
+<div style="font-size:12.5px;color:#8A93A6;margin-top:6px">2 fermi da oltre 10 giorni</div>
+</div>
+</section>
+
+<section style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+<div style="flex:999 1 560px;min-width:0">
+<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px">
+<h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:26px">Da fare</h2>
+<a href="#" style="font-size:13px">Vedi tutto</a>
+</div>
+<div style="border-top:1px solid rgba(237,232,223,.08)">
+
+<div class="row" style="display:grid;grid-template-columns:132px minmax(0,1fr) 150px;gap:16px;align-items:center;padding:16px 12px;border-bottom:1px solid rgba(237,232,223,.07)">
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.06em;color:#A7AFBF"><span style="width:7px;height:7px;border-radius:50%;background:#E08A5E"></span>CONSEGNA</div>
+<div style="min-width:0">
+<div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sporting Stelle Del Sud</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1625 · 590 pz · consegna parziale</div>
+</div>
+<div style="text-align:right">
+<div class="num" style="font-size:13px;font-weight:500;color:#E08A5E">In ritardo di 12 gg</div>
+<div class="num" style="font-size:12px;color:#8A93A6;margin-top:3px">prevista 30/11</div>
+</div>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:132px minmax(0,1fr) 150px;gap:16px;align-items:center;padding:16px 12px;border-bottom:1px solid rgba(237,232,223,.07)">
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.06em;color:#A7AFBF"><span style="width:7px;height:7px;border-radius:50%;background:#C9A86A"></span>CONSEGNA</div>
+<div style="min-width:0">
+<div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">SNAUWAERT S.R.L.</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1632 · 26 pz · confermato</div>
+</div>
+<div style="text-align:right">
+<div class="num" style="font-size:13px;font-weight:500;color:#EDE8DF">Tra 5 giorni</div>
+<div class="num" style="font-size:12px;color:#8A93A6;margin-top:3px">17/12/2026</div>
+</div>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:132px minmax(0,1fr) 150px;gap:16px;align-items:center;padding:16px 12px;border-bottom:1px solid rgba(237,232,223,.07)">
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.06em;color:#A7AFBF"><span style="width:7px;height:7px;border-radius:50%;background:#C9A86A"></span>CONSEGNA</div>
+<div style="min-width:0">
+<div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sporting Stelle Del Sud</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1631 · 15 pz · confermato</div>
+</div>
+<div style="text-align:right">
+<div class="num" style="font-size:13px;font-weight:500;color:#EDE8DF">Tra 5 giorni</div>
+<div class="num" style="font-size:12px;color:#8A93A6;margin-top:3px">17/12/2026</div>
+</div>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:132px minmax(0,1fr) 150px;gap:16px;align-items:center;padding:16px 12px;border-bottom:1px solid rgba(237,232,223,.07)">
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.06em;color:#A7AFBF"><span style="width:7px;height:7px;border-radius:50%;background:#E08A5E"></span>RESO</div>
+<div style="min-width:0">
+<div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Fiori Tennis Center</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">Campionatura inviata il 19/11</div>
+</div>
+<div style="text-align:right">
+<div class="num" style="font-size:13px;font-weight:500;color:#E08A5E">Scaduto da 14 gg</div>
+<div class="num" style="font-size:12px;color:#8A93A6;margin-top:3px">rientro previsto 28/11</div>
+</div>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:132px minmax(0,1fr) 150px;gap:16px;align-items:center;padding:16px 12px;border-bottom:1px solid rgba(237,232,223,.07)">
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.06em;color:#A7AFBF"><span style="width:7px;height:7px;border-radius:50%;background:#6E7DA0"></span>PREVENTIVO</div>
+<div style="min-width:0">
+<div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Tennis Eco Village</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1630 · inviato 05/11</div>
+</div>
+<div style="text-align:right">
+<div class="num" style="font-size:13px;font-weight:500;color:#EDE8DF">Fermo da 37 gg</div>
+<div class="num" style="font-size:12px;color:#8A93A6;margin-top:3px">da sollecitare</div>
+</div>
+</div>
+
+<div class="row" style="display:grid;grid-template-columns:132px minmax(0,1fr) 150px;gap:16px;align-items:center;padding:16px 12px;border-bottom:1px solid rgba(237,232,223,.07)">
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.06em;color:#A7AFBF"><span style="width:7px;height:7px;border-radius:50%;background:#6E7DA0"></span>PREVENTIVO</div>
+<div style="min-width:0">
+<div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">CT Acquaviva</div>
+<div class="num" style="font-size:12.5px;color:#8A93A6;margin-top:3px">DU-2026-1633 · in trattativa</div>
+</div>
+<div style="text-align:right">
+<div class="num" style="font-size:13px;font-weight:500;color:#EDE8DF">Fermo da 12 gg</div>
+<div class="num" style="font-size:12px;color:#8A93A6;margin-top:3px">da sollecitare</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<aside style="flex:1 1 300px;display:flex;flex-direction:column;gap:20px">
+<div style="border:1px solid rgba(237,232,223,.08);border-radius:14px;padding:22px 24px;background:#0E1628">
+<div style="font-size:12px;letter-spacing:.1em;color:#8A93A6">INCASSI</div>
+<div class="num" style="font-family:'Cormorant Garamond',serif;font-size:32px;margin-top:8px">€ 31.680 <span style="font-family:Inter,sans-serif;font-size:13px;color:#8A93A6">incassato</span></div>
+<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin:16px 0 12px;background:#1A2540">
+<div style="width:75%;background:#C9A86A"></div><div style="width:25%;background:#6E7DA0"></div>
+</div>
+<div class="num" style="display:flex;justify-content:space-between;font-size:12.5px;color:#A7AFBF"><span><span style="color:#C9A86A">●</span> Incassato</span><span><span style="color:#6E7DA0">●</span> Atteso € 10.551</span></div>
+</div>
+<div style="border:1px solid rgba(237,232,223,.08);border-radius:14px;padding:22px 24px;background:#0E1628;display:flex;flex-direction:column;gap:14px">
+<div style="font-size:12px;letter-spacing:.1em;color:#8A93A6">PIPELINE</div>
+<div class="num" style="display:flex;justify-content:space-between"><span style="color:#A7AFBF">Preventivi aperti</span><span>5</span></div>
+<div class="num" style="display:flex;justify-content:space-between"><span style="color:#A7AFBF">Confermati</span><span>29</span></div>
+<div class="num" style="display:flex;justify-content:space-between"><span style="color:#A7AFBF">In produzione</span><span>1</span></div>
+<div class="num" style="display:flex;justify-content:space-between"><span style="color:#A7AFBF">Campionature fuori</span><span>1</span></div>
+</div>
+</aside>
+</section>
+
+</div>
+</main>
+</div>
+</body>
+</html>
