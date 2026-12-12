@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import { CREAM, MUTED, FAINT, RAISED, ALERT, LINE_SOFT, LINE_STRONG, ICON_BORDER, SIDEBAR_HOVER, SANS } from '../tokens.js'
+import { CREAM, MUTED, FAINT, RAISED, ALERT, LINE_SOFT, LINE_STRONG, ICON_BORDER, SIDEBAR_HOVER, SANS, btnStyle } from '../tokens.js'
 
 // Menu «⋯» di una riga di tabella (DESIGN §5): bottone 34×34, voci in
 // sans 13px, le azioni distruttive in ALERT e in fondo, separate.
 // items: { label, onClick, danger } oppure { section } per un separatore
 // con titolo (titolo vuoto = solo linea).
-export default function RowMenu({ items, label = 'Altre azioni' }) {
+export default function RowMenu({ items, label = 'Altre azioni', buttonLabel, size = 34 }) {
   const [open, setOpen] = useState(false)
   const [pos, setPos] = useState(null)
   const ref = useRef(null)
@@ -36,10 +36,15 @@ export default function RowMenu({ items, label = 'Altre azioni' }) {
   }
   return (
     <div ref={ref} style={{ position: 'relative' }}>
+      {buttonLabel ? (
+        // Variante con testo (es. "Scarica PDF"): bottone secondario che apre lo stesso menu.
+        <button aria-haspopup="menu" aria-expanded={open} onClick={toggle} ref={btnRef} style={{ ...btnStyle(false), background: open ? RAISED : 'transparent' }}>{buttonLabel}</button>
+      ) : (
       <button aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open} onClick={toggle} ref={btnRef} style={{
-        width: 34, height: 34, borderRadius: 8, fontSize: 16, lineHeight: 1, padding: 0,
+        width: size, height: size, borderRadius: size > 34 ? 10 : 8, fontSize: 16, lineHeight: 1, padding: 0,
         border: `1px solid ${open ? LINE_STRONG : ICON_BORDER}`, background: open ? RAISED : 'transparent', color: open ? CREAM : MUTED,
       }}>⋯</button>
+      )}
       {open && pos && (
         <div role="menu" style={{
           position: 'fixed', ...pos, zIndex: 500, minWidth: 210, padding: 6, boxSizing: 'border-box',
@@ -48,9 +53,9 @@ export default function RowMenu({ items, label = 'Altre azioni' }) {
           {items.map((it, i) => it.section !== undefined ? (
             <div key={i} style={{ borderTop: i ? `1px solid ${LINE_SOFT}` : 'none', margin: i ? '6px 0 0' : 0, padding: it.section.trim() ? '10px 12px 4px' : '6px 0 0', fontSize: 11, letterSpacing: '0.12em', color: FAINT, textTransform: 'uppercase' }}>{it.section.trim()}</div>
           ) : (
-            <button key={i} role="menuitem" onClick={() => { setOpen(false); it.onClick() }} title={it.title} style={{
+            <button key={i} role="menuitem" disabled={it.disabled} onClick={() => { setOpen(false); it.onClick() }} title={it.title} style={{
               display: 'block', width: '100%', textAlign: 'left', padding: '9px 12px', fontSize: 13, borderRadius: 8,
-              background: 'transparent', border: 'none', color: it.danger ? ALERT : CREAM, fontFamily: SANS, whiteSpace: 'nowrap',
+              background: 'transparent', border: 'none', color: it.danger ? ALERT : CREAM, fontFamily: SANS, whiteSpace: 'nowrap', opacity: it.disabled ? 0.4 : 1, cursor: it.disabled ? 'default' : 'pointer',
             }}
               onMouseEnter={e => e.currentTarget.style.background = SIDEBAR_HOVER}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>{it.label}</button>

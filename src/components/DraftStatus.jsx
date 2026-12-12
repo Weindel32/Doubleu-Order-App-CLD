@@ -1,4 +1,4 @@
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, RAISED, LINE_STRONG } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, RAISED, LINE_STRONG, FAINT } from '../tokens.js'
 import { btnStyle } from '../tokens.js'
 
 function fmtTime(ts) {
@@ -14,15 +14,15 @@ export function DraftBanner({ pendingDraft, onAccept, onDiscard }) {
   return (
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
-      padding: '14px 20px', marginBottom: 20, borderRadius: 8,
+      padding: '14px 20px', marginBottom: 20, borderRadius: 12,
       background: RAISED, border: `1px solid ${LINE_STRONG}`,
     }}>
-      <div style={{ fontSize: 12, color: CREAM }}>
+      <div style={{ fontSize: 13, color: CREAM }}>
         Trovata una bozza non salvata{club ? ` — ${club}` : ''}, delle {fmtTime(pendingDraft.savedAt)}.
       </div>
       <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
-        <button style={{ ...btnStyle(false), padding: '7px 16px', fontSize: 11 }} onClick={onDiscard}>Scarta</button>
-        <button style={{ ...btnStyle(true), padding: '7px 16px', fontSize: 11 }} onClick={onAccept}>Riprendi bozza</button>
+        <button style={{ ...btnStyle(false), minHeight: 34 }} onClick={onDiscard}>Scarta</button>
+        <button style={{ ...btnStyle(true), minHeight: 34 }} onClick={onAccept}>Riprendi bozza</button>
       </div>
     </div>
   )
@@ -33,10 +33,10 @@ export function DraftBanner({ pendingDraft, onAccept, onDiscard }) {
 export function SaveStatusBadge({ isDirty }) {
   return (
     <div style={{
-      display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, letterSpacing: 1.5,
- color: isDirty ? CREAM : MUTED,
+      display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5,
+      color: isDirty ? CREAM : FAINT,
     }}>
-      <span style={{ width: 6, height: 6, borderRadius: '50%', background: isDirty ? GOLD : GREEN, display: 'inline-block' }} />
+      <span style={{ color: isDirty ? GOLD : GREEN }}>●</span>
       {isDirty ? 'Modifiche da salvare' : 'Salvato'}
     </div>
   )
