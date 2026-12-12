@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import PageHeader from '../components/PageHeader.jsx'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, LOSS_REASONS, CLAY_TEXT, GREEN_TEXT, ALERT, OVERLAY, RAISED, ALERT_SOFT, STEEL, ALERT_LINE, SUCCESS_LINE, SUCCESS_SOFT, LINE_STRONG, LINE, FAINT, SANS } from '../tokens.js'
-import { s, btnStyle, btnGoldStyle, chipStyle } from '../tokens.js'
+import { MUTED, CREAM, BORDER, LOSS_REASONS, ALERT, OVERLAY, RAISED, LINE_STRONG, LINE, LINE_SOFT, FAINT, SANS, SERIF, NUMS, SURFACE, SURFACE_2, ROW_HOVER } from '../tokens.js'
+import { s, btnStyle, chipStyle } from '../tokens.js'
+import RowMenu from '../components/RowMenu.jsx'
 import { orderTotal } from '../utils/helpers.js'
 import { buildQuotePdf, quotePdfName } from '../utils/pdfQuote.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
@@ -9,7 +10,6 @@ import NegotiationModal from '../components/NegotiationModal.jsx'
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import { stageOf } from '../utils/negotiation.js'
 
-const RED = ALERT
 
 // ── Modale: scegli il motivo per cui il preventivo è andato perso ──
 function LostReasonModal({ quote, onConfirm, onClose }) {
@@ -28,12 +28,12 @@ function LostReasonModal({ quote, onConfirm, onClose }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
           {LOSS_REASONS.map(r => (
             <button key={r} onClick={() => setReason(r)} style={{
-              padding: '8px 14px', borderRadius: 4, cursor: 'pointer',
-              fontSize: 11, letterSpacing: 0.5,
-              border: `1px solid ${reason === r ? CLAY : BORDER}`,
-              background: reason === r ? ALERT_SOFT : 'transparent',
-              color: reason === r ? CLAY : MUTED,
-              fontFamily: "'Inter', sans-serif",
+              padding: '8px 14px', borderRadius: 8, cursor: 'pointer',
+              fontSize: 13,
+              border: `1px solid ${reason === r ? LINE_STRONG : BORDER}`,
+              background: reason === r ? SURFACE_2 : 'transparent',
+              color: reason === r ? CREAM : MUTED,
+              fontFamily: SANS,
             }}>{r}</button>
           ))}
         </div>
@@ -118,42 +118,86 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
     .catch(e => { console.error('Preventivo PDF:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })
 
   const thStyle = (col) => ({
-    ...s.th, cursor: 'pointer', userSelect: 'none',
+    ...s.th, padding: '16px 12px', borderBottom: 'none', cursor: 'pointer', userSelect: 'none',
     color: sortBy === col ? CREAM : FAINT,
   })
-
-  const tabStyle = (active, color) => ({
-    padding: '8px 18px', borderRadius: 4, cursor: 'pointer',
-    fontSize: 11, fontWeight: 600,
-    fontFamily: "'Inter', sans-serif",
-    border: `1px solid ${active ? LINE_STRONG : BORDER}`,
-    background: active ? RAISED : 'transparent',
-    color: active ? CREAM : MUTED,
-  })
+  const th = { ...s.th, padding: '16px 12px', borderBottom: 'none' }
+  const td = { padding: '18px 12px', verticalAlign: 'middle', fontVariantNumeric: NUMS }
 
   const isLostTab = tab === 'persi'
   const isStandbyTab = tab === 'standby'
-  const BLUE = STEEL
+  const edit = (o) => { setEditOrder(o); setView('newQuote') }
+  const eur2 = (n) => `${n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`
+
+  // Segmento Attivi / Standby / Persi (DESIGN §5 «Filtri»)
+  const segBtn = (key, label, count) => {
+    const active = tab === key
+    return (
+      <button key={key} role="tab" aria-selected={active} onClick={() => setTab(key)} style={{
+        height: 32, padding: '0 14px', borderRadius: 7, border: 0, fontFamily: SANS, fontSize: 13, fontWeight: 500,
+        background: active ? RAISED : 'transparent', color: active ? CREAM : MUTED,
+      }}>{label} <span style={{ color: FAINT, fontVariantNumeric: NUMS }}>{count}</span></button>
+    )
+  }
+
+  // Una sola azione a vista per riga, le altre nel menu «⋯»
+  const rowActions = (o) => {
+    if (isLostTab) return {
+      main: { label: 'Ripristina', onClick: () => onRestoreQuote(o.id) },
+      menu: [
+        { label: 'PDF', onClick: () => openPDF(o) },
+        { section: ' ' },
+        { label: 'Elimina', danger: true, title: 'Elimina definitivamente', onClick: () => onDelete(o.id) },
+      ],
+    }
+    if (isStandbyTab) return {
+      main: { label: 'Modifica', onClick: () => edit(o) },
+      menu: [
+        { label: 'PDF', onClick: () => openPDF(o) },
+        { label: 'Riattiva', onClick: () => onRestoreFromStandby(o.id) },
+        { label: 'Perso', title: 'Il preventivo non è diventato ordine', onClick: () => setLostModal(o) },
+        { section: ' ' },
+        { label: 'Elimina', danger: true, title: 'Elimina definitivamente', onClick: () => onDelete(o.id) },
+      ],
+    }
+    return {
+      main: { label: 'Modifica', onClick: () => edit(o) },
+      menu: [
+        { label: 'PDF', onClick: () => openPDF(o) },
+        { label: 'Trattativa', title: 'Stato della trattativa e condizioni concordate', onClick: () => setNegModal(o) },
+        { label: 'Trasforma in ordine', onClick: () => onConvertToOrder(o) },
+        { label: 'Standby', title: 'In attesa per un fattore esterno, non ora', onClick: () => setStandbyModal(o) },
+        { label: 'Perso', title: 'Il preventivo non è diventato ordine', onClick: () => setLostModal(o) },
+        { section: ' ' },
+        { label: 'Elimina', danger: true, title: 'Elimina definitivamente', onClick: () => onDelete(o.id) },
+      ],
+    }
+  }
 
   return (
     <div>
       <PageHeader title="Preventivi"
         label={`${activeQuotes.length} attiv${activeQuotes.length === 1 ? 'o' : 'i'} · ${standbyQuotes.length} standby · ${lostQuotes.length} pers${lostQuotes.length === 1 ? 'o' : 'i'}`}/>
 
-      <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
-        <button style={tabStyle(tab === 'attivi', GOLD)} onClick={() => setTab('attivi')}>Attivi ({activeQuotes.length})</button>
-        <button style={tabStyle(tab === 'standby', BLUE)} onClick={() => setTab('standby')}>Standby ({standbyQuotes.length})</button>
-        <button style={tabStyle(tab === 'persi', RED)} onClick={() => setTab('persi')}>Persi ({lostQuotes.length})</button>
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, gap: 16 }}>
-        <input style={{ ...s.input, width: 280, padding: '9px 14px' }} value={search} onChange={e => setSearch(e.target.value)} placeholder="Cerca per cliente o codice..."/>
-        <div style={{ fontSize: 11, color: MUTED, letterSpacing: 2 }}>{filtered.length} risultati</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+        <div role="tablist" aria-label="Stato preventivo" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: 4, borderRadius: 10, background: SURFACE, border: `1px solid ${LINE}` }}>
+          {segBtn('attivi', 'Attivi', activeQuotes.length)}
+          {segBtn('standby', 'Standby', standbyQuotes.length)}
+          {segBtn('persi', 'Persi', lostQuotes.length)}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: '0 1 380px', justifyContent: 'flex-end' }}>
+          <span style={{ fontSize: 12.5, color: FAINT, whiteSpace: 'nowrap', fontVariantNumeric: NUMS }}>{filtered.length} risultati</span>
+          <label className="du-field" style={{ flex: '0 1 300px', minWidth: 180, display: 'flex', alignItems: 'center', gap: 10, height: 40, padding: '0 14px', boxSizing: 'border-box', borderRadius: 10, background: SURFACE_2, border: `1px solid ${LINE}`, color: FAINT }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" style={{ flexShrink: 0 }}><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input className="du-bare" aria-label="Cerca preventivi" value={search} onChange={e => setSearch(e.target.value)} placeholder="Cerca per cliente o codice..."
+              style={{ flex: 1, minWidth: 0, background: 'none', border: 0, outline: 0, color: CREAM, font: 'inherit', fontSize: 13, padding: 0 }}/>
+          </label>
+        </div>
       </div>
 
       {filtered.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '80px 0', color: MUTED }}>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, marginBottom: 12, color: CREAM }}>
+          <div style={{ fontFamily: SERIF, fontSize: 28, marginBottom: 12, color: CREAM }}>
             {isLostTab
               ? (lostQuotes.length === 0 ? 'Nessun preventivo perso' : 'Nessun risultato')
               : isStandbyTab
@@ -166,20 +210,20 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
           )}
         </div>
       ) : (
-        <table style={s.table}>
+        <div style={{ overflowX: 'auto', border: `1px solid ${LINE}`, borderRadius: 14, background: SURFACE }}>
+        <table style={{ ...s.table, minWidth: 880 }}>
           <thead>
             <tr>
-              <th style={thStyle('client')} onClick={() => handleSort('client')}>Cliente {sortIcon('client')}</th>
-              <th style={s.th}>Codice</th>
-              <th style={thStyle('date')} onClick={() => handleSort('date')}>Data {sortIcon('date')}</th>
-              {isLostTab
-                ? <th style={s.th}>Motivo Perdita</th>
-                : isStandbyTab
-                ? <th style={s.th}>Motivo Standby</th>
-                : <th style={s.th}>Articoli</th>}
-              <th style={s.th}>Pricing</th>
-              <th style={thStyle('total')} onClick={() => handleSort('total')}>Totale € {sortIcon('total')}</th>
-              <th style={s.th}>Azioni</th>
+              <th style={{ ...th, padding: '16px 20px', whiteSpace: 'nowrap' }}>
+                <span style={{ cursor: 'pointer', color: sortBy === 'client' ? CREAM : FAINT }} onClick={() => handleSort('client')}>Cliente {sortIcon('client')}</span>
+                <span style={{ color: FAINT }}> · </span>
+                <span style={{ cursor: 'pointer', color: sortBy === 'date' ? CREAM : FAINT }} onClick={() => handleSort('date')}>Data {sortIcon('date')}</span>
+              </th>
+              <th style={th}>{isLostTab ? 'Motivo perdita' : 'Stato trattativa'}</th>
+              <th style={{ ...th, textAlign: 'right' }}>Articoli</th>
+              <th style={th}>Pricing</th>
+              <th style={{ ...thStyle('total'), textAlign: 'right' }} onClick={() => handleSort('total')}>Totale {sortIcon('total')}</th>
+              <th style={{ ...th, padding: '16px 20px' }}><span style={{ position: 'absolute', left: -9999 }}>Azioni</span></th>
             </tr>
           </thead>
           <tbody>
@@ -189,78 +233,43 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
               const pricingLabel = o.pricingMode === 'kit'
                 ? `Kit × ${o.kitQuantity || '?'}`
                 : 'Singolo'
+              const act = rowActions(o)
               return (
-                <tr key={o.id}>
-                  <td style={{ ...s.td, fontFamily: SANS, fontWeight: 500, fontSize: 15 }}>
-                    <span style={{ cursor: 'pointer' }} onClick={() => { setEditOrder(o); setView('newQuote') }}>{o.client}</span>
-                    {!isLostTab && (() => { const st = stageOf(o.negotiation); return (
-                      <div><span title="Stato della trattativa" onClick={() => setNegModal(o)} style={{ ...chipStyle(st.color), marginTop: 6, cursor: 'pointer' }}>{st.label}</span></div>
+                <tr key={o.id} style={{ borderTop: `1px solid ${LINE_SOFT}` }}
+                  onMouseEnter={e => e.currentTarget.style.background = ROW_HOVER}
+                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                  <td style={{ ...td, padding: '18px 20px' }}>
+                    <button onClick={() => edit(o)} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', color: CREAM, fontFamily: SANS, fontSize: 15, fontWeight: 500 }}>{o.client}</button>
+                    <div style={{ fontSize: 12.5, color: FAINT, marginTop: 3, whiteSpace: 'nowrap' }}>{o.id} · {o.date || '—'}</div>
+                  </td>
+                  <td style={td}>
+                    {isLostTab ? (
+                      <>
+                        <span style={chipStyle(ALERT)}>{o.lostReason || 'Non specificato'}</span>
+                        {o.lostDate && <div style={{ fontSize: 12.5, color: FAINT, marginTop: 6 }}>{o.lostDate}</div>}
+                        {/* Perso dopo uno standby: il motivo dello standby resta come storico */}
+                        {o.standby && <div style={{ fontSize: 12.5, color: FAINT, marginTop: 4, maxWidth: 260 }}>Era in standby{o.standbyReason ? `: ${o.standbyReason}` : ''}</div>}
+                      </>
+                    ) : (() => { const st = stageOf(o.negotiation); return (
+                      <>
+                        <button title="Stato della trattativa" onClick={() => setNegModal(o)} style={{ ...chipStyle(st.color), cursor: 'pointer', backgroundColor: 'transparent' }}>{st.label}</button>
+                        {isStandbyTab && (
+                          <div style={{ fontSize: 12.5, color: FAINT, marginTop: 6, maxWidth: 260 }}>
+                            {o.standbyReason || <span style={{ fontStyle: 'italic' }}>Nessun motivo indicato</span>}
+                          </div>
+                        )}
+                      </>
                     ) })()}
                   </td>
-                  <td style={{ whiteSpace: 'nowrap', ...s.td, color: MUTED, fontSize: 11 }}>{o.id}</td>
-                  <td style={{ ...s.td, fontSize: 12.5, color: MUTED, whiteSpace: 'nowrap' }}>{o.date || '—'}</td>
-                  {isLostTab ? (
-                    <td style={{ ...s.td }}>
-                      <span style={{ display: 'inline-block', padding: '4px 11px', borderRadius: 3, fontSize: 11, letterSpacing: 0.5, background: ALERT_SOFT, color: RED, border: `1px solid ${ALERT_LINE}` }}>
-                        {o.lostReason || 'Non specificato'}
-                      </span>
-                      {o.lostDate && <div style={{ fontSize: 11, color: MUTED, marginTop: 4 }}>{o.lostDate}</div>}
-                      {/* Perso dopo uno standby: il motivo dello standby resta come storico */}
-                      {o.standby && <div style={{ fontSize: 11, color: MUTED, marginTop: 4, maxWidth: 260 }}>Era in standby{o.standbyReason ? `: ${o.standbyReason}` : ''}</div>}
-                    </td>
-                  ) : isStandbyTab ? (
-                    <td style={{ ...s.td, fontSize: 11, color: MUTED, maxWidth: 260 }}>
-                      {o.standbyReason || <span style={{ opacity: 0.6, fontStyle: 'italic' }}>Nessun motivo indicato</span>}
-                    </td>
-                  ) : (
-                    <td style={{ ...s.td, textAlign: 'center', fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{artCount}</td>
-                  )}
-                  <td style={{ ...s.td, fontSize: 12.5, color: MUTED, whiteSpace: 'nowrap' }}>{pricingLabel}</td>
-                  <td style={{ ...s.td, fontFamily: "'Cormorant Garamond',serif", fontSize: 17, color: CREAM }}>
-                    {tot > 0 ? `${tot.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : <span style={{ color: MUTED, fontSize: 11 }}>—</span>}
+                  <td style={{ ...td, textAlign: 'right', fontSize: 14, color: CREAM }}>{artCount}</td>
+                  <td style={{ ...td, fontSize: 13, color: MUTED, whiteSpace: 'nowrap' }}>{pricingLabel}</td>
+                  <td style={{ ...td, textAlign: 'right', fontFamily: SERIF, fontSize: 20, color: CREAM, whiteSpace: 'nowrap' }}>
+                    {tot > 0 ? eur2(tot) : <span style={{ color: FAINT, fontSize: 13, fontFamily: SANS }}>—</span>}
                   </td>
-                  <td style={s.td}>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                      {isLostTab ? (
-                        <>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${LINE_STRONG}`, background: 'transparent', color: CREAM, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => onRestoreQuote(o.id)}>↩ Ripristina</button>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${LINE_STRONG}`, background: 'transparent', color: CREAM, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => openPDF(o)}>PDF</button>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${ALERT_LINE}`, background: 'transparent', color: ALERT, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => onDelete(o.id)} title="Elimina definitivamente">✕</button>
-                        </>
-                      ) : isStandbyTab ? (
-                        <>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${LINE_STRONG}`, background: 'transparent', color: CREAM, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => onRestoreFromStandby(o.id)}>↩ Riattiva</button>
-                          <button style={{ ...btnGoldStyle, padding: '7px 13px', fontSize: 11 }}
-                            onClick={() => { setEditOrder(o); setView('newQuote') }}>Modifica</button>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${LINE_STRONG}`, background: 'transparent', color: CREAM, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => openPDF(o)}>PDF</button>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${ALERT_LINE}`, background: 'transparent', color: ALERT, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => setLostModal(o)} title="Il preventivo non è diventato ordine">Perso</button>
-                          <button style={{ padding: '6px 9px', fontSize: 13, border: `1px solid ${LINE}`, background: 'transparent', color: MUTED, borderRadius: 3, cursor: 'pointer', opacity: 0.75 }}
-                            onClick={() => onDelete(o.id)} title="Elimina definitivamente">🗑</button>
-                        </>
-                      ) : (
-                        <>
-                          <button style={{ ...btnGoldStyle, padding: '7px 13px', fontSize: 11 }}
-                            onClick={() => { setEditOrder(o); setView('newQuote') }}>Modifica</button>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${LINE_STRONG}`, background: 'transparent', color: CREAM, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => openPDF(o)}>PDF</button>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${LINE_STRONG}`, background: 'transparent', color: CREAM, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => setNegModal(o)} title="Stato della trattativa e condizioni concordate">Trattativa</button>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${LINE_STRONG}`, background: 'transparent', color: CREAM, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => onConvertToOrder(o)}>→ Ordine</button>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${LINE_STRONG}`, background: 'transparent', color: CREAM, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => setStandbyModal(o)} title="In attesa per un fattore esterno, non ora">Standby</button>
-                          <button style={{ padding: '7px 13px', fontSize: 11, border: `1px solid ${ALERT_LINE}`, background: 'transparent', color: ALERT, borderRadius: 3, cursor: 'pointer' }}
-                            onClick={() => setLostModal(o)} title="Il preventivo non è diventato ordine">Perso</button>
-                          <button style={{ padding: '6px 9px', fontSize: 13, border: `1px solid ${LINE}`, background: 'transparent', color: MUTED, borderRadius: 3, cursor: 'pointer', opacity: 0.75 }}
-                            onClick={() => onDelete(o.id)} title="Elimina definitivamente">🗑</button>
-                        </>
-                      )}
+                  <td style={{ ...td, padding: '18px 20px' }}>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'flex-end' }}>
+                      <button style={{ ...btnStyle(false), minHeight: 34, height: 34, padding: '0 14px' }} onClick={act.main.onClick}>{act.main.label}</button>
+                      <RowMenu items={act.menu} label="Azioni preventivo"/>
                     </div>
                   </td>
                 </tr>
@@ -268,6 +277,7 @@ export default function Quotes({ orders, setView, setEditOrder, onDelete, onConv
             })}
           </tbody>
         </table>
+        </div>
       )}
 
       {lostModal && (
