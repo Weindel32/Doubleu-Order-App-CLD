@@ -1,10 +1,10 @@
 import { showAlert } from '../components/ConfirmDialog.jsx'
-import PageHeader from '../components/PageHeader.jsx'
+import RowMenu from '../components/RowMenu.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, CATEGORIES, LINES, ADULT_SIZES, KIDS_SIZES, withCurrent, CLAY_TEXT, RAISED, LINE, LINE_STRONG, ALERT, ALERT_SOFT, ALERT_LINE, SURFACE_2, INK, BRASS, FAINT, SANS } from '../tokens.js'
-import { s, btnStyle, btnGoldStyle, chipStyle } from '../tokens.js'
+import { MUTED, CREAM, BORDER, CATEGORIES, LINES, ADULT_SIZES, KIDS_SIZES, withCurrent, RAISED, LINE, LINE_SOFT, LINE_STRONG, ALERT, ALERT_SOFT, ALERT_LINE, INK, BRASS, FAINT, SANS, SERIF, NUMS, SURFACE, ROW_HOVER, STATUS_COLORS, statusLabel } from '../tokens.js'
+import { s, btnStyle, chipStyle } from '../tokens.js'
 import { orderSubtotal, orderIVA, orderDiscount, orderTotal as calcOrderTotal,
-         artPieceCount, artLineBase, artLineDiscount, kitLineBase, kitLineDiscount, kitProductionQty, grossUnitPrice } from '../utils/helpers.js'
+         artPieceCount, artLineBase, artLineDiscount, kitLineBase, kitLineDiscount, kitProductionQty, grossUnitPrice, formatEuro } from '../utils/helpers.js'
 import { buildQuotePdf, quotePdfName } from '../utils/pdfQuote.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { createOrder, updateOrder, generateOrderId } from '../lib/dataService.js'
@@ -16,7 +16,19 @@ import { useDraftRecovery } from '../hooks/useDraftRecovery.js'
 import NegotiationModal from '../components/NegotiationModal.jsx'
 import { stageOf, normalizeNegotiation, paymentTermsLines } from '../utils/negotiation.js'
 
-const STEPS = ['Club & Note', 'Articoli & Prezzi', 'Taglie', 'Riepilogo']
+const TABS = ['Cliente e note', 'Articoli e prezzi', 'Taglie']
+
+const hint = { fontSize: 12, color: FAINT, marginTop: 6, lineHeight: 1.5 }
+// Campo di un form: etichetta normale sopra, cella di una griglia.
+function Field({ label, children, span, note }) {
+  return (
+    <div style={{ gridColumn: span ? `span ${span}` : undefined, minWidth: 0 }}>
+      {label && <label style={s.label}>{label}</label>}
+      {children}
+      {note && <div style={hint}>{note}</div>}
+    </div>
+  )
+}
 
 const emptyArticle = () => ({
   sp: '', category: 'T-Shirt PRF', line: 'Premium', description: '', color: '', price: '', estimatedQty: '', notes: '',
@@ -89,6 +101,9 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
   const [kits, setKits]               = useState(editOrder?.kits || [emptyKit()])
   const [saving, setSaving]           = useState(false)
   const [saveError, setSaveError]     = useState(null)
+  // Solo interfaccia: riga della tabella aperta in modifica, pannello sconto
+  const [openRow, setOpenRow]         = useState(() => (editOrder?.kits || []).some(k => k.articles?.some(a => a.description)) ? null : ((editOrder?.pricingMode || 'singolo') === 'kit' ? 'k0' : 'a0-0'))
+  const [discountOpen, setDiscountOpen] = useState(false)
 
   // ── Bozza recuperabile ───────────────────────────────────────────
   const draftKey = `duQuoteDraft:${editOrder?.id || 'new'}`
@@ -198,6 +213,15 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
 
   const canGo2 = allArticles.some(a => a.sp && a.description)
   const inp    = { ...s.input }
+  // Taglie: caselle compilate evidenziate
+  const sizeCell = (v) => {
+    const filled = (parseInt(v) || 0) > 0
+    return {
+      ...inp, width: 60, height: 48, textAlign: 'center', padding: '8px 4px', fontSize: 18,
+      ...(filled ? { background: RAISED, border: `1px solid ${BRASS}`, color: CREAM, fontWeight: 600 } : { color: FAINT, fontWeight: 400 }),
+    }
+  }
+  const sizeLabel = (v) => ({ fontSize: 12, marginBottom: 6, color: (parseInt(v) || 0) > 0 ? CREAM : FAINT })
 
   const handleSave = async () => {
     if (!club.trim()) { showAlert({ title: 'Manca il club', body: ['Inserisci il nome del club.'] }); return }
@@ -224,139 +248,265 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
     setSaving(false)
   }
 
-  const NavBtns = ({ prev, next, nextLabel = 'Continua →', nextDisabled = false }) => (
-    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
-      <button style={btnStyle(false)} onClick={prev}>← Indietro</button>
-      <button style={{ ...btnStyle(true), opacity: nextDisabled ? 0.4 : 1 }} onClick={() => !nextDisabled && next()}>{nextLabel}</button>
+  // ── Interfaccia (solo presentazione: dati e azioni sono quelli sopra) ──
+  const eur = (v) => formatEuro(v)
+  const leave = async () => (await confirmDiscardIfDirty()) && setView('quotes')
+  const canNegotiate = !!(editOrder?.id && onSaveNegotiation)
+  // Le bozze salvate con il vecchio passo "Riepilogo" (4) riaprono Articoli e prezzi.
+  const tab = step > 3 ? 2 : step
+
+  const card = { background:SURFACE, border:`1px solid ${LINE}`, borderRadius:14, padding:'22px 24px' }
+  const sectionTitle = { fontSize:12, letterSpacing:'0.1em', color:FAINT, textTransform:'uppercase', marginBottom:18 }
+  const grid = (cols) => ({ display:'grid', gridTemplateColumns:`repeat(${cols}, minmax(0, 1fr))`, gap:'16px 18px' })
+  const segment = (options, value, onChange, label) => (
+    <div role="group" aria-label={label} style={{ display:'inline-flex', gap:4, padding:4, borderRadius:10, background:SURFACE, border:`1px solid ${LINE}`, flexWrap:'wrap' }}>
+      {options.map(([val, text]) => (
+        <button key={val} type="button" aria-pressed={value===val} onClick={() => onChange(val)} style={{
+          height:32, padding:'0 14px', borderRadius:7, border:0, cursor:'pointer', fontFamily:SANS, fontSize:13, fontWeight:500,
+          background: value===val ? RAISED : 'none', color: value===val ? CREAM : MUTED,
+        }}>{text}</button>
+      ))}
+    </div>
+  )
+  const smallBtn = { ...btnStyle(false), minHeight:32, padding:'0 12px', fontSize:12.5 }
+  const dangerBtn = { ...smallBtn, color:ALERT }
+  const linkBtn = { background:'none', border:0, padding:0, cursor:'pointer', fontFamily:SANS, fontSize:13, color:MUTED }
+
+  const discountText = discountMode==='nessuno' ? 'nessuno'
+    : discountMode==='articolo' ? (pricingMode==='kit' ? 'per kit' : 'per articolo')
+    : (parseFloat(discountValue)||0) > 0 ? (discountType==='importo' ? `€ ${parseFloat(discountValue)}` : `${parseFloat(discountValue)}% sul preventivo`) : 'intero preventivo'
+
+  const headerLabel = (isEdit ? `${editOrder.id} · Preventivo del ${toItalianDate(orderDate)}` : `Nuovo preventivo · ${toItalianDate(orderDate)}`).toUpperCase()
+  const neg   = normalizeNegotiation(negotiation)
+  const stage = stageOf(negotiation)
+  const terms = paymentTermsLines(negotiation, total)
+  const kitQty = kits.reduce((s, k) => s + (parseInt(k.quantity) || 0), 0)
+
+  // Campi di un articolo: gli stessi di oggi, in griglia. Chiamata come funzione: niente rimontaggio dei campi.
+  const ArticleFields = ({ ki, ai, art, kit }) => (
+    <div>
+      <div style={grid(3)}>
+        <Field label="Categoria"><select style={inp} value={art.category} onChange={e => updateArt(ki, ai, 'category', e.target.value)}>{withCurrent(CATEGORIES, art.category).map(c => <option key={c}>{c}</option>)}</select></Field>
+        <SpAutocomplete
+          value={art.sp}
+          category={art.category}
+          inputStyle={inp}
+          onSelect={product => {
+            setKits(kits.map((k, i) => i !== ki ? k : { ...k, articles: k.articles.map((a, j) => j !== ai ? a : { ...a, sp: product.code, description: product.description, category: product.category }) }))
+          }}
+        />
+        <Field label="Descrizione *"><input style={inp} value={art.description} onChange={e => updateArt(ki, ai, 'description', e.target.value)} placeholder="Felpa zip cappuccio"/></Field>
+        <Field label="Colore / Pantone"><input style={inp} value={art.color} onChange={e => updateArt(ki, ai, 'color', e.target.value)} placeholder="Navy/Cream"/></Field>
+        <Field label="Linea"><select style={inp} value={art.line} onChange={e => updateArt(ki, ai, 'line', e.target.value)}>{withCurrent(LINES, art.line).map(l => <option key={l}>{l}</option>)}</select></Field>
+        <Field label="Pz omaggio"><input type="number" min="0" style={{ ...inp, ...(art.omaggio > 0 ? { borderColor: ALERT_LINE } : {}) }} value={art.omaggio || ''} onChange={e => updateArt(ki, ai, 'omaggio', parseInt(e.target.value) || 0)} placeholder="0"/></Field>
+        {pricingMode === 'singolo' && <Field label="Prezzo unitario €" note={ivaEnabled && parseFloat(art.price) > 0 ? `= € ${grossUnitPrice(currentQuote, art.price).toFixed(2).replace('.', ',')} IVA incl.` : null}><input type="number" style={inp} value={art.price} onChange={e => updateArt(ki, ai, 'price', e.target.value)} placeholder="28"/></Field>}
+        {pricingMode === 'singolo' && <Field label="Quantità stimata"><input type="number" min="1" style={inp} value={art.estimatedQty || ''} onChange={e => updateArt(ki, ai, 'estimatedQty', e.target.value)} placeholder="10"/></Field>}
+        <Field label="Note articolo" span={pricingMode === 'singolo' ? 1 : 3}><input style={inp} value={art.notes || ''} onChange={e => updateArt(ki, ai, 'notes', e.target.value)} placeholder="Es. logo ricamato fronte sinistra..."/></Field>
+      </div>
+      {pricingMode === 'singolo' && discountMode === 'articolo' && (
+        <div style={{ marginTop: 14 }}>
+          <label style={s.label}>Sconto articolo</label>
+          <DiscountFields type={art.discountType} value={art.discountValue} onChange={(f, v) => updateArt(ki, ai, f, v)} compact/>
+          {artLineDiscount(art) > 0 && (
+            <div style={hint}>€ {artLineBase(art).toFixed(2)} <span style={{ color: ALERT }}>− € {artLineDiscount(art).toFixed(2)}</span> = € {(artLineBase(art) - artLineDiscount(art)).toFixed(2)}</div>
+          )}
+        </div>
+      )}
+      <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
+        <button style={smallBtn} onClick={() => duplicateArt(ki, ai)} title="Duplica articolo">⧉ Duplica</button>
+        {kit.articles.length > 1 && <button style={dangerBtn} onClick={() => removeArt(ki, ai)}>Rimuovi articolo</button>}
+      </div>
     </div>
   )
 
-  const TotalBox = () => (
-    <div style={{ ...s.card, background: RAISED, border: `1px solid ${LINE_STRONG}` }}>
-      <div style={s.cardTitle}>Importo Preventivo</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {pricingMode === 'kit' && kits.map((kit, ki) => {
-          const qty = parseInt(kit.quantity) || 0
-          const kitOmaggio = parseFloat(kit.omaggio) || 0
-          const price = parseFloat(kit.price) || 0
-          const kitTotal = price * qty
-          const productionQty = kitProductionQty(currentQuote, kit)
-          const kitDisc = discountMode === 'articolo' ? kitLineDiscount(currentQuote, kit) : 0
-          return (
-            <div key={ki}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
-                <span>{kit.name || `Kit ${ki + 1}`} — € {price.toFixed(2).replace('.', ',')} × {qty || '?'}{ivaEnabled && price > 0 && <span style={{ color: CREAM }}> · € {grossUnitPrice(currentQuote, price).toFixed(2).replace('.', ',')} IVA incl.</span>}</span>
-                <span style={{ color: CREAM }}>€ {kitTotal.toFixed(2)}</span>
-              </div>
-              {kitOmaggio > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, paddingLeft: 14 }}>
-                  <span>+ {kitOmaggio} kit in omaggio</span>
-                  <span>€ 0,00</span>
-                </div>
-              )}
-              {kitDisc > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, paddingLeft: 14 }}>
-                  <span>sconto{kit.discountType !== 'importo' ? ` ${parseFloat(kit.discountValue) || 0}%` : ''}</span>
-                  <span style={{ color: ALERT }}>− € {kitDisc.toFixed(2)}</span>
-                </div>
-              )}
-              {kitOmaggio > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, paddingLeft: 14, opacity: 0.7 }}>
-                  <span>da produrre</span>
-                  <span>{qty} + {kitOmaggio} = {productionQty} kit</span>
-                </div>
+  // Riga della tabella che si apre in modifica al clic.
+  const rowStyle = (open) => ({ borderTop: `1px solid ${LINE_SOFT}`, cursor: 'pointer', background: open ? ROW_HOVER : 'transparent' })
+  const rowHover = (open) => ({
+    onMouseEnter: e => { if (!open) e.currentTarget.style.background = ROW_HOVER },
+    onMouseLeave: e => { if (!open) e.currentTarget.style.background = 'transparent' },
+  })
+  const td = { padding: '16px 12px', verticalAlign: 'top' }
+  const priceCell = (price) => (
+    <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: NUMS }}>
+      <div style={{ fontSize: 14, color: CREAM }}>{parseFloat(price) > 0 ? eur(parseFloat(price)) : '—'}</div>
+      {ivaEnabled && parseFloat(price) > 0 && <div style={{ fontSize: 12, color: FAINT, marginTop: 3 }}>{eur(grossUnitPrice(currentQuote, price))} IVA incl.</div>}
+    </td>
+  )
+  const totalCell = (amount, disc) => (
+    <td style={{ ...td, padding: '16px 20px', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: NUMS }}>
+      <div style={{ fontFamily: SERIF, fontSize: 20, color: CREAM }}>{eur(amount)}</div>
+      {disc > 0 && <div style={{ fontSize: 12, color: ALERT, marginTop: 3 }}>sconto − {eur(disc)}</div>}
+    </td>
+  )
+  const editRow = (children) => (
+    <tr style={{ background: ROW_HOVER }}>
+      <td colSpan={4} style={{ padding: '4px 20px 22px' }}>{children}</td>
+    </tr>
+  )
+  const artSummary = (a) => [a.sp, a.description].filter(Boolean).join(' ')
+
+  const kitRows = () => kits.map((kit, ki) => {
+    const key = `k${ki}`, open = openRow === key
+    const qty = parseInt(kit.quantity) || 0
+    const kitOmaggio = parseFloat(kit.omaggio) || 0
+    const kitDisc = discountMode === 'articolo' ? kitLineDiscount(currentQuote, kit) : 0
+    const sub = kit.articles.length === 1
+      ? [artSummary(kit.articles[0]), kit.articles[0].color].filter(Boolean).join(' · ')
+      : kit.articles.map(artSummary).filter(Boolean).join(' · ')
+    return [
+      <tr key={key} style={rowStyle(open)} onClick={() => setOpenRow(open ? null : key)} {...rowHover(open)} aria-expanded={open}>
+        <td style={{ ...td, padding: '16px 20px' }}>
+          <div style={{ fontSize: 15, fontWeight: 500, color: kit.name ? CREAM : FAINT }}>{kit.name || `Kit ${ki + 1}`}</div>
+          <div style={{ fontSize: 12.5, color: FAINT, marginTop: 3 }}>{sub || 'Nessun articolo compilato'}</div>
+          {kitOmaggio > 0 && <div style={{ fontSize: 12, color: MUTED, marginTop: 3 }}>+ {kitOmaggio} kit in omaggio · da produrre {kitProductionQty(currentQuote, kit)}</div>}
+        </td>
+        {priceCell(kit.price)}
+        <td style={{ ...td, textAlign: 'right', fontSize: 14, fontVariantNumeric: NUMS, color: qty ? CREAM : ALERT }} title={qty ? undefined : 'Quantità da inserire'}>{qty || '—'}</td>
+        {totalCell(kitLineBase(currentQuote, kit), kitDisc)}
+      </tr>,
+      open && editRow(
+        <div>
+          <div style={{ ...grid(4), alignItems: 'start' }}>
+            <Field label="Nome kit"><input style={inp} value={kit.name} onChange={e => updateKit(ki, 'name', e.target.value)} placeholder="Es. Kit Scuola Tennis"/></Field>
+            <Field label="Prezzo €" note={ivaEnabled && parseFloat(kit.price) > 0 ? `= € ${grossUnitPrice(currentQuote, kit.price).toFixed(2).replace('.', ',')} IVA incl.` : null}><input type="number" style={inp} value={kit.price} onChange={e => updateKit(ki, 'price', e.target.value)} placeholder="85"/></Field>
+            <Field label="Quantità *"><input type="number" min="1" style={{ ...inp, ...(!kit.quantity ? { borderColor: ALERT_LINE } : {}) }} value={kit.quantity} onChange={e => updateKit(ki, 'quantity', e.target.value)} placeholder="Es. 50"/></Field>
+            <Field label="Kit omaggio (in più)" note={parseFloat(kit.omaggio) > 0 ? `Da produrre: ${kitProductionQty(currentQuote, kit)} kit` : null}><input type="number" min="0" step="1" style={{ ...inp, ...(parseFloat(kit.omaggio) > 0 ? { borderColor: ALERT_LINE } : {}) }} value={kit.omaggio} onChange={e => updateKit(ki, 'omaggio', e.target.value)} placeholder="0"/></Field>
+          </div>
+          {discountMode === 'articolo' && (
+            <div style={{ marginTop: 14 }}>
+              <label style={s.label}>Sconto kit</label>
+              <DiscountFields type={kit.discountType} value={kit.discountValue} onChange={(f, v) => updateKit(ki, f, v)} compact/>
+              {kitLineDiscount(currentQuote, kit) > 0 && (
+                <div style={hint}>€ {kitLineBase(currentQuote, kit).toFixed(2)} <span style={{ color: ALERT }}>− € {kitLineDiscount(currentQuote, kit).toFixed(2)}</span> = € {(kitLineBase(currentQuote, kit) - kitLineDiscount(currentQuote, kit)).toFixed(2)}</div>
               )}
             </div>
-          )
-        })}
-        {pricingMode === 'singolo' && (discountMode === 'articolo' || allArticles.some(a => parseFloat(a.omaggio) > 0)) && allArticles.map((art, i) => {
-          const price = parseFloat(art.price) || 0
-          const pieces = artPieceCount(art) || parseInt(art.estimatedQty) || 0
-          const artOmaggio = parseFloat(art.omaggio) || 0
-          const gross = price * pieces
-          const disc = discountMode === 'articolo' ? artLineDiscount(art) : 0
-          if (gross <= 0) return null
-          return (
-            <div key={i}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
-                <span>{art.description || `Articolo ${i + 1}`} — € {price.toFixed(2).replace('.', ',')} × {pieces} pz</span>
-                <span style={{ color: CREAM }}>€ {gross.toFixed(2)}</span>
-              </div>
-              {artOmaggio > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, paddingLeft: 14 }}>
-                  <span>omaggio {artOmaggio} pz</span>
-                  <span style={{ color: ALERT }}>− € {(price * artOmaggio).toFixed(2)}</span>
-                </div>
-              )}
-              {disc > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: MUTED, paddingLeft: 14 }}>
-                  <span>sconto{art.discountType !== 'importo' ? ` ${parseFloat(art.discountValue) || 0}%` : ''}</span>
-                  <span style={{ color: ALERT }}>− € {disc.toFixed(2)}</span>
-                </div>
-              )}
+          )}
+          {kit.articles.map((art, ai) => (
+            <div key={ai} style={{ marginTop: 20, paddingTop: 18, borderTop: `1px solid ${LINE_SOFT}` }}>
+              <div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT, marginBottom: 12 }}>ARTICOLO {ai + 1}</div>
+              {ArticleFields({ ki, ai, art, kit })}
             </div>
-          )
-        })}
-        {(pricingMode === 'singolo' || discAmount > 0) && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
-            <span>Subtotale</span>
-            <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>€ {subtotal.toFixed(2)}</span>
+          ))}
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 20, paddingTop: 16, borderTop: `1px solid ${LINE_SOFT}`, flexWrap: 'wrap' }}>
+            <button style={smallBtn} onClick={() => addArt(ki)}>+ Articolo</button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {kits.length > 1 && <button style={dangerBtn} onClick={() => { removeKit(ki); setOpenRow(null) }}>Rimuovi kit</button>}
+              <button style={smallBtn} onClick={() => setOpenRow(null)}>Chiudi</button>
+            </div>
           </div>
-        )}
-        {discAmount > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
-            <span>{discountMode === 'articolo' ? 'Sconto totale' : `Sconto${discountType === 'percentuale' ? ` ${parseFloat(discountValue) || 0}%` : ''}`}</span>
-            <span style={{ color: ALERT }}>− € {discAmount.toFixed(2)}</span>
+        </div>
+      ),
+    ]
+  })
+
+  const articleRows = () => kits.map((kit, ki) => [
+    kits.length > 1 && (
+      <tr key={`g${ki}`} style={{ borderTop: `1px solid ${LINE}` }}>
+        <td colSpan={4} style={{ padding: '12px 20px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT }}>{(kit.name || `Gruppo ${ki + 1}`).toUpperCase()}</span>
+            <span style={{ display: 'flex', gap: 8 }}>
+              <button style={smallBtn} onClick={() => { addArt(ki); setOpenRow(`a${ki}-${kit.articles.length}`) }}>+ Articolo</button>
+              <button style={dangerBtn} onClick={() => { removeKit(ki); setOpenRow(null) }}>Rimuovi kit</button>
+            </span>
           </div>
-        )}
-        {discAmount > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
-            <span>Imponibile</span>
-            <span style={{ color: CREAM }}>€ {(subtotal - discAmount).toFixed(2)}</span>
+        </td>
+      </tr>
+    ),
+    ...kit.articles.flatMap((art, ai) => {
+      const key = `a${ki}-${ai}`, open = openRow === key
+      const pieces = artPieceCount(art) || parseInt(art.estimatedQty) || 0
+      const om = parseFloat(art.omaggio) || 0
+      const disc = discountMode === 'articolo' ? artLineDiscount(art) : 0
+      return [
+        <tr key={key} style={rowStyle(open)} onClick={() => setOpenRow(open ? null : key)} {...rowHover(open)} aria-expanded={open}>
+          <td style={{ ...td, padding: '16px 20px' }}>
+            <div style={{ fontSize: 15, fontWeight: 500, color: art.description ? CREAM : FAINT }}>{art.description || `Articolo ${ai + 1}`}</div>
+            <div style={{ fontSize: 12.5, color: FAINT, marginTop: 3 }}>{[art.sp, art.color, art.line].filter(Boolean).join(' · ') || 'Da compilare'}</div>
+            {om > 0 && <div style={{ fontSize: 12, color: MUTED, marginTop: 3 }}>di cui {om} pz in omaggio · − {eur((parseFloat(art.price) || 0) * om)}</div>}
+          </td>
+          {priceCell(art.price)}
+          <td style={{ ...td, textAlign: 'right', fontSize: 14, fontVariantNumeric: NUMS, color: CREAM }}>{pieces || '—'}</td>
+          {totalCell(artLineBase(art), disc)}
+        </tr>,
+        open && editRow(
+          <div>
+            {ArticleFields({ ki, ai, art, kit })}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: -32 }}>
+              <button style={smallBtn} onClick={() => setOpenRow(null)}>Chiudi</button>
+            </div>
           </div>
-        )}
-        {ivaEnabled && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
-            <span>IVA {ivaRate}%</span>
-            <span style={{ color: CREAM }}>€ {ivaAmount.toFixed(2)}</span>
-          </div>
-        )}
-        <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: `1px solid ${BORDER}` }}>
-          <span style={{ fontSize: 11, letterSpacing: 2, color: FAINT }}>TOTALE PREVENTIVO</span>
-          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, color: CREAM }}>€ {total.toFixed(2)}</span>
+        ),
+      ]
+    }),
+  ])
+
+  const footRow = (label, value, color) => (
+    <tr><td colSpan={3} style={{ padding: '6px 20px', color: MUTED }}>{label}</td><td style={{ padding: '6px 20px', textAlign: 'right', color: color || CREAM, whiteSpace: 'nowrap' }}>{value}</td></tr>
+  )
+  const nextTab = (n) => (
+    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+      <button style={btnStyle(false)} onClick={() => setStep(n)}>{TABS[n - 1]} →</button>
+    </div>
+  )
+
+  return (<>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+      {/* Barra azioni */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
+        <button onClick={leave} style={linkBtn}>← Preventivi</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <SaveStatusBadge isDirty={isDirty}/>
+          <button style={btnStyle(false)} onClick={openPDF} title={!isEdit && club.trim() ? 'Salva il preventivo e scarica il PDF' : undefined}>Scarica PDF</button>
+          <RowMenu size={40} items={[
+            ...(canNegotiate ? [{ label: 'Trattativa…', onClick: () => setNegOpen(true) }, { section: ' ' }] : []),
+            { label: 'Esci senza salvare', onClick: leave },
+          ]}/>
+          <button style={{ ...btnStyle(true), opacity: saving ? 0.5 : 1 }} onClick={handleSave} disabled={saving}>{saving ? 'Salvataggio…' : 'Salva'}</button>
         </div>
       </div>
-    </div>
-  )
 
-  return (
-    <div style={{ maxWidth: 960 }}>
-      <PageHeader
-        label={`${editOrder?.id || 'Nuovo'} · ${toItalianDate(orderDate)}`}
-        title={<>{isEdit ? 'Modifica Preventivo' : 'Nuovo Preventivo'}{prefillClient ? ' · ' + prefillClient.name : ''}</>}
-        below={<div style={{ marginTop: 10 }}><SaveStatusBadge isDirty={isDirty}/></div>}
-        actions={<div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 4 }}>ARTICOLI</div>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, color: CREAM, lineHeight: 1 }}>{allArticles.length}</div>
-        </div>}/>
+      {saveError && <div style={{ padding: '12px 16px', background: ALERT_SOFT, border: `1px solid ${ALERT_LINE}`, borderRadius: 10, color: ALERT, fontSize: 13 }}>{saveError}</div>}
+      {pendingDraft && <DraftBanner pendingDraft={pendingDraft} onAccept={acceptDraft} onDiscard={discardDraft}/>}
 
-      <DraftBanner pendingDraft={pendingDraft} onAccept={acceptDraft} onDiscard={discardDraft}/>
-
-      <div style={{ display: 'flex', marginBottom: 36 }}>
-        {STEPS.map((label, i) => (
-          <div key={label} style={{ flex: 1, cursor: 'pointer' }} onClick={() => setStep(i + 1)}>
-            <div style={{ height: 2, background: i + 1 <= step ? BRASS : RAISED, marginBottom: 6, transition: 'all 0.3s' }}/>
-            <div style={{ fontSize: 11, letterSpacing: 2, color: i + 1 <= step ? CLAY : MUTED, textTransform: 'uppercase' }}>{label}</div>
+      {/* Testata fissa + schede */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 20, background: INK, margin: '-12px -8px 0', padding: '12px 8px 0', display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 20 }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 12, letterSpacing: '0.12em', color: FAINT, fontVariantNumeric: NUMS }}>{headerLabel}</div>
+            <h1 style={{ margin: '6px 0 10px', fontFamily: SERIF, fontWeight: 500, fontSize: 48, lineHeight: 1.05, color: club ? CREAM : FAINT }}>{club || 'Nuovo preventivo'}</h1>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, fontSize: 13, color: MUTED }}>
+              {canNegotiate
+                ? <button onClick={() => setNegOpen(true)} title="Trattativa" style={{ ...chipStyle(stage.color), backgroundColor: 'transparent', height: 28, cursor: 'pointer' }}>{stage.label}<span style={{ color: FAINT, marginLeft: 6, fontSize: 10 }}>▾</span></button>
+                : <span style={{ ...chipStyle(STATUS_COLORS.PREVENTIVO.dot), height: 28 }}>{statusLabel('PREVENTIVO')}</span>}
+              {(clientContact || clientCity) && <span>{[clientContact, clientCity].filter(Boolean).join(' · ')}</span>}
+            </div>
+            {orderNote && <div style={{ fontSize: 13, color: MUTED, marginTop: 8 }}><span style={{ color: FAINT }}>Nota preventivo · </span>{orderNote}</div>}
           </div>
-        ))}
+          <div style={{ display: 'flex', gap: 36 }}>
+            <div><div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT }}>ARTICOLI</div><div style={{ fontFamily: SERIF, fontSize: 36, color: CREAM, fontVariantNumeric: NUMS }}>{allArticles.length}</div></div>
+            <div><div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT }}>TOTALE</div><div style={{ fontFamily: SERIF, fontSize: 36, color: CREAM, fontVariantNumeric: NUMS, whiteSpace: 'nowrap' }}>{eur(total)}</div></div>
+          </div>
+        </header>
+        <nav aria-label="Sezioni preventivo" style={{ display: 'flex', gap: 28, borderBottom: `1px solid ${LINE}`, fontSize: 14, overflowX: 'auto' }}>
+          {TABS.map((label, i) => (
+            <button key={label} onClick={() => setStep(i + 1)} aria-current={tab === i + 1 ? 'page' : undefined} style={{
+              padding: '0 0 14px', background: 'none', border: 0, borderBottom: `2px solid ${tab === i + 1 ? CREAM : 'transparent'}`, marginBottom: -1,
+              color: tab === i + 1 ? CREAM : MUTED, fontFamily: SANS, fontSize: 14, cursor: 'pointer', whiteSpace: 'nowrap',
+            }}>{label}</button>
+          ))}
+        </nav>
       </div>
 
-      {/* ── STEP 1 ── */}
-      {step === 1 && (
-        <div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'flex-start' }}>
+        <section style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
+
+      {/* ── Cliente e note ── */}
+      {tab === 1 && <>
+        <div style={card}>
+          <div style={sectionTitle}>Cliente</div>
           {!isEdit && clients.length > 0 && (
-            <div style={s.card}>
-              <div style={s.cardTitle}>Cliente esistente</div>
+            <div style={{ marginBottom: 18 }}>
               <ClientSearch clients={clients} inputStyle={inp} onSelect={c => {
                 setClub(c.name)
                 setClientId(c.id || null)
@@ -367,314 +517,187 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
                 setCity(c.city || '')
                 setCountry(c.country || 'Italia')
               }}/>
-              <div style={{fontSize:11,color:MUTED,marginTop:8}}>Seleziona un cliente per pre-compilare i campi — puoi modificarli prima di salvare</div>
+              <div style={hint}>Seleziona un cliente per pre-compilare i campi — puoi modificarli prima di salvare</div>
             </div>
           )}
-          <div style={s.card}>
-            <div style={s.cardTitle}>Nota Preventivo</div>
-            <input style={inp} value={orderNote} onChange={e => setOrderNote(e.target.value)} placeholder="Es. Richiesta da Fabian Arnold per conto di MTC"/>
-            <div style={{ fontSize: 11, color: MUTED, marginTop: 8 }}>Nota in evidenza sul singolo preventivo — compare nel dettaglio e nel PDF. Il campo Referente qui sotto resta invece salvato sulla scheda cliente.</div>
-          </div>
-          <div style={s.card}>
-            <div style={s.cardTitle}>Dati Club / Cliente</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-              <div><label style={s.label}>Nome Club *</label><input style={inp} value={club} onChange={e => setClub(e.target.value)} placeholder="Es. Tennis Club Milano"/></div>
-              <div><label style={s.label}>Referente</label><input style={inp} value={clientContact} onChange={e => setContact(e.target.value)} placeholder="Es. Mario Rossi"/></div>
-              <div><label style={s.label}>Email</label><input style={inp} type="email" value={clientEmail} onChange={e => setEmail(e.target.value)} placeholder="club@email.com"/></div>
-              <div><label style={s.label}>Telefono</label><input style={inp} value={clientPhone} onChange={e => setPhone(e.target.value)} placeholder="+39 333 000 0000"/></div>
-              <div><label style={s.label}>Indirizzo</label><input style={inp} value={clientAddress} onChange={e => setAddress(e.target.value)} placeholder="Via Roma 1"/></div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div><label style={s.label}>Città</label><input style={inp} value={clientCity} onChange={e => setCity(e.target.value)} placeholder="Milano"/></div>
-                <div><label style={s.label}>Nazione</label><input style={inp} value={clientCountry} onChange={e => setCountry(e.target.value)} placeholder="Italia"/></div>
-              </div>
-            </div>
-          </div>
-          <div style={s.card}>
-            <div style={s.cardTitle}>Data Preventivo</div>
-            <div style={{ maxWidth: 240 }}>
-              <DatePicker label="Data" value={orderDate} onChange={setOrderDate}/>
-            </div>
-          </div>
-          <div style={s.card}>
-            <div style={s.cardTitle}>Note per il Cliente</div>
-            <textarea rows={3} style={{ ...inp, resize: 'vertical' }} value={clientNotes} onChange={e => setCN(e.target.value)} placeholder="Es. Prezzi validi 30 giorni, personalizzazione colori club inclusa..."/>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 8 }}>
-            <button style={btnStyle(false)} onClick={async () => (await confirmDiscardIfDirty()) && setView('quotes')}>Annulla</button>
-            <button style={btnStyle(true)} onClick={() => setStep(2)}>Continua →</button>
+          <div style={grid(3)}>
+            <Field label="Nome club *" span={2}><input style={inp} value={club} onChange={e => setClub(e.target.value)} placeholder="Es. Tennis Club Milano"/></Field>
+            <Field label="Referente"><input style={inp} value={clientContact} onChange={e => setContact(e.target.value)} placeholder="Es. Mario Rossi"/></Field>
+            <Field label="Email"><input style={inp} type="email" value={clientEmail} onChange={e => setEmail(e.target.value)} placeholder="club@email.com"/></Field>
+            <Field label="Telefono"><input style={inp} value={clientPhone} onChange={e => setPhone(e.target.value)} placeholder="+39 333 000 0000"/></Field>
+            <Field label="Indirizzo"><input style={inp} value={clientAddress} onChange={e => setAddress(e.target.value)} placeholder="Via Roma 1"/></Field>
+            <Field label="Città"><input style={inp} value={clientCity} onChange={e => setCity(e.target.value)} placeholder="Milano"/></Field>
+            <Field label="Nazione"><input style={inp} value={clientCountry} onChange={e => setCountry(e.target.value)} placeholder="Italia"/></Field>
           </div>
         </div>
-      )}
 
-      {/* ── STEP 2 ── */}
-      {step === 2 && (
-        <div>
-          <div style={s.card}>
-            <div style={s.cardTitle}>Modalità Pricing</div>
-            <div style={{ display: 'flex', gap: 10, marginBottom: 8 }}>
-              {['singolo', 'kit'].map(mode => (
-                <button key={mode} style={{ padding: '10px 28px', borderRadius: 3, border: `1px solid ${pricingMode === mode ? LINE_STRONG : BORDER}`, background: pricingMode === mode ? RAISED : 'transparent', color: pricingMode === mode ? CREAM : MUTED, cursor: 'pointer', fontSize: 11, fontWeight: 600 }}
-                  onClick={() => setPM(mode)}>{mode === 'singolo' ? 'Articolo singolo' : 'Prezzo per Kit'}</button>
-              ))}
-            </div>
+        <div style={card}>
+          <div style={sectionTitle}>Preventivo</div>
+          <div style={grid(3)}>
+            <Field label="Data preventivo"><DatePicker value={orderDate} onChange={setOrderDate}/></Field>
+            <Field label="Nota preventivo" span={2} note="In evidenza sul singolo preventivo: compare nel dettaglio e nel PDF. Il Referente resta invece salvato sulla scheda cliente.">
+              <input style={inp} value={orderNote} onChange={e => setOrderNote(e.target.value)} placeholder="Es. Richiesta da Fabian Arnold per conto di MTC"/>
+            </Field>
+            <Field label="Note per il cliente" span={3}><textarea rows={4} style={{ ...inp, resize: 'vertical' }} value={clientNotes} onChange={e => setCN(e.target.value)} placeholder="Es. Prezzi validi 30 giorni, personalizzazione colori club inclusa..."/></Field>
           </div>
-          <div style={s.card}>
-            <div style={s.cardTitle}>IVA</div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
-              <div onClick={() => setIvaEnabled(!ivaEnabled)} style={{ width: 40, height: 22, borderRadius: 11, position: 'relative', cursor: 'pointer', background: ivaEnabled ? GOLD : RAISED, transition: 'background 0.2s' }}>
-                <div style={{ position: 'absolute', top: 3, left: ivaEnabled ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
-              </div>
-              <span style={{ fontSize: 12, color: CREAM }}>Applica IVA 22%</span>
-            </label>
+        </div>
+        {nextTab(2)}
+      </>}
+
+      {/* ── Articoli e prezzi ── */}
+      {tab === 2 && <>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
+          {segment([['singolo', 'Articolo singolo'], ['kit', 'Prezzo per kit']], pricingMode, (m) => { setPM(m); setOpenRow(null) }, 'Modalità prezzo')}
+          <div style={{ display: 'flex', gap: 20, fontSize: 13, color: MUTED }}>
+            <button type="button" onClick={() => setIvaEnabled(!ivaEnabled)} title="Clic per applicare o togliere l'IVA" style={linkBtn}>
+              IVA 22% <b style={{ color: CREAM, fontWeight: 500 }}>{ivaEnabled ? 'applicata' : 'non applicata'}</b>
+            </button>
+            <button type="button" onClick={() => setDiscountOpen(!discountOpen)} aria-expanded={discountOpen} style={linkBtn}>
+              Sconto <b style={{ color: CREAM, fontWeight: 500 }}>{discountText}</b> <span style={{ color: FAINT, fontSize: 10 }}>{discountOpen ? '▴' : '▾'}</span>
+            </button>
           </div>
-          <div style={s.card}>
-            <div style={s.cardTitle}>Sconto</div>
-            <div style={{ display: 'flex', gap: 10, marginBottom: discountMode === 'nessuno' ? 0 : 16, flexWrap: 'wrap' }}>
-              {[['nessuno', 'Nessuno'], ['ordine', 'Intero preventivo'], ['articolo', pricingMode === 'kit' ? 'Per kit' : 'Per articolo']].map(([val, label]) => (
-                <button key={val} onClick={() => setDiscountMode(val)} style={{ padding: '10px 28px', borderRadius: 3, border: `1px solid ${discountMode === val ? CLAY : BORDER}`, background: discountMode === val ? ALERT_SOFT : 'transparent', color: discountMode === val ? CLAY : MUTED, cursor: 'pointer', fontSize: 11, fontWeight: 600 }}>
-                  {label}
-                </button>
-              ))}
-            </div>
+        </div>
+        {discountOpen && (
+          <div style={card}>
+            <div style={sectionTitle}>Sconto</div>
+            {segment([['nessuno', 'Nessuno'], ['ordine', 'Intero preventivo'], ['articolo', pricingMode === 'kit' ? 'Per kit' : 'Per articolo']], discountMode, setDiscountMode, 'Tipo di sconto')}
             {discountMode === 'ordine' && (
-              <DiscountFields type={discountType} value={discountValue}
-                onChange={(f, v) => f === 'discountType' ? setDiscountType(v) : setDiscountValue(v)}/>
+              <div style={{ marginTop: 16 }}>
+                <DiscountFields type={discountType} value={discountValue} onChange={(f, v) => f === 'discountType' ? setDiscountType(v) : setDiscountValue(v)}/>
+              </div>
             )}
             {discountMode === 'articolo' && (
-              <div style={{ fontSize: 11, color: MUTED }}>
-                Imposta lo sconto su ogni {pricingMode === 'kit' ? 'kit' : 'articolo'} qui sotto. Le righe lasciate a zero non vengono scontate.
-              </div>
+              <div style={hint}>Imposta lo sconto su ogni {pricingMode === 'kit' ? 'kit' : 'articolo'}: apri la riga nella tabella. Le righe lasciate a zero non vengono scontate.</div>
             )}
             {discAmount > 0 && (
-              <div style={{ marginTop: 12, fontSize: 11, color: MUTED }}>
-                Sconto applicato sul subtotale (imponibile): <span style={{ color: ALERT }}>− € {discAmount.toFixed(2)}</span>
-              </div>
+              <div style={hint}>Sconto applicato sul subtotale (imponibile): <span style={{ color: ALERT }}>− € {discAmount.toFixed(2)}</span></div>
             )}
           </div>
+        )}
 
-          {kits.map((kit, ki) => (
-            <div key={ki} style={s.card}>
-              {pricingMode === 'kit' && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px 140px 140px', gap: 16, marginBottom: 20, alignItems: 'end' }}>
-                  <div><label style={s.label}>Nome Kit</label><input style={inp} value={kit.name} onChange={e => updateKit(ki, 'name', e.target.value)} placeholder="Es. Kit Scuola Tennis"/></div>
-                  <div><label style={s.label}>Prezzo €</label><input type="number" style={inp} value={kit.price} onChange={e => updateKit(ki, 'price', e.target.value)} placeholder="85"/>
-                    {ivaEnabled && parseFloat(kit.price) > 0 && <div style={{ fontSize: 11, color: MUTED, marginTop: 4 }}>= € {grossUnitPrice(currentQuote, kit.price).toFixed(2).replace('.', ',')} IVA incl.</div>}</div>
-                  <div>
-                    <label style={s.label}>Quantità *</label>
-                    <input type="number" min="1" style={{ ...inp, borderColor: !kit.quantity ? ALERT_LINE : undefined }} value={kit.quantity} onChange={e => updateKit(ki, 'quantity', e.target.value)} placeholder="Es. 50"/>
-                  </div>
-                  <div>
-                    <label style={s.label}>Kit omaggio (in più)</label>
-                    <input type="number" min="0" step="1" style={{ ...inp, borderColor: parseFloat(kit.omaggio) > 0 ? ALERT_LINE : undefined }} value={kit.omaggio} onChange={e => updateKit(ki, 'omaggio', e.target.value)} placeholder="0"/>
-                    {parseFloat(kit.omaggio) > 0 && <div style={{ fontSize: 11, color: CLAY_TEXT, marginTop: 4 }}>Da produrre: {kitProductionQty(currentQuote, kit)} kit</div>}
-                  </div>
-                </div>
-              )}
-              {pricingMode === 'kit' && discountMode === 'articolo' && (
-                <div style={{ marginBottom: 20, paddingBottom: 16, borderBottom: `1px solid ${BORDER}` }}>
-                  <DiscountFields type={kit.discountType} value={kit.discountValue}
-                    onChange={(f, v) => updateKit(ki, f, v)} compact/>
-                  {kitLineDiscount(currentQuote, kit) > 0 && (
-                    <div style={{ marginTop: 8, fontSize: 11, color: MUTED }}>
-                      € {kitLineBase(currentQuote, kit).toFixed(2)} <span style={{ color: ALERT }}>− € {kitLineDiscount(currentQuote, kit).toFixed(2)}</span> = € {(kitLineBase(currentQuote, kit) - kitLineDiscount(currentQuote, kit)).toFixed(2)}
-                    </div>
-                  )}
-                </div>
-              )}
-              <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED, marginBottom: 14 }}>{pricingMode === 'kit' ? 'ARTICOLI NEL KIT' : 'ARTICOLI'}</div>
-              {kit.articles.map((art, ai) => (
-                <div key={ai} style={{ background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '14px', marginBottom: 10 }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px 1fr 1fr 1fr', gap: 10, marginBottom: 10, alignItems: 'end' }}>
-                    <div><label style={s.label}>Categoria</label><select style={inp} value={art.category} onChange={e => updateArt(ki, ai, 'category', e.target.value)}>{withCurrent(CATEGORIES, art.category).map(c => <option key={c}>{c}</option>)}</select></div>
-                    <SpAutocomplete
-                      value={art.sp}
-                      category={art.category}
-                      inputStyle={inp}
-                      onSelect={product => {
-                        setKits(kits.map((k, i) => i !== ki ? k : { ...k, articles: k.articles.map((a, j) => j !== ai ? a : { ...a, sp: product.code, description: product.description, category: product.category }) }))
-                      }}
-                    />
-                    <div><label style={s.label}>Descrizione *</label><input style={inp} value={art.description} onChange={e => updateArt(ki, ai, 'description', e.target.value)} placeholder="Felpa zip cappuccio"/></div>
-                    <div><label style={s.label}>Colore / Pantone</label><input style={inp} value={art.color} onChange={e => updateArt(ki, ai, 'color', e.target.value)} placeholder="Navy/Cream"/></div>
-                    <div><label style={s.label}>Linea</label><select style={inp} value={art.line} onChange={e => updateArt(ki, ai, 'line', e.target.value)}>{withCurrent(LINES, art.line).map(l => <option key={l}>{l}</option>)}</select></div>
-                  </div>
-                  {pricingMode === 'singolo' && (
-                    <div style={{ display: 'grid', gridTemplateColumns: '140px 100px 100px', gap: 10, marginBottom: 10, alignItems: 'end' }}>
-                      <div><label style={s.label}>Prezzo unitario €</label><input type="number" style={inp} value={art.price} onChange={e => updateArt(ki, ai, 'price', e.target.value)} placeholder="28"/></div>
-                      <div><label style={s.label}>Quantità stimata</label><input type="number" min="1" style={inp} value={art.estimatedQty || ''} onChange={e => updateArt(ki, ai, 'estimatedQty', e.target.value)} placeholder="10"/></div>
-                      <div>
-                        <label style={s.label}>Pz Omaggio</label>
-                        <input type="number" min="0" style={{...inp,borderColor:art.omaggio>0?ALERT_LINE:undefined}} value={art.omaggio||''} onChange={e => updateArt(ki, ai, 'omaggio', parseInt(e.target.value)||0)} placeholder="0"/>
-                      </div>
-                    </div>
-                  )}
-                  <div style={{ display: 'grid', gridTemplateColumns: pricingMode === 'kit' ? '100px 1fr' : '1fr', gap: 10, alignItems: 'end' }}>
-                    {pricingMode === 'kit' && (
-                      <div>
-                        <label style={s.label}>Pz Omaggio</label>
-                        <input type="number" min="0" style={{...inp,borderColor:art.omaggio>0?ALERT_LINE:undefined}} value={art.omaggio||''} onChange={e => updateArt(ki, ai, 'omaggio', parseInt(e.target.value)||0)} placeholder="0"/>
-                      </div>
-                    )}
-                    <div>
-                      <label style={s.label}>Note articolo</label>
-                      <input style={inp} value={art.notes || ''} onChange={e => updateArt(ki, ai, 'notes', e.target.value)} placeholder="Es. logo ricamato fronte sinistra..."/>
-                    </div>
-                  </div>
-                  {pricingMode === 'singolo' && discountMode === 'articolo' && (
-                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
-                      <DiscountFields type={art.discountType} value={art.discountValue}
-                        onChange={(f, v) => updateArt(ki, ai, f, v)} compact/>
-                      {artLineDiscount(art) > 0 && (
-                        <div style={{ marginTop: 8, fontSize: 11, color: MUTED }}>
-                          € {artLineBase(art).toFixed(2)} <span style={{ color: ALERT }}>− € {artLineDiscount(art).toFixed(2)}</span> = € {(artLineBase(art) - artLineDiscount(art)).toFixed(2)}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                    <button style={{ ...btnGoldStyle, padding: '5px 14px', fontSize: 11, borderColor: CLAY, color: CLAY_TEXT }} onClick={() => duplicateArt(ki, ai)}>⧉ Duplica</button>
-                    {kit.articles.length > 1 && <button style={{ ...btnStyle(false), padding: '5px 10px', fontSize: 11, color: CLAY_TEXT }} onClick={() => removeArt(ki, ai)}>Rimuovi</button>}
-                  </div>
-                </div>
-              ))}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
-                <button style={{ ...btnGoldStyle, padding: '7px 16px', fontSize: 11, borderColor: CLAY, color: CLAY_TEXT }} onClick={() => addArt(ki)}>+ Articolo</button>
-                {kits.length > 1 && <button style={{ ...btnStyle(false), padding: '7px 14px', fontSize: 11, color: CLAY_TEXT }} onClick={() => removeKit(ki)}>Rimuovi kit</button>}
-              </div>
-            </div>
-          ))}
-          {pricingMode === 'kit' && <button style={{ ...btnGoldStyle, marginBottom: 16, borderColor: CLAY, color: CLAY_TEXT }} onClick={addKit}>+ Aggiungi Kit</button>}
-          <TotalBox/>
-          <NavBtns prev={() => setStep(1)} next={() => setStep(3)} nextDisabled={!canGo2}/>
+        <div style={{ border: `1px solid ${LINE}`, borderRadius: 14, background: SURFACE, overflowX: 'auto' }}>
+          <table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse', fontFamily: SANS }}>
+            <thead><tr style={{ fontSize: 11.5, letterSpacing: '0.1em', color: FAINT, textAlign: 'left' }}>
+              <th style={{ padding: '16px 20px', fontWeight: 500 }}>{pricingMode === 'kit' ? 'KIT' : 'ARTICOLO'}</th>
+              <th style={{ padding: '16px 12px', fontWeight: 500, textAlign: 'right' }}>PREZZO</th>
+              <th style={{ padding: '16px 12px', fontWeight: 500, textAlign: 'right' }}>{pricingMode === 'kit' ? 'QTÀ' : 'PEZZI'}</th>
+              <th style={{ padding: '16px 20px', fontWeight: 500, textAlign: 'right' }}>TOTALE</th>
+            </tr></thead>
+            <tbody>{pricingMode === 'kit' ? kitRows() : articleRows()}</tbody>
+            <tfoot style={{ fontSize: 13.5, fontVariantNumeric: NUMS }}>
+              <tr style={{ borderTop: `1px solid ${LINE}` }}><td colSpan={4} style={{ padding: '8px 0 0' }}/></tr>
+              {(pricingMode === 'singolo' || discAmount > 0) && footRow('Subtotale', eur(subtotal))}
+              {discAmount > 0 && footRow(discountMode === 'articolo' ? 'Sconto totale' : `Sconto${discountType === 'percentuale' ? ` ${parseFloat(discountValue) || 0}%` : ''}`, `− ${eur(discAmount)}`, ALERT)}
+              {discAmount > 0 && footRow('Imponibile', eur(subtotal - discAmount))}
+              {ivaEnabled && footRow(`IVA ${ivaRate}%`, eur(ivaAmount))}
+              <tr><td colSpan={3} style={{ padding: '8px 20px 18px', color: CREAM, fontWeight: 500 }}>Totale preventivo</td><td style={{ padding: '8px 20px 18px', textAlign: 'right', fontFamily: SERIF, fontSize: 26, whiteSpace: 'nowrap', color: CREAM }}>{eur(total)}</td></tr>
+            </tfoot>
+          </table>
         </div>
-      )}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          {pricingMode === 'kit'
+            ? <button style={{ ...btnStyle(false), border: `1px dashed ${LINE_STRONG}` }} onClick={() => { addKit(); setOpenRow(`k${kits.length}`) }}>+ Aggiungi kit</button>
+            : <button style={{ ...btnStyle(false), border: `1px dashed ${LINE_STRONG}` }} onClick={() => { const ki = kits.length - 1; addArt(ki); setOpenRow(`a${ki}-${kits[ki].articles.length}`) }}>+ Aggiungi articolo</button>}
+          {!canGo2 && <span style={{ fontSize: 12.5, color: FAINT }}>Serve almeno un articolo con codice e descrizione.</span>}
+        </div>
+        {nextTab(3)}
+      </>}
 
-      {/* ── STEP 3 ── Taglie (opzionale) */}
-      {step === 3 && (
-        <div>
-          <div style={{ ...s.card, marginBottom: 16 }}>
-            <div style={{ fontSize: 13, color: MUTED }}>Opzionale — inserisci le taglie solo se il cliente le ha già indicate. Puoi procedere senza compilarle.</div>
-          </div>
-          {kits.map((kit, ki) => kit.articles.map((art, ai) => {
-            const adT = ADULT_SIZES.reduce((s, sz) => s + (art.sizes.adult?.[sz] || 0), 0)
-            const kiT = KIDS_SIZES.reduce((s, sz) => s + (art.sizes.kids?.[sz] || 0), 0)
-            const uni = art.sizes.uni || 0
-            return (
-              <div key={`${ki}-${ai}`} style={{ ...s.card, marginBottom: 20 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <span style={{ background: INK, color: FAINT, padding: '5px 14px', fontSize: 11, letterSpacing: 2, borderRadius: 2, border: `1px solid ${BORDER}` }}>{art.sp || '—'}</span>
-                    <div>
-                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{art.description}</div>
-                      <div style={{ fontSize: 11, color: CLAY_TEXT, marginTop: 2 }}>{art.color}</div>
-                    </div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 11, color: MUTED, letterSpacing: 2 }}>TOT.</div>
-                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, lineHeight: 1 }}>{adT + kiT + uni || '—'}</div>
+      {/* ── Taglie (opzionali) ── */}
+      {tab === 3 && <>
+        <div style={{ fontSize: 13, color: MUTED }}>Opzionale — inserisci le taglie solo se il cliente le ha già indicate. Puoi procedere senza compilarle.</div>
+        {kits.map((kit, ki) => kit.articles.map((art, ai) => {
+          const adT = ADULT_SIZES.reduce((s, sz) => s + (art.sizes.adult?.[sz] || 0), 0)
+          const kiT = KIDS_SIZES.reduce((s, sz) => s + (art.sizes.kids?.[sz] || 0), 0)
+          const uni = art.sizes.uni || 0
+          const groupTotal = (n) => (
+            <div style={{ borderLeft: `1px solid ${LINE}`, paddingLeft: 16, marginLeft: 4, textAlign: 'center' }}>
+              <div style={{ fontSize: 12, color: FAINT, marginBottom: 6 }}>Tot.</div>
+              <div style={{ height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 500, color: n ? CREAM : FAINT, fontVariantNumeric: NUMS }}>{n}</div>
+            </div>
+          )
+          return (
+            <div key={`${ki}-${ai}`} style={card}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, marginBottom: 22 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, minWidth: 0 }}>
+                  <span style={{ padding: '4px 10px', fontSize: 12, borderRadius: 6, border: `1px solid ${LINE_STRONG}`, color: MUTED, whiteSpace: 'nowrap' }}>{art.sp || '—'}</span>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 15, fontWeight: 500, color: CREAM }}>{art.description || `Articolo ${ai + 1}`}</div>
+                    <div style={{ fontSize: 12.5, color: FAINT, marginTop: 3 }}>{[pricingMode === 'kit' ? (kit.name || `Kit ${ki + 1}`) : null, art.color].filter(Boolean).join(' · ')}</div>
                   </div>
                 </div>
-                <div style={{ marginBottom: 20 }}>
-                  <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED, marginBottom: 12 }}>TAGLIA UNICA</div>
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
-                    <div style={{ textAlign: 'center' }}>
-                      <div style={{ fontSize: 11, letterSpacing: 2, color: FAINT, marginBottom: 6 }}>TU</div>
-                      <input type="number" min="0" style={{ ...s.input, width: 58, textAlign: 'center', padding: '8px 4px', fontSize: 15 }} value={uni} onChange={e => updateUni(ki, ai, e.target.value)}/>
-                    </div>
-                    <div style={{ fontSize: 11, color: MUTED, paddingBottom: 10 }}>per articoli senza taglia (es. cappellini, sciarpe, accessori)</div>
-                  </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT }}>TOTALE</div>
+                  <div style={{ fontFamily: SERIF, fontSize: 30, color: CREAM, lineHeight: 1.1, fontVariantNumeric: NUMS }}>{adT + kiT + uni || '—'}</div>
                 </div>
-                <div style={{ marginBottom: 20 }}>
-                  <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED, marginBottom: 12 }}>TAGLIE ADULTO</div>
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-                    {ADULT_SIZES.map(sz => (
-                      <div key={sz} style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 11, letterSpacing: 2, color: FAINT, marginBottom: 6 }}>{sz}</div>
-                        <input type="number" min="0" style={{ ...s.input, width: 58, textAlign: 'center', padding: '8px 4px', fontSize: 15 }} value={art.sizes.adult?.[sz] || 0} onChange={e => updateSz(ki, ai, 'adult', sz, e.target.value)}/>
-                      </div>
-                    ))}
-                    <div style={{ borderLeft: `1px solid ${BORDER}`, paddingLeft: 14, marginLeft: 4 }}>
-                      <div style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>TOT</div>
-                      <div style={{ width: 58, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{adT}</div>
-                    </div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+                <div>
+                  <div style={{ ...s.label, marginBottom: 10 }}>Taglia unica <span style={{ color: FAINT, fontWeight: 400 }}>· per articoli senza taglia (es. cappellini, sciarpe, accessori)</span></div>
+                  <div style={{ textAlign: 'center', display: 'inline-block' }}>
+                    <div style={sizeLabel(uni)}>TU</div>
+                    <input type="number" min="0" style={sizeCell(uni)} value={uni} onChange={e => updateUni(ki, ai, e.target.value)}/>
                   </div>
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, letterSpacing: 3, color: MUTED, marginBottom: 12 }}>TAGLIE BAMBINO</div>
+                  <div style={{ ...s.label, marginBottom: 10 }}>Adulto</div>
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-                    {KIDS_SIZES.map(sz => (
-                      <div key={sz} style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 11, letterSpacing: 2, color: FAINT, marginBottom: 6 }}>{sz}</div>
-                        <input type="number" min="0" style={{ ...s.input, width: 58, textAlign: 'center', padding: '8px 4px', fontSize: 15 }} value={art.sizes.kids?.[sz] || 0} onChange={e => updateSz(ki, ai, 'kids', sz, e.target.value)}/>
-                      </div>
-                    ))}
-                    <div style={{ borderLeft: `1px solid ${BORDER}`, paddingLeft: 14, marginLeft: 4 }}>
-                      <div style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>TOT</div>
-                      <div style={{ width: 58, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{kiT}</div>
-                    </div>
+                    {ADULT_SIZES.map(sz => (<div key={sz} style={{ textAlign: 'center' }}>
+                      <div style={sizeLabel(art.sizes.adult?.[sz])}>{sz}</div>
+                      <input type="number" min="0" style={sizeCell(art.sizes.adult?.[sz])} value={art.sizes.adult?.[sz] || 0} onChange={e => updateSz(ki, ai, 'adult', sz, e.target.value)}/>
+                    </div>))}
+                    {groupTotal(adT)}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ ...s.label, marginBottom: 10 }}>Bambino</div>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                    {KIDS_SIZES.map(sz => (<div key={sz} style={{ textAlign: 'center' }}>
+                      <div style={sizeLabel(art.sizes.kids?.[sz])}>{sz}</div>
+                      <input type="number" min="0" style={sizeCell(art.sizes.kids?.[sz])} value={art.sizes.kids?.[sz] || 0} onChange={e => updateSz(ki, ai, 'kids', sz, e.target.value)}/>
+                    </div>))}
+                    {groupTotal(kiT)}
                   </div>
                 </div>
               </div>
-            )
-          }))}
-          <NavBtns prev={() => setStep(2)} next={() => setStep(4)} nextLabel="Riepilogo →"/>
-        </div>
-      )}
-
-      {/* ── STEP 4 ── */}
-      {step === 4 && (
-        <div>
-          <div style={s.card}>
-            <div style={s.cardTitle}>Riepilogo Preventivo</div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 20 }}>
-              {[
-                { l: 'CLUB',      v: club || '—',          serif: true },
-                { l: 'ARTICOLI',  v: allArticles.length,   serif: true },
-                pricingMode === 'kit'
-                  ? { l: 'QUANTITÀ TOTALE', v: kits.reduce((s, k) => s + (parseInt(k.quantity) || 0), 0) || '—', serif: true }
-                  : { l: 'DATA',           v: toItalianDate(orderDate) || '—' },
-              ].map(item => (
-                <div key={item.l}>
-                  <div style={{ fontSize: 11, color: MUTED, letterSpacing: 2, marginBottom: 6 }}>{item.l}</div>
-                  <div style={{ fontWeight: item.serif ? 500 : 400, fontSize: item.serif ? 15 : 14, color: item.color || CREAM }}>{item.v}</div>
-                </div>
-              ))}
             </div>
-            <TotalBox/>
-            {editOrder?.id && (() => {
-              const neg = normalizeNegotiation(negotiation)
-              const st = stageOf(negotiation)
-              const terms = paymentTermsLines(negotiation, total)
-              return (
-                <div style={{ marginTop: 16, padding: '16px 18px', border: `1px solid ${BORDER}`, borderRadius: 8, background: SURFACE_2 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 11, letterSpacing: 2, color: FAINT }}>TRATTATIVA <span style={chipStyle(st.color)}>{st.label}</span></div>
-                    {onSaveNegotiation && <button style={{ ...btnGoldStyle, padding: '6px 14px', fontSize: 11 }} onClick={() => setNegOpen(true)}>Modifica</button>}
-                  </div>
-                  <div style={{ fontSize: 12, color: CREAM, lineHeight: 1.8 }}>
-                    <div><span style={{ color: MUTED }}>Pagamento: </span>{terms.length ? terms.join(' · ') : <span style={{ color: MUTED }}>non concordato</span>}</div>
-                    {neg.gifts.length > 0 && <div><span style={{ color: MUTED }}>Omaggi (interni, non nel PDF): </span>{neg.gifts.map(g => `${g.qty || 0} ${g.label}${g.note ? ` (${g.note})` : ''}`).join(' · ')}</div>}
-                    {neg.note && <div><span style={{ color: MUTED }}>Note: </span>{neg.note}</div>}
-                  </div>
-                  {terms.length > 0 && <div style={{ fontSize: 11, color: MUTED, marginTop: 8 }}>Le condizioni di pagamento compaiono nel PDF per il club, senza importi né omaggi.</div>}
-                </div>
-              )
-            })()}
-            {negOpen && <NegotiationModal quote={{ ...editOrder, negotiation }} onClose={() => setNegOpen(false)}
-              onSave={async (n) => { const ok = await onSaveNegotiation(editOrder.id, n); if (ok !== false) setNegotiation(n); return ok }}/>}
-            {saveError && (
-              <div style={{ marginTop: 12, padding: '10px 16px', background: ALERT_SOFT, border: `1px solid ${ALERT_LINE}`, borderRadius: 6, color: ALERT, fontSize: 12 }}>{saveError}</div>
+          )
+        }))}
+      </>}
+        </section>
+
+        {/* Colonna laterale fissa */}
+        <aside style={{ flex: '1 1 300px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={card}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT }}>TRATTATIVA</div>
+              {editOrder?.id && <span style={chipStyle(stage.color)}>{stage.label}</span>}
+            </div>
+            {editOrder?.id ? (<>
+              <div style={{ fontSize: 13, color: CREAM, lineHeight: 1.7, marginTop: 12 }}>
+                <div><span style={{ color: MUTED }}>Pagamento: </span>{terms.length ? terms.join(' · ') : <span style={{ color: MUTED }}>non concordato</span>}</div>
+                {neg.gifts.length > 0 && <div><span style={{ color: MUTED }}>Omaggi (interni, non nel PDF): </span>{neg.gifts.map(g => `${g.qty || 0} ${g.label}${g.note ? ` (${g.note})` : ''}`).join(' · ')}</div>}
+                {neg.note && <div><span style={{ color: MUTED }}>Note: </span>{neg.note}</div>}
+              </div>
+              {terms.length > 0 && <div style={hint}>Le condizioni di pagamento compaiono nel PDF per il club, senza importi né omaggi.</div>}
+              {onSaveNegotiation && <button style={{ ...smallBtn, marginTop: 14 }} onClick={() => setNegOpen(true)}>Modifica</button>}
+            </>) : (
+              <div style={{ fontSize: 13, color: MUTED, marginTop: 12, lineHeight: 1.5 }}>Stato, condizioni di pagamento e omaggi si registrano dopo il primo salvataggio.</div>
             )}
           </div>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'space-between', marginTop: 8 }}>
-            <button style={btnStyle(false)} onClick={() => setStep(3)}>← Indietro</button>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button style={{ ...btnGoldStyle, borderColor: CLAY, color: CLAY_TEXT }} onClick={openPDF}>↓ PDF Preventivo</button>
-              <button style={{ ...btnStyle(false), opacity: saving ? 0.5 : 1 }} onClick={handleSave} disabled={saving}>{saving ? 'Salvataggio...' : 'Salva'}</button>
+          <div style={card}>
+            <div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT }}>RIEPILOGO</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12, fontSize: 13, color: MUTED, fontVariantNumeric: NUMS }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Articoli</span><span style={{ color: CREAM }}>{allArticles.length}</span></div>
+              {pricingMode === 'kit' && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Quantità totale</span><span style={{ color: CREAM }}>{kitQty || '—'}</span></div>}
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Data</span><span style={{ color: CREAM }}>{toItalianDate(orderDate) || '—'}</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: `1px solid ${LINE_SOFT}` }}><span>Totale preventivo</span><span style={{ color: CREAM }}>{eur(total)}</span></div>
             </div>
           </div>
-        </div>
-      )}
+        </aside>
+      </div>
     </div>
-  )
+    {negOpen && <NegotiationModal quote={{ ...editOrder, negotiation }} onClose={() => setNegOpen(false)}
+      onSave={async (n) => { const ok = await onSaveNegotiation(editOrder.id, n); if (ok !== false) setNegotiation(n); return ok }}/>}
+  </>)
 }
