@@ -1,8 +1,9 @@
 import { askConfirm, showAlert } from './ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, ALERT_SOFT, ALERT_LINE, RAISED, LINE_STRONG, SUCCESS_SOFT, SUCCESS_LINE, SURFACE_2, LINE, ALERT, INK, FAINT, SANS } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, ALERT_SOFT, ALERT_LINE, RAISED, LINE_STRONG, SUCCESS_SOFT, SUCCESS_LINE, SURFACE_2, LINE, ALERT, INK, FAINT, SANS, SURFACE, BRASS, LINE_SOFT } from '../tokens.js'
 import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import DatePicker from './DatePicker.jsx'
+import { formatEuro } from '../utils/helpers.js'
 import { hasPaymentTerms, paymentsFromNegotiation } from '../utils/negotiation.js'
 import { paymentDue, paymentDelay, formatItalian, splitPayment, splitAmount, isSuspectDueDate, depositDeviation } from '../utils/payments.js'
 
@@ -34,7 +35,7 @@ const displayToIso = (display) => {
   return `${y}-${m}-${d}`
 }
 
-export default function PaymentsPanel({ payments, setPayments, orderTotal, shipping, setShipping, order, clientTerms, onInstallmentsGranted, negotiation }) {
+export default function PaymentsPanel({ payments, setPayments, orderTotal, shipping, setShipping, order, clientTerms, onInstallmentsGranted, negotiation, variant, onOpen }) {
   const emptyPayment = { type: 'acconto', amount: '', date: '', method: 'Bonifico', note: '', paid: false, dueMode: 'fissa', dueOffsetDays: 0, paidDate: '', invoiceNumber: '' }
   const [newP, setNewP] = useState(emptyPayment)
   const [editingId, setEditingId] = useState(null)
@@ -251,6 +252,104 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
     </div>
   ) : null
 
+  // Prima le scadenze note (anche stimate), in ordine di data.
+  // Le rate legate a una consegna non ancora datata vanno dopo,
+  // nell'ordine dei giorni dalla consegna (+30 prima di +60).
+  const byDue = (a, b) => {
+    const when = p => paymentDue(order, p).date?.getTime() ?? Infinity
+    const ta = when(a), tb = when(b)
+    if (ta !== tb) return ta < tb ? -1 : 1
+    return (a.dueOffsetDays || 0) - (b.dueOffsetDays || 0)
+  }
+  const negTermsText = negTerms
+    ? (Number(negotiation.depositPct) > 0 ? `Acconto ${negotiation.depositPct}%` : 'Nessun acconto')
+      + (negotiation.installments || []).filter(r => Number(r.pct) > 0).map(r => ` · ${r.pct}% a ${r.days} gg dalla consegna`).join('')
+    : ''
+  const clientTermsText = canApplyTerms
+    ? (depositPct > 0
+        ? `Acconto ${depositPct}%`
+        : depositMin && !sopraSoglia
+          ? `Nessun acconto sotto € ${depositMin.toLocaleString('it-IT')}`
+          : 'Nessun acconto')
+      + ' · saldo '
+      + (() => {
+        const mode = clientTerms.payment_balance_due_mode || 'consegna'
+        if (mode === 'fissa') return 'a data da concordare'
+        const gg = parseInt(clientTerms.payment_balance_offset_days) || 0
+        const base = mode === 'ordine' ? "alla conferma ordine" : 'alla consegna'
+        return gg ? `${base} + ${gg}gg` : base
+      })()
+    : ''
+
+  // Riquadro della colonna laterale dell'editor: barra, rate con pallino
+  // pieno/vuoto (stesso togglePaid dell'elenco completo) e condizioni con
+  // gli stessi pulsanti "Applica". Il resto si gestisce nella scheda Pagamenti.
+  if (variant === 'summary') {
+    const eur0 = (v) => formatEuro(v, 0)
+    const eur2 = (v) => formatEuro(Number(v) || 0)
+    return (
+      <div style={{ border: `1px solid ${LINE}`, borderRadius: 14, padding: '22px 24px', background: SURFACE }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+          <div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT }}>PAGAMENTI</div>
+          {orderTotal > 0 && <div style={{ fontSize: 12.5, color: MUTED, fontVariantNumeric: 'tabular-nums' }}>{eur0(totalPaid)} di {eur0(orderTotal)}</div>}
+        </div>
+        <div style={{ height: 4, borderRadius: 2, background: RAISED, overflow: 'hidden', margin: '14px 0 6px' }}>
+          <div style={{ width: `${orderTotal > 0 ? Math.min(100, (totalPaid / orderTotal) * 100) : 0}%`, height: '100%', background: BRASS }} />
+        </div>
+        {payments.length === 0 && (
+          <div style={{ fontSize: 13, color: MUTED, padding: '12px 0' }}>Nessuna rata inserita.</div>
+        )}
+        {[...payments].sort(byDue).map(p => {
+          const due = paymentDue(order, p)
+          const delay = paymentDelay(order, p)
+          const late = delay !== null && delay > 0
+          const sub = p.paid
+            ? [`Incassato ${p.paidDate ? p.paidDate.slice(0, 5) : ''}`.trim(), p.method && p.method.toLowerCase(), late ? `${delay} gg di ritardo` : null]
+            : [due.date ? formatItalian(due.date) : 'Scadenza da definire',
+               p.dueMode === 'consegna' ? `${p.dueOffsetDays ? `${p.dueOffsetDays} gg dalla` : 'alla'} consegna${due.estimated ? ' (stima)' : ''}` : p.dueMode === 'ordine' ? `${p.dueOffsetDays ? `${p.dueOffsetDays} gg dalla` : 'alla'} conferma` : null,
+               late ? `scaduto da ${delay} gg` : null]
+          return (
+            <div key={p.id} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '14px 0', borderBottom: `1px solid ${LINE_SOFT}` }}>
+              <button onClick={() => togglePaid(p.id)} title={p.paid ? 'Segna come da incassare' : 'Segna come incassato'} aria-label={p.paid ? 'Segna come da incassare' : 'Segna come incassato'}
+                style={{ marginTop: 5, width: 9, height: 9, padding: 0, borderRadius: '50%', flex: 'none', cursor: 'pointer', background: p.paid ? BRASS : 'transparent', border: `1.5px solid ${p.paid ? BRASS : FAINT}`, boxSizing: 'content-box' }} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 14, fontWeight: 500, color: CREAM }}>{TYPE_LABELS[p.type] || p.type}{orderTotal > 0 && parseFloat(p.amount) > 0 ? ` ${Math.round((parseFloat(p.amount) / orderTotal) * 100)}%` : ''}</div>
+                <div style={{ fontSize: 12.5, color: late && !p.paid ? ALERT : FAINT, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{sub.filter(Boolean).join(' · ')}</div>
+              </div>
+              <div style={{ fontSize: 14, whiteSpace: 'nowrap', color: CREAM, fontVariantNumeric: 'tabular-nums' }}>{eur2(p.amount)}</div>
+            </div>
+          )
+        })}
+        {orderTotal > 0 && payments.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', paddingTop: 12, fontSize: 12.5, color: MUTED, fontVariantNumeric: 'tabular-nums' }}>
+            <span>Incassato <span style={{ color: CREAM }}>{eur2(totalPaid)}</span></span>
+            <span>In sospeso <span style={{ color: CREAM }}>{eur2(totalPending)}</span></span>
+            <span>Residuo <span style={{ color: residual > 0 ? ALERT : CREAM }}>{eur2(residual)}</span></span>
+          </div>
+        )}
+        {(negTerms || canApplyTerms) && (
+          <div style={{ paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {negTerms && (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
+                <div style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.5 }}>Condizioni concordate: {negTermsText}</div>
+                <button style={{ ...btnStyle(false), minHeight: 32, padding: '0 12px', fontSize: 12.5 }} onClick={applyNegotiation}>Applica condizioni</button>
+              </div>
+            )}
+            {canApplyTerms && (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
+                <div style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.5 }}>Condizioni del cliente: {clientTermsText}</div>
+                <button style={{ ...btnStyle(false), minHeight: 32, padding: '0 12px', fontSize: 12.5 }} onClick={applyClientTerms}>Applica</button>
+              </div>
+            )}
+          </div>
+        )}
+        {onOpen && (
+          <button onClick={onOpen} style={{ marginTop: 14, padding: 0, background: 'none', border: 0, color: MUTED, fontSize: 12.5, fontFamily: SANS, cursor: 'pointer' }}>Gestisci pagamenti →</button>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div style={{ ...s.card }}>
       <div style={s.cardTitle}>Pagamenti</div>
@@ -260,8 +359,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
           <div>
             <div style={{ fontSize:11, letterSpacing:2, color:GREEN_TEXT, marginBottom:3 }}>CONDIZIONI CONCORDATE NELLA TRATTATIVA</div>
             <div style={{ fontSize:11, color:MUTED }}>
-              {Number(negotiation.depositPct) > 0 ? `Acconto ${negotiation.depositPct}%` : 'Nessun acconto'}
-              {(negotiation.installments || []).filter(r => Number(r.pct) > 0).map(r => ` · ${r.pct}% a ${r.days} gg dalla consegna`).join('')}
+              {negTermsText}
             </div>
           </div>
           <button style={{ ...btnGoldStyle, padding:'8px 18px', fontSize:11 }} onClick={applyNegotiation}>
@@ -275,19 +373,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
           <div>
             <div style={{ fontSize:11, letterSpacing:2, color:FAINT, marginBottom:3 }}>CONDIZIONI DEL CLIENTE</div>
             <div style={{ fontSize:11, color:MUTED }}>
-              {depositPct > 0
-                ? `Acconto ${depositPct}%`
-                : depositMin && !sopraSoglia
-                  ? `Nessun acconto sotto € ${depositMin.toLocaleString('it-IT')}`
-                  : 'Nessun acconto'}
-              {' · saldo '}
-              {(() => {
-                const mode = clientTerms.payment_balance_due_mode || 'consegna'
-                if (mode === 'fissa') return 'a data da concordare'
-                const gg = parseInt(clientTerms.payment_balance_offset_days) || 0
-                const base = mode === 'ordine' ? "alla conferma ordine" : 'alla consegna'
-                return gg ? `${base} + ${gg}gg` : base
-              })()}
+              {clientTermsText}
             </div>
           </div>
           <button style={{ ...btnGoldStyle, padding:'8px 18px', fontSize:11 }} onClick={applyClientTerms}>
@@ -332,17 +418,17 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
 
       {/* Summary bar */}
       {orderTotal > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 12, marginBottom: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12, marginBottom: 20, paddingBottom: 16, borderBottom: `1px solid ${LINE}` }}>
           {[
             { label: 'Totale Ordine',  value: orderTotal,    color: CREAM },
             { label: 'Incassato',      value: totalPaid,     color: GREEN_TEXT },
             { label: 'In Sospeso',     value: totalPending,  color: CREAM  },
             { label: 'Residuo',        value: residual,      color: residual > 0 ? CLAY : MUTED },
           ].map(item => (
-            <div key={item.label} style={{ background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '12px 16px' }}>
-              <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 6 }}>{item.label}</div>
-              <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: item.color }}>
-                € {item.value.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            <div key={item.label}>
+              <div style={{ fontSize: 12.5, color: FAINT, marginBottom: 6 }}>{item.label}</div>
+              <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 18, color: item.color, fontVariantNumeric: 'tabular-nums' }}>
+                {formatEuro(item.value)}
               </div>
             </div>
           ))}
@@ -360,15 +446,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
       {/* Existing payments */}
       {payments.length > 0 && (
         <div style={{ marginBottom: 20 }}>
-          {[...payments].sort((a, b) => {
-            // Prima le scadenze note (anche stimate), in ordine di data.
-            // Le rate legate a una consegna non ancora datata vanno dopo,
-            // nell'ordine dei giorni dalla consegna (+30 prima di +60).
-            const when = p => paymentDue(order, p).date?.getTime() ?? Infinity
-            const ta = when(a), tb = when(b)
-            if (ta !== tb) return ta < tb ? -1 : 1
-            return (a.dueOffsetDays || 0) - (b.dueOffsetDays || 0)
-          }).map(p => {
+          {[...payments].sort(byDue).map(p => {
             const tc    = TYPE_COLORS[p.type] || TYPE_COLORS.acconto
             const due     = paymentDue(order, p)
             const delay   = paymentDelay(order, p)
@@ -534,7 +612,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: p.paid ? GREEN : CREAM }}>
-                    € {p.amount.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {formatEuro(Number(p.amount) || 0)}
                   </span>
                   {!p.paid && (parseFloat(p.amount) || 0) > 0 && (
                     <button onClick={() => openSplit(p)}
@@ -560,8 +638,8 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
       )}
 
       {/* Add payment form */}
-      <div style={{ background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '16px' }}>
-        <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 12 }}>AGGIUNGI PAGAMENTO</div>
+      <div style={{ borderTop: `1px solid ${LINE}`, paddingTop: 18 }}>
+        <div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT, marginBottom: 14 }}>AGGIUNGI PAGAMENTO</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 10 }}>
           <div>
             <label style={s.label}>Tipo</label>
