@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { BRASS, MUTED, CREAM, FAINT, LINE, LINE_SOFT, CHIP_BORDER, STEEL, SUCCESS, SANS, NUMS } from '../tokens.js'
 import { APP_URLS, buildWorkspace } from '../lib/workspace.js'
 import { fetchClientWorkspace } from '../lib/workspaceApi.js'
+import { isPhoneViewport } from '../lib/viewport.js'
 
 const APP_LABEL = { production: 'Production Sheet', kit: 'Kit Builder', design: 'Design Sheet' }
 const APP_COLOR = { production: STEEL, kit: BRASS, design: SUCCESS }
@@ -20,7 +21,9 @@ function OpenLink({ href, children = 'Apri ↗', small }) {
   if (!href) return null
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-      style={{ fontSize: small ? 12.5 : 13, color: small ? MUTED : BRASS, textDecoration: 'none', whiteSpace: 'nowrap', fontFamily: SANS }}>
+      style={{ fontSize: small ? 12.5 : 13, color: small ? MUTED : BRASS, textDecoration: 'none', whiteSpace: 'nowrap', fontFamily: SANS,
+        // Sul telefono il tocco arriva a 44px senza cambiare l'impaginazione.
+        ...(isPhoneViewport() ? { display: 'inline-block', padding: '13px 0', margin: '-13px 0' } : {}) }}>
       {children}
     </a>
   )

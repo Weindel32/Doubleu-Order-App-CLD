@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, BRASS, LINE_STRONG, RAISED, SURFACE_2, SUCCESS_SOFT, SUCCESS_LINE, statusLabel, FAINT, SANS } from '../tokens.js'
+import { MUTED, CREAM, SUCCESS, ALERT, FAINT, NUMS, statusLabel } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
+import { BackButton, DetailHeader, Section, InfoRow, neutralChip, fieldStyle, fieldLabel, primaryBtn, ghostBtn, Segment, SearchField, ListMeta, emptyText, listStyle, rowStyle, nameStyle, metaStyle, Dot, SectionHead, Field } from './ui.jsx'
 import { orderTotal, parseDate, isConfirmed } from '../utils/helpers.js'
 import { ordersOfClient, normalizeName } from '../lib/clientStats.js'
 import ClientWorkspace from '../components/ClientWorkspace.jsx'
@@ -9,11 +10,9 @@ function fmt(n) {
   return '€' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
-const CATEGORY_STYLE = {
-  ANCHOR: { color: MUTED, border: LINE_STRONG, bg: RAISED },
-  ALLIED: { color: MUTED, border: LINE_STRONG, bg: RAISED },
-  SCOUT:  { color: MUTED, border: LINE_STRONG, bg: RAISED },
-}
+// Badge tipo cliente: chip neutri come sul desktop. Il valore salvato
+// (ANCHOR, ALLIED, SCOUT) non cambia, cambia solo l'etichetta.
+const TIER_LABEL = { ANCHOR: 'Anchor', ALLIED: 'Allied', SCOUT: 'Scout' }
 
 function getCategory(clientObj, orders) {
   if (clientObj.category_override) return clientObj.category_override
@@ -26,27 +25,10 @@ function getCategory(clientObj, orders) {
 }
 
 function CategoryBadge({ category }) {
-  const s = CATEGORY_STYLE[category] || CATEGORY_STYLE.SCOUT
-  return (
-    <span style={{
-      display: 'inline-block', padding: '3px 10px', borderRadius: 2,
-      fontSize: 12, fontWeight: 700,
-      background: s.bg, color: s.color, border: `1px solid ${s.border}`,
-    }}>{category}</span>
-  )
+  return <span style={neutralChip}>{TIER_LABEL[category] || category}</span>
 }
 
-function inputStyle(focused) {
-  return {
-    width: '100%', boxSizing: 'border-box',
-    background: focused ? RAISED : SURFACE_2,
-    border: `1px solid ${focused ? GOLD : BORDER}`,
-    borderRadius: 6, padding: '12px 14px',
-    color: CREAM, fontSize: 16, letterSpacing: 0.3,
-    outline: 'none', fontFamily: "'Inter', sans-serif",
-    transition: 'border-color 0.2s, background 0.2s',
-  }
-}
+const inputStyle = fieldStyle
 
 function NewClientForm({ onSave, onCancel }) {
   const [fields, setFields] = useState({ name: '', contact: '', phone: '', email: '', city: '', fiscal_code: '' })
@@ -71,11 +53,11 @@ function NewClientForm({ onSave, onCancel }) {
     if (ok !== false) onCancel()
   }
 
-  const labelStyle = { fontSize: 12, color: MUTED, marginBottom: 6, display: 'block' }
+  const labelStyle = fieldLabel
 
   return (
-    <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: '20px 16px', marginBottom: 20 }}>
-      <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 18 }}>Nuovo Cliente</div>
+    <div style={{ marginTop: 8, marginBottom: 20 }}>
+      <SectionHead title="Nuovo cliente" style={{ marginBottom: 16 }}/>
 
       <div style={{ marginBottom: 14 }}>
         <label style={labelStyle}>Nome Club *</label>
@@ -88,7 +70,7 @@ function NewClientForm({ onSave, onCancel }) {
           style={inputStyle(focused === 'name')}
           autoCapitalize="words"
         />
-        {error ? <div style={{ fontSize: 13, color: CLAY_TEXT, marginTop: 5 }}>{error}</div> : null}
+        {error ? <div style={{ fontSize: 13, color: ALERT, marginTop: 5 }}>{error}</div> : null}
       </div>
 
       <div style={{ marginBottom: 14 }}>
@@ -160,22 +142,8 @@ function NewClientForm({ onSave, onCancel }) {
       </div>
 
       <div style={{ display: 'flex', gap: 10 }}>
-        <button onClick={onCancel} style={{
-          flex: 1, padding: '13px', borderRadius: 6,
-          background: 'transparent', border: `1px solid ${BORDER}`,
-          color: MUTED, fontSize: 13,
-          cursor: 'pointer', fontFamily: "'Inter', sans-serif",
-          WebkitTapHighlightColor: 'transparent',
-        }}>Annulla</button>
-        <button onClick={handleSave} disabled={saving} style={{
-          flex: 2, padding: '13px', borderRadius: 6,
-          background: saving ? RAISED : GOLD,
-          border: 'none', color: NAVY,
-          fontSize: 13,
-          cursor: saving ? 'default' : 'pointer',
-          fontFamily: "'Inter', sans-serif", fontWeight: 600,
-          WebkitTapHighlightColor: 'transparent',
-        }}>{saving ? 'Salvataggio...' : 'Salva Cliente'}</button>
+        <button onClick={onCancel} style={{ ...ghostBtn, flex: 1 }}>Annulla</button>
+        <button onClick={handleSave} disabled={saving} style={{ ...primaryBtn(saving), flex: 2 }}>{saving ? 'Salvataggio...' : 'Salva Cliente'}</button>
       </div>
     </div>
   )
@@ -190,96 +158,59 @@ function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder })
   const category = getCategory(client, orders)
 
   return (
-    <div style={{ paddingBottom: 'calc(40px + env(safe-area-inset-bottom))' }}>
-      <div style={{ padding: '0 16px' }}>
-        <button onClick={onBack} style={{
-          background: 'none', border: 'none', color: GOLD,
-          cursor: 'pointer', padding: '20px 0 10px',
-          display: 'flex', alignItems: 'center', gap: 6,
-          fontFamily: "'Inter', sans-serif",
-          fontSize: 13,
-          WebkitTapHighlightColor: 'transparent',
-        }}>‹ Clienti</button>
+    <div style={{ padding: '0 16px', paddingBottom: 'calc(40px + env(safe-area-inset-bottom))' }}>
+      <BackButton label="Clienti" onClick={onBack}/>
 
-        <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, color: CREAM, lineHeight: 1.2, marginBottom: 8 }}>
-          {client.name}
+      <DetailHeader
+        title={client.name}
+        chips={<CategoryBadge category={category} />}
+        meta={[client.city, client.country && client.country !== 'Italia' ? client.country : null].filter(Boolean).join(', ')}
+        figures={[
+          { label: 'Ordini attivi', value: activeOrders.length },
+          { label: 'Revenue', value: fmt(revenue) },
+        ]}
+      />
+
+      {(client.phone || client.email || client.contact || client.city || client.vat_number || client.fiscal_code) && (
+        <Section title="Contatti">
+          <InfoRow label="Referente" value={client.contact} />
+          <InfoRow label="Telefono" value={client.phone} href={client.phone ? `tel:${client.phone}` : undefined} />
+          <InfoRow label="Email" value={client.email} href={client.email ? `mailto:${client.email}` : undefined} />
+          {client.city && <InfoRow label="Città" value={`${client.city}${client.country && client.country !== 'Italia' ? `, ${client.country}` : ''}`} />}
+          <InfoRow label="P.IVA" value={client.vat_number} />
+          <InfoRow label="Cod. Fiscale" value={client.fiscal_code} />
+        </Section>
+      )}
+
+      {client.id && (
+        <div style={{ marginTop: 28 }}>
+          <ClientWorkspace clientId={client.id}
+            prospectIds={prospects.filter(p => p.client_id === client.id).map(p => p.id)}
+            orders={clientOrders}/>
         </div>
-        <CategoryBadge category={category} />
+      )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 20, marginBottom: 20 }}>
-          <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '14px 16px' }}>
-            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: CREAM, lineHeight: 1 }}>{activeOrders.length}</div>
-            <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginTop: 6 }}>Ordini Attivi</div>
-          </div>
-          <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '14px 16px' }}>
-            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CREAM, lineHeight: 1 }}>{fmt(revenue)}</div>
-            <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginTop: 6 }}>Revenue</div>
-          </div>
-        </div>
-
-        {(client.phone || client.email || client.contact || client.city || client.vat_number || client.fiscal_code) && (
-          <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px', marginBottom: 20 }}>
-            <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 14 }}>Contatti</div>
-            {client.contact && <div style={{ fontSize: 13, color: MUTED, marginBottom: 10 }}>Referente: {client.contact}</div>}
-            {client.phone && (
-              <a href={`tel:${client.phone}`} style={{ display: 'block', fontSize: 15, color: GOLD, textDecoration: 'none', marginBottom: 8, fontFamily: SANS, fontWeight: 500 }}>
-                {client.phone}
-              </a>
-            )}
-            {client.email && (
-              <a href={`mailto:${client.email}`} style={{ display: 'block', fontSize: 15, color: GOLD, textDecoration: 'none', marginBottom: 8 }}>
-                {client.email}
-              </a>
-            )}
-            {client.city && (
-              <div style={{ fontSize: 13, color: MUTED, marginBottom: 8 }}>
-                {client.city}{client.country && client.country !== 'Italia' ? `, ${client.country}` : ''}
-              </div>
-            )}
-            {client.vat_number && <div style={{ fontSize: 13, color: MUTED, marginBottom: 4 }}>P.IVA: {client.vat_number}</div>}
-            {client.fiscal_code && <div style={{ fontSize: 13, color: MUTED }}>Cod. Fiscale: {client.fiscal_code}</div>}
-          </div>
-        )}
-
-        {client.id && <ClientWorkspace clientId={client.id}
-          prospectIds={prospects.filter(p => p.client_id === client.id).map(p => p.id)}
-          orders={clientOrders}/>}
-
-        {clientOrders.length > 0 && (
-          <>
-            <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 12 }}>Storico Ordini</div>
+      {clientOrders.length > 0 && (
+        <section style={{ marginTop: 28 }}>
+          <SectionHead title="Storico ordini" count={clientOrders.length}/>
+          <div style={listStyle}>
             {clientOrders.map(o => (
-              <div key={o.id} onClick={() => onSelectOrder(o)} style={{
-                background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10,
-                padding: '14px 16px', marginBottom: 8, cursor: 'pointer',
-                WebkitTapHighlightColor: 'transparent',
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <span style={{ whiteSpace: 'nowrap', fontSize: 13, color: MUTED }}>{o.id} · {o.date}</span>
-                  <span style={badgeStyle(o.status)}>{statusLabel(o.status)}</span>
+              <button type="button" key={o.id} onClick={() => onSelectOrder(o)} style={rowStyle()}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                  <span style={{ ...nameStyle, fontSize: 15, fontVariantNumeric: NUMS }}>{o.id}</span>
+                  <span style={{ ...badgeStyle(o.status), flexShrink: 0 }}>{statusLabel(o.status)}</span>
                 </div>
-                {o.deliveryDate && <div style={{ fontSize: 13, color: MUTED }}>Consegna: {o.deliveryDate}</div>}
-              </div>
+                <div style={metaStyle}>{o.date}{o.deliveryDate ? ` · Consegna: ${o.deliveryDate}` : ''}</div>
+              </button>
             ))}
-          </>
-        )}
-      </div>
+          </div>
+        </section>
+      )}
     </div>
   )
 }
 
 const SORT_LABELS = { total: 'Fatturato', name: 'Nome', last: 'Ultimo ordine', orders: 'N° ordini' }
-
-function mChip(active, tc) {
-  return {
-    padding: '7px 12px', minHeight: 44, borderRadius: 6, fontSize: 12,
-    fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: "'Inter', sans-serif",
-    WebkitTapHighlightColor: 'transparent',
-    background: active ? (tc?.bg || RAISED) : SURFACE_2,
-    color:      active ? (tc?.color || MUTED) : MUTED,
-    border:     `1px solid ${active ? (tc?.border || LINE_STRONG) : BORDER}`,
-  }
-}
 
 export default function MobileClients({ clients, prospects = [], orders, onSelectOrder, onUpsertClient }) {
   const [selected, setSelected]   = useState(null)
@@ -289,7 +220,6 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
   const [shopOnly, setShopOnly]   = useState(false)
   const [sortKey,  setSortKey]    = useState('total')
   const [sortDir,  setSortDir]    = useState('desc')
-  const [searchFocus, setSearchFocus] = useState(false)
 
   // Anagrafica + i nomi degli ordini non collegati che non corrispondono a
   // nessun cliente. Gli ordini collegati (client_id) restano del loro
@@ -347,27 +277,12 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
   }
 
   return (
-    <div style={{ padding: '20px 16px' }}>
+    <div style={{ padding: '0 16px 20px' }}>
 
-      {/* Header con bottone nuovo cliente */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <div style={{ fontSize: 12, color: MUTED, letterSpacing: 1.5, textTransform: 'uppercase' }}>
-          {sorted.length} {sorted.length === 1 ? 'cliente' : 'clienti'}{sorted.length !== enriched.length ? ` di ${enriched.length}` : ''}
-        </div>
-        {!showForm && (
-          <button onClick={() => setShowForm(true)} style={{
-            background: RAISED,
-            border: `1px solid ${LINE_STRONG}`,
-            borderRadius: 6,
-            color: CREAM,
-            fontSize: 12,
-            padding: '8px 14px', minHeight: 44,
-            cursor: 'pointer',
-            fontFamily: "'Inter', sans-serif",
-            WebkitTapHighlightColor: 'transparent',
-          }}>+ Nuovo</button>
-        )}
-      </div>
+      {/* Conteggio e nuovo cliente */}
+      <ListMeta action={!showForm && <button onClick={() => setShowForm(true)} style={{ ...ghostBtn, minHeight: 44 }}>+ Nuovo</button>}>
+        {sorted.length} {sorted.length === 1 ? 'cliente' : 'clienti'}{sorted.length !== enriched.length ? ` di ${enriched.length}` : ''}
+      </ListMeta>
 
       {/* Form nuovo cliente */}
       {showForm && (
@@ -377,46 +292,28 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
         />
       )}
 
-      {/* Ricerca */}
       {!showForm && (
         <>
-          <div style={{ position: 'relative', marginBottom: 12 }}>
-            <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: MUTED, fontSize: 16, pointerEvents: 'none' }}>⌕</span>
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              onFocus={() => setSearchFocus(true)}
-              onBlur={() => setSearchFocus(false)}
-              placeholder="Cerca per nome, città, email…"
-              autoCapitalize="none"
-              style={{ ...inputStyle(searchFocus), paddingLeft: 36, paddingRight: 34 }}
-            />
-            {search && (
-              <span onClick={() => setSearch('')} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: MUTED, fontSize: 20, cursor: 'pointer', lineHeight: 1 }}>×</span>
-            )}
-          </div>
+          <SearchField value={search} onChange={setSearch} placeholder="Cerca per nome, città, email…" label="Cerca clienti"/>
 
-          {/* Filtri Tier + Shop (scroll orizzontale) */}
-          <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4, marginBottom: 12, WebkitOverflowScrolling: 'touch' }}>
-            {['ALL', 'ANCHOR', 'ALLIED', 'SCOUT'].map(t => (
-              <button key={t} onClick={() => setTierFilter(t)} style={mChip(tierFilter === t, t === 'ALL' ? null : CATEGORY_STYLE[t])}>
-                {t === 'ALL' ? 'Tutti' : t}
-              </button>
-            ))}
-            <button onClick={() => setShopOnly(v => !v)} style={mChip(shopOnly, { bg: SUCCESS_SOFT, color: GREEN_TEXT, border: SUCCESS_LINE })}>
-              ● Shop
-            </button>
+          {/* Tipo cliente + Shop */}
+          <div style={{ marginTop: 12 }}>
+            <Segment label="Filtra clienti"
+              items={[
+                ...['ALL', 'ANCHOR', 'ALLIED', 'SCOUT'].map(t => ({ key: t, label: t === 'ALL' ? 'Tutti' : TIER_LABEL[t], active: tierFilter === t })),
+                { key: 'shop', label: 'Shop', dot: SUCCESS, active: shopOnly },
+              ]}
+              onChange={k => k === 'shop' ? setShopOnly(v => !v) : setTierFilter(k)}/>
           </div>
 
           {/* Ordinamento */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <span style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase' }}>Ordina</span>
-            <select value={sortKey} onChange={e => setSortKey(e.target.value)}
-              style={{ flex: 1, background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '9px 12px', minHeight: 44, color: CREAM, fontSize: 16, outline: 'none', fontFamily: "'Inter', sans-serif" }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12 }}>
+            <label htmlFor="m-client-sort" style={{ fontSize: 13, color: MUTED, flexShrink: 0 }}>Ordina</label>
+            <Field as="select" id="m-client-sort" value={sortKey} onChange={e => setSortKey(e.target.value)} style={{ flex: 1 }}>
               {Object.entries(SORT_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-            <button onClick={() => setSortDir(d => d === 'asc' ? 'desc' : 'asc')}
-              style={{ padding: '9px 13px', minWidth: 44, minHeight: 44, fontSize: 16, color: MUTED, background: SURFACE_2, border: `1px solid ${LINE_STRONG}`, borderRadius: 6, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>
+            </Field>
+            <button onClick={() => setSortDir(d => d === 'asc' ? 'desc' : 'asc')} aria-label={sortDir === 'asc' ? 'Crescente' : 'Decrescente'}
+              style={{ ...ghostBtn, width: 48, padding: 0, color: MUTED, flexShrink: 0 }}>
               {sortDir === 'asc' ? '▲' : '▼'}
             </button>
           </div>
@@ -425,49 +322,40 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
 
       {/* Lista clienti */}
       {sorted.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px 0', color: MUTED, fontSize: 15, fontStyle: 'italic' }}>
-          Nessun cliente trovato
-        </div>
-      ) : sorted.map(c => {
-        const cat = CATEGORY_STYLE[c.tier] || CATEGORY_STYLE.SCOUT
-        const sub = [c.city, c.ordersCount > 0 ? `${c.ordersCount} ordin${c.ordersCount > 1 ? 'i' : 'e'}` : null].filter(Boolean).join(' · ')
-        return (
-          <div key={c.name} onClick={() => setSelected(c)} className="du-card" style={{
-            background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10,
-            padding: '14px 16px', marginBottom: 10, cursor: 'pointer',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12,
-            WebkitTapHighlightColor: 'transparent',
-          }}>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{c.name}</span>
-                <span style={{
-                  display: 'inline-block', padding: '2px 8px', borderRadius: 2,
-                  fontSize: 12, fontWeight: 700,
-                  background: cat.bg, color: cat.color, border: `1px solid ${cat.border}`,
-                }}>{c.tier}</span>
-                {c.shop_attivo && (
-                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: GREEN, flexShrink: 0 }} title="Shop attivo"/>
-                )}
-              </div>
-              {sub && <div style={{ fontSize: 13, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div>}
-              {c.active > 0 && (
-                <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>
-                  {c.active} attiv{c.active > 1 ? 'i' : 'o'}
+        <div style={emptyText}>Nessun cliente trovato</div>
+      ) : (
+        <div style={{ ...listStyle, marginTop: 16 }}>
+          {sorted.map(c => {
+            const sub = [c.city, c.ordersCount > 0 ? `${c.ordersCount} ordin${c.ordersCount > 1 ? 'i' : 'e'}` : null].filter(Boolean).join(' · ')
+            return (
+              <button type="button" key={c.name} onClick={() => setSelected(c)} style={{ ...rowStyle(), display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  {/* Nome a tutta larghezza (fino a due righe); tipo, shop e citta' sotto */}
+                  <div style={{ ...nameStyle, whiteSpace: 'normal', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflowWrap: 'anywhere' }}>{c.name}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 5, minWidth: 0 }}>
+                    <CategoryBadge category={c.tier}/>
+                    {c.shop_attivo && <span title="Shop attivo" aria-label="Shop attivo" style={{ display: 'inline-flex', flexShrink: 0 }}><Dot color={SUCCESS}/></span>}
+                    {sub && <span style={{ ...metaStyle, marginTop: 0 }}>{sub}</span>}
+                  </div>
+                  {c.active > 0 && (
+                    <div style={{ ...metaStyle, color: MUTED, marginTop: 2 }}>
+                      {c.active} attiv{c.active > 1 ? 'i' : 'o'}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-            <div style={{ textAlign: 'right', flexShrink: 0 }}>
-              <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: c.revenue > 0 ? CREAM : MUTED, lineHeight: 1 }}>
-                {c.revenue > 0 ? fmt(c.revenue) : '—'}
-              </div>
-              <div style={{ fontSize: 12, color: MUTED, letterSpacing: 1, marginTop: 4 }}>
-                {c.lastOrder ? `Ult. ${c.lastOrder}` : 'Nessun ordine'}
-              </div>
-            </div>
-          </div>
-        )
-      })}
+                <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                  <div style={{ fontSize: 15, fontWeight: 500, color: c.revenue > 0 ? CREAM : FAINT, fontVariantNumeric: NUMS }}>
+                    {c.revenue > 0 ? fmt(c.revenue) : '—'}
+                  </div>
+                  <div style={{ fontSize: 13, color: FAINT, marginTop: 3, fontVariantNumeric: NUMS }}>
+                    {c.lastOrder ? `Ult. ${c.lastOrder}` : 'Nessun ordine'}
+                  </div>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
