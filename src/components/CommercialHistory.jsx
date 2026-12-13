@@ -1,5 +1,9 @@
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, LINE_STRONG, SUCCESS_SOFT, SUCCESS_LINE, ALERT_SOFT, ALERT_LINE, SURFACE_2, INK } from '../tokens.js'
-import { orderTotal } from '../utils/helpers.js'
+import { MUTED, CREAM, BORDER, CLAY_TEXT, GREEN_TEXT, RAISED, LINE_STRONG, SUCCESS_SOFT, SUCCESS_LINE, ALERT_SOFT, ALERT_LINE, SURFACE_2 } from '../tokens.js'
+import { orderTotal, formatEuro } from '../utils/helpers.js'
+import { FAINT, LINE, LINE_SOFT, ALERT, STATUS_COLORS, NUMS, chipStyle, btnStyle } from '../tokens.js'
+
+// Pallino del chip: stato dell'ordine, o Perso / In standby.
+const dotOf = (o) => o.lost ? ALERT : o.standby ? FAINT : (STATUS_COLORS[o.status] || STATUS_COLORS.PREVENTIVO).dot
 
 const STATUS_STYLE = {
   PREVENTIVO:          { label: 'Preventivo',        color: MUTED, bg: RAISED, border: LINE_STRONG },
@@ -24,43 +28,40 @@ const sortKey = (dateStr) => {
 
 export default function CommercialHistory({ orders = [], emptyText = 'Nessun ordine o preventivo collegato', onOpen }) {
   if (orders.length === 0) {
-    return <div style={{ fontSize: 12, color: MUTED, fontStyle: 'italic', textAlign: 'center', padding: '16px 0' }}>{emptyText}</div>
+    return <div style={{ fontSize: 13, color: FAINT, textAlign: 'center', padding: '16px 0' }}>{emptyText}</div>
   }
   const sorted = [...orders].sort((a, b) => sortKey(b.date).localeCompare(sortKey(a.date)))
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ borderTop: `1px solid ${LINE}` }}>
       {sorted.map(o => {
         const st = orderStatusInfo(o)
         const note = o.lost ? o.lostReason : o.standby ? o.standbyReason : null
         // Perso dopo uno standby: il motivo dello standby resta come storico
         const standbyNote = o.lost && o.standby ? `Era in standby${o.standbyReason ? `: ${o.standbyReason}` : ''}` : null
         return (
-          <div key={o.id} style={{ padding: '10px 14px', background: SURFACE_2, borderRadius: 6, border: `1px solid ${BORDER}` }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+          <div key={o.id} style={{ padding: '14px 4px', borderBottom: `1px solid ${LINE_SOFT}` }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ whiteSpace: 'nowrap', fontSize: 12, color: CREAM }}>{o.id}</div>
-                <div style={{ fontSize: 11, color: MUTED, marginTop: 2 }}>{o.date}</div>
+                <div style={{ whiteSpace: 'nowrap', fontSize: 14, fontWeight: 500, color: CREAM, fontVariantNumeric: NUMS }}>{o.id}</div>
+                <div style={{ fontSize: 12.5, color: FAINT, marginTop: 3, fontVariantNumeric: NUMS }}>{o.date}</div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-                <span style={{ fontSize: 12, color: CREAM }}>€ {orderTotal(o).toLocaleString('it-IT', { maximumFractionDigits: 0 })}</span>
-                <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 2, fontSize: 11, letterSpacing: 1.5, background: st.bg, color: st.color, border: `1px solid ${st.border}` }}>
-                  {st.label}
-                </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0, marginLeft: 'auto' }}>
+                <span style={{ fontSize: 14, fontWeight: 500, color: CREAM, fontVariantNumeric: NUMS, whiteSpace: 'nowrap' }}>{formatEuro(orderTotal(o), 0)}</span>
+                <span style={chipStyle(dotOf(o))}>{st.label}</span>
                 {onOpen && (
-                  <button style={{ padding: '4px 10px', fontSize: 10, fontWeight: 600, border: 'none', borderRadius: 3, cursor: 'pointer', background: GOLD, color: INK }}
-                    onClick={() => onOpen(o)}>
+                  <button style={{ ...btnStyle(false), minHeight: 32, padding: '0 14px' }} onClick={() => onOpen(o)}>
                     Apri
                   </button>
                 )}
               </div>
             </div>
             {note && (
-              <div style={{ fontSize: 11, color: MUTED, marginTop: 6, lineHeight: 1.5, overflowWrap: 'break-word' }}>
+              <div style={{ fontSize: 13, color: MUTED, marginTop: 8, lineHeight: 1.5, overflowWrap: 'break-word' }}>
                 {note}
               </div>
             )}
             {standbyNote && (
-              <div style={{ fontSize: 11, color: MUTED, marginTop: note ? 2 : 6, lineHeight: 1.5, overflowWrap: 'break-word', fontStyle: 'italic' }}>
+              <div style={{ fontSize: 13, color: FAINT, marginTop: note ? 2 : 8, lineHeight: 1.5, overflowWrap: 'break-word', fontStyle: 'italic' }}>
                 {standbyNote}
               </div>
             )}
