@@ -274,10 +274,11 @@ export default function App() {
     }
   }
 
+  // L'anagrafica si aggiorna in background: aspettarla rallentava ogni
+  // salvataggio di un ordine senza che servisse a salvarlo.
   const handleResolveClientId = async (name, fields) => {
     const id = await resolveClientId(name, fields)
-    const clientData = await fetchClients()
-    setClients(clientData)
+    fetchClients().then(setClients)
     return id
   }
 
@@ -529,7 +530,23 @@ export default function App() {
     if (ok) setOrders(orders.map(o => o.id === orderId ? { ...o, standby: false, standbyReason: '' } : o))
   }
 
-  const handleSavedOrder = () => { loadOrders(); navigate('orders') }
+  // Dopo il salvataggio si resta sull'ordine: prima si tornava all'elenco
+  // con una ricarica completa a schermo intero, che faceva sembrare il
+  // salvataggio lento o non riuscito. L'ordine salvato diventa subito quello
+  // in modifica (un ordine nuovo ha ora il suo numero, e il salvataggio
+  // successivo lo aggiorna invece di crearne un altro); elenco e anagrafica
+  // si aggiornano in background.
+  const handleSavedOrder = (order) => {
+    if (order?.id) setEditOrder(order)
+    Promise.all([fetchOrders(), fetchClients()]).then(([data, clientData]) => {
+      setOrders(data)
+      setClients(clientData)
+      const fresh = order?.id && data.find(o => o.id === order.id)
+      // Solo se si e' ancora su quell'ordine: nel frattempo si puo' essere
+      // passati a un ordine nuovo, che non deve diventare questo.
+      if (fresh) setEditOrder(cur => cur?.id === fresh.id ? fresh : cur)
+    })
+  }
   const handleSavedQuote = async (order) => {
     if (quoteProspect) {
       const { prospect_activities, ...rest } = quoteProspect

@@ -163,6 +163,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
   const [catFilter,  setCatFilter]    = useState('ALL')
   const [shopOnly,   setShopOnly]     = useState(false)
   const [overdueOnly, setOverdueOnly] = useState(false)
+  const [ratingFilter, setRatingFilter] = useState('ALL')
   const [noOrders,   setNoOrders]     = useState(false)
   const [sortKey,    setSortKey]      = useState('total')
   const [sortDir,    setSortDir]      = useState('desc')
@@ -186,6 +187,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
     if (catFilter  !== 'ALL' && (c.category || '') !== catFilter) return false
     if (shopOnly && !c.shop_attivo) return false
     if (overdueOnly && !c.payer.hasOverdue) return false
+    if (ratingFilter !== 'ALL' && c.rating.grade !== ratingFilter) return false
     if (q) {
       const hay = [c.name, c.city, c.province, c.country, c.email, c.vat_number, c.fiscal_code].filter(Boolean).join(' ').toLowerCase()
       if (!hay.includes(q)) return false
@@ -378,6 +380,13 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
               )}
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
+              <select aria-label="Rating pagamenti" value={ratingFilter} onChange={e => setRatingFilter(e.target.value)} style={{ ...inp, width:'auto', cursor:'pointer', fontSize:13 }}>
+                <option value="ALL">Tutti i rating</option>
+                {['A','B','C','D','nd'].map(g => {
+                  const n = enriched.filter(c => isCustomer(c) !== noOrders && c.rating.grade === g).length
+                  return <option key={g} value={g}>{g === 'nd' ? 'Rating n.d.' : `Rating ${g}`} ({n})</option>
+                })}
+              </select>
               <select aria-label="Categoria" value={catFilter} onChange={e => setCatFilter(e.target.value)} style={{ ...inp, width:'auto', cursor:'pointer', fontSize:13 }}>
                 <option value="ALL">Tutte le categorie</option>
                 {DB_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}

@@ -138,6 +138,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   const [payments,setPayments]     = useState(editOrder?.payments || [])
   const [installmentsGranted,setInstallmentsGranted] = useState(editOrder?.installmentsGranted || false)
   const [saving,setSaving]         = useState(false)
+  const [savedAt,setSavedAt]       = useState(null)
   const [saveError,setSaveError]   = useState(null)
   const [showBollaModal,setShowBollaModal] = useState(false)
   // Solo interfaccia: riga della tabella aperta in modifica, pannello sconto, modulo taglie
@@ -383,7 +384,9 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
       if (ok) {
         markSaved()
         setClientId(resolvedClientId)
-        onSaved()
+        setStatus(finalStatus)
+        setSavedAt(new Date())
+        onSaved(order)
       } else { setSaveError('Errore nel salvataggio. Riprova.') }
     } catch (e) { setSaveError('Errore: ' + e.message) }
     setSaving(false)
@@ -618,7 +621,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
       <div style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'center',justifyContent:'space-between'}}>
         <button onClick={leave} style={{background:'none',border:0,padding:0,cursor:'pointer',fontFamily:SANS,fontSize:13,color:MUTED}}>← Ordini</button>
         <div style={{display:'flex',alignItems:'center',gap:14,flexWrap:'wrap'}}>
-          <SaveStatusBadge isDirty={isDirty}/>
+          <SaveStatusBadge isDirty={isDirty} saving={saving} savedAt={savedAt}/>
           <RowMenu buttonLabel="Scarica PDF" items={[
             { label:'PDF cliente', onClick:downloadClientPdf },
             { label:'PDF produzione', onClick:downloadProdPdf },

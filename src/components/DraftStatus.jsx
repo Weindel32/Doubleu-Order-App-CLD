@@ -30,14 +30,15 @@ export function DraftBanner({ pendingDraft, onAccept, onDiscard }) {
 
 // Indicatore "Salvato / Modifiche da salvare" — feedback immediato sullo
 // stato del modulo, senza dover controllare se il salvataggio è andato a buon fine.
-export function SaveStatusBadge({ isDirty }) {
+export function SaveStatusBadge({ isDirty, saving = false, savedAt = null }) {
+  const ora = savedAt ? savedAt.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : null
   return (
     <div style={{
       display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5,
-      color: isDirty ? CREAM : FAINT,
+      color: isDirty || saving ? CREAM : FAINT,
     }}>
-      <span style={{ color: isDirty ? GOLD : GREEN }}>●</span>
-      {isDirty ? 'Modifiche da salvare' : 'Salvato'}
+      <span style={{ color: saving ? GOLD : isDirty ? GOLD : GREEN }}>●</span>
+      {saving ? 'Salvataggio…' : isDirty ? 'Modifiche da salvare' : ora ? `Salvato alle ${ora}` : 'Salvato'}
     </div>
   )
 }
