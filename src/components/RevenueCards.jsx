@@ -36,7 +36,7 @@ export function YearlyRevenueCard({ orders }) {
             <div style={{ height: 6, background: RAISED, borderRadius: 3, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${(data.value / maxRev) * 100}%`, background: BRASS, borderRadius: 3, transition: 'width 0.6s' }}/>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 8, fontSize: 12, color: MUTED, fontVariantNumeric: NUMS }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 10, fontSize: 12.5, color: MUTED, fontVariantNumeric: NUMS }}>
               <span>Netto IVA {eur0(data.net)}</span>
               <span>Incassato {eur0(data.collected)}</span>
             </div>
