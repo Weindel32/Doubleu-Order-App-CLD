@@ -1,18 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, GREEN, CLAY_TEXT, GREEN_TEXT, STEEL, SURFACE_2, INK, ALERT_LINE, LINE_STRONG, ALERT, ALERT_SOFT, LINE, FAINT, SANS, CHART_BLUE, CHART_TEAL } from '../tokens.js'
+import { MUTED, CREAM, SURFACE, BRASS, STEEL, RAISED, LINE, LINE_SOFT, LINE_STRONG, FAINT, SANS, SERIF, NUMS } from '../tokens.js'
+import { SectionHead, labelCaps } from './ui.jsx'
 import { orderTotal, getAllArticles, artPieceCount, isConfirmed } from '../utils/helpers.js'
 
 function fmt(n) {
   return '€' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
-function SectionTitle({ children }) {
-  return (
-    <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 12 }}>
-      {children}
-    </div>
-  )
-}
+const panel = { background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 14 }
+const track = (h) => ({ height: h, background: RAISED, borderRadius: h / 2, overflow: 'hidden' })
+const legendDot = (c, o = 1) => ({ display: 'inline-block', width: 7, height: 7, borderRadius: '50%', background: c, opacity: o })
 
 function MonthlyChart({ monthlyByYear }) {
   const MONTHS = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic']
@@ -28,10 +25,11 @@ function MonthlyChart({ monthlyByYear }) {
   const maxVal = Math.max(...years.flatMap(y => monthlyByYear[y]), 1)
   const BAR_H = 100
 
+  // Serie come sul desktop: anno in corso BRASS, precedente STEEL, il piu' vecchio FAINT.
   const PALETTE = [
-    { bar: STEEL, dot: CHART_BLUE, opacity: 1 },
-    { bar: CHART_TEAL,               dot: CHART_TEAL, opacity: 0.9 },
-    { bar: `linear-gradient(180deg,${CLAY},${GOLD})`, dot: GOLD, opacity: 1 },
+    { bar: FAINT, dot: FAINT, opacity: 0.55 },
+    { bar: STEEL, dot: STEEL, opacity: 1 },
+    { bar: BRASS, dot: BRASS, opacity: 1 },
   ]
   const getStyle = (year) => PALETTE[Math.max(0, PALETTE.length - years.length + years.indexOf(year))]
   const barW = years.length === 1 ? 14 : years.length === 2 ? 9 : 7
@@ -51,22 +49,23 @@ function MonthlyChart({ monthlyByYear }) {
   }
 
   return (
-    <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px', marginBottom: 20, position: 'relative' }} ref={containerRef}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase' }}>Fatturato Mensile</div>
+    <div style={{ ...panel, padding: '16px', position: 'relative' }} ref={containerRef}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           {years.map(year => {
             const st = getStyle(year)
             return (
-              <span key={year} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: MUTED, letterSpacing: 1.5 }}>
-                <span style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 1, background: st.dot }} />
+              <span key={year} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: MUTED, fontVariantNumeric: NUMS }}>
+                <span style={legendDot(st.dot, st.opacity)} />
                 {year}
               </span>
             )
           })}
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12,1fr)', gap: 4 }}>
+      <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(12,1fr)', gap: 4 }}>
+        {/* Griglia orizzontale in LINE: cima e meta' dell'area barre */}
+        {[0, BAR_H / 2].map(t => <div key={t} aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: t, height: 1, background: LINE, pointerEvents: 'none' }}/>)}
         {MONTHS.map((m, i) => {
           const hasData = years.some(y => monthlyByYear[y][i] > 0)
           const tipLines = [m]
@@ -75,10 +74,11 @@ function MonthlyChart({ monthlyByYear }) {
             <div
               key={m}
               role="button"
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, cursor: hasData ? 'pointer' : 'default' }}
+              data-month={m}
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, cursor: hasData ? 'pointer' : 'default', minHeight: 44 }}
               onClick={e => { if (hasData) handleTap(e, tipLines.join('\n')) }}
             >
-              <div style={{ display: 'flex', alignItems: 'flex-end', gap: years.length > 1 ? 1 : 0, height: BAR_H }}>
+              <div style={{ display: 'flex', alignItems: 'flex-end', gap: years.length > 1 ? 1 : 0, height: BAR_H, borderBottom: `1px solid ${LINE_STRONG}`, width: '100%', justifyContent: 'center' }}>
                 {years.map(year => {
                   const val = monthlyByYear[year][i]
                   const h = val > 0 ? Math.max(Math.round((val / maxVal) * BAR_H), 3) : 1
@@ -90,7 +90,7 @@ function MonthlyChart({ monthlyByYear }) {
                       onMouseLeave={hideTip}
                       style={{
                         width: barW, height: h,
-                        background: val > 0 ? st.bar : SURFACE_2,
+                        background: val > 0 ? st.bar : 'transparent',
                         opacity: val > 0 ? st.opacity : 1,
                         borderRadius: '2px 2px 0 0', alignSelf: 'flex-end', transition: 'height 0.5s',
                       }}
@@ -98,7 +98,7 @@ function MonthlyChart({ monthlyByYear }) {
                   )
                 })}
               </div>
-              <span style={{ fontSize: 12, color: MUTED, letterSpacing: 1, textTransform: 'uppercase' }}>{m}</span>
+              <span style={{ fontSize: 12, color: FAINT }}>{m}</span>
             </div>
           )
         })}
@@ -106,10 +106,10 @@ function MonthlyChart({ monthlyByYear }) {
       {tooltip && (
         <div style={{
           position: 'absolute', left: tooltip.x, top: Math.max(tooltip.y - 48, 8),
-          transform: 'translateX(-50%)', background: INK,
-          border: `1px solid ${BORDER}`, borderRadius: 4, padding: '6px 12px',
-          fontSize: 13, color: CREAM, letterSpacing: 0.5, whiteSpace: 'pre',
-          lineHeight: 1.7, pointerEvents: 'none', zIndex: 10, boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
+          transform: 'translateX(-50%)', background: RAISED,
+          border: `1px solid ${LINE_STRONG}`, borderRadius: 8, padding: '6px 12px',
+          fontSize: 13, color: CREAM, whiteSpace: 'pre', fontVariantNumeric: NUMS,
+          lineHeight: 1.7, pointerEvents: 'none', zIndex: 10,
         }}>
           {tooltip.text}
         </div>
@@ -173,103 +173,104 @@ export default function MobileAnalytics({ orders }) {
   if (orders.length === 0) {
     return (
       <div style={{ padding: '60px 20px', textAlign: 'center' }}>
-        <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: MUTED, marginBottom: 8 }}>Nessun dato ancora</div>
-        <div style={{ fontSize: 13, color: MUTED, letterSpacing: 1 }}>I grafici appariranno una volta inseriti gli ordini</div>
+        <div style={{ fontFamily: SERIF, fontSize: 26, color: CREAM, marginBottom: 8 }}>Nessun dato ancora</div>
+        <div style={{ fontSize: 15, color: MUTED }}>I grafici appariranno una volta inseriti gli ordini</div>
       </div>
     )
   }
 
-  return (
-    <div style={{ padding: '20px 16px' }}>
+  const kpi = (borderRight, borderTop) => ({ padding: '16px 16px 14px', minWidth: 0, borderRight: borderRight ? `1px solid ${LINE_SOFT}` : 'none', borderTop: borderTop ? `1px solid ${LINE_SOFT}` : 'none' })
+  const kpiValue = { fontFamily: SERIF, fontSize: 30, lineHeight: 1.1, marginTop: 6, color: CREAM, fontVariantNumeric: NUMS, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }
+  const section = { marginTop: 32 }
 
-      {/* KPI strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>
-        <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
-          <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Fatturato {currentYear}</div>
-          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, color: CREAM, lineHeight: 1 }}>{fmt(currentYearRevenue)}</div>
+  return (
+    <div style={{ padding: '8px 16px 20px' }}>
+
+      {/* Fascia KPI a due colonne */}
+      <div style={{ ...panel, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', overflow: 'hidden' }}>
+        <div style={kpi(true, false)}>
+          <div style={labelCaps}>Fatturato {currentYear}</div>
+          <div style={kpiValue}>{fmt(currentYearRevenue)}</div>
         </div>
-        <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
-          <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Pezzi Prodotti</div>
-          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, color: CREAM, lineHeight: 1 }}>{totalPieces}</div>
+        <div style={kpi(false, false)}>
+          <div style={labelCaps}>Pezzi prodotti</div>
+          <div style={kpiValue}>{totalPieces}</div>
         </div>
-        <div style={{ background: SURFACE, border: `1px solid ${ALERT_LINE}`, borderRadius: 10, padding: '16px', gridColumn: '1 / -1' }}>
-          <div style={{ fontSize: 12, letterSpacing: 1.5, color: CLAY_TEXT, textTransform: 'uppercase', marginBottom: 4 }}>Pezzi in Omaggio</div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: CLAY_TEXT, lineHeight: 1 }}>{totalOmaggio}</div>
-            {totalPieces > 0 && <div style={{ fontSize: 13, color: MUTED }}>{Math.round(totalOmaggio / totalPieces * 100)}% del totale prodotto</div>}
+        <div style={{ ...kpi(false, true), gridColumn: '1 / -1' }}>
+          <div style={labelCaps}>Pezzi in omaggio</div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+            <div style={kpiValue}>{totalOmaggio}</div>
+            {totalPieces > 0 && <div style={{ fontSize: 13, color: FAINT }}>{Math.round(totalOmaggio / totalPieces * 100)}% del totale prodotto</div>}
           </div>
         </div>
       </div>
 
-      {/* Monthly chart */}
-      <MonthlyChart monthlyByYear={monthlyByYear} />
+      {/* Fatturato mensile */}
+      <section style={section}>
+        <SectionHead title="Fatturato mensile" style={{ marginBottom: 10 }}/>
+        <MonthlyChart monthlyByYear={monthlyByYear} />
+      </section>
 
       {/* Split istituzionale / soci */}
-      <div style={{ marginBottom: 20 }}>
-        <SectionTitle>Split Ordini {currentYear}</SectionTitle>
-        <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'hidden' }}>
+      <section style={section}>
+        <SectionHead title={`Split ordini ${currentYear}`} style={{ marginBottom: 10 }}/>
+        <div style={{ ...panel, overflow: 'hidden' }}>
           <div style={{ display: 'flex' }}>
-            <div style={{ flex: 1, padding: '16px', borderRight: `1px solid ${LINE_STRONG}` }}>
-              <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Istituzionale</div>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CREAM }}>{fmt(istituzionale)}</div>
-              <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{pctIst}%</div>
+            <div style={{ flex: 1, minWidth: 0, padding: '16px', borderRight: `1px solid ${LINE_SOFT}` }}>
+              <div style={{ ...labelCaps, display: 'flex', alignItems: 'center', gap: 7 }}><span style={legendDot(BRASS)}/>Istituzionale</div>
+              <div style={{ ...kpiValue, fontSize: 26 }}>{fmt(istituzionale)}</div>
+              <div style={{ fontSize: 13, color: FAINT, marginTop: 2, fontVariantNumeric: NUMS }}>{pctIst}%</div>
             </div>
-            <div style={{ flex: 1, padding: '16px' }}>
-              <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Soci / Shop</div>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CLAY_TEXT }}>{fmt(sociShop)}</div>
-              <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{pctSoci}%</div>
+            <div style={{ flex: 1, minWidth: 0, padding: '16px' }}>
+              <div style={{ ...labelCaps, display: 'flex', alignItems: 'center', gap: 7 }}><span style={legendDot(STEEL)}/>Soci / Shop</div>
+              <div style={{ ...kpiValue, fontSize: 26 }}>{fmt(sociShop)}</div>
+              <div style={{ fontSize: 13, color: FAINT, marginTop: 2, fontVariantNumeric: NUMS }}>{pctSoci}%</div>
             </div>
           </div>
-          <div style={{ height: 3, display: 'flex' }}>
-            <div style={{ width: `${pctIst}%`, background: GOLD, transition: 'width 0.6s' }} />
-            <div style={{ flex: 1, background: CLAY }} />
+          <div style={{ height: 4, display: 'flex', background: RAISED }}>
+            <div style={{ width: `${pctIst}%`, background: BRASS, transition: 'width 0.6s' }} />
+            <div style={{ width: `${pctSoci}%`, background: STEEL }} />
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Conversione preventivi */}
       {totalQuotes > 0 && (
-        <div style={{ marginBottom: 20 }}>
-          <SectionTitle>Conversione Preventivi</SectionTitle>
-          <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
-            <div style={{ display: 'flex', marginBottom: 14 }}>
-              <div style={{ flex: 1, textAlign: 'center' }}>
-                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: GREEN_TEXT, lineHeight: 1 }}>{convertedCount}</div>
-                <div style={{ fontSize: 12, letterSpacing: 1, color: MUTED, textTransform: 'uppercase', marginTop: 4 }}>Convertiti</div>
-              </div>
-              <div style={{ flex: 1, textAlign: 'center' }}>
-                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: ALERT, lineHeight: 1 }}>{lostCount}</div>
-                <div style={{ fontSize: 12, letterSpacing: 1, color: MUTED, textTransform: 'uppercase', marginTop: 4 }}>Persi</div>
-              </div>
-              <div style={{ flex: 1, textAlign: 'center' }}>
-                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CLAY_TEXT, lineHeight: 1 }}>{openCount}</div>
-                <div style={{ fontSize: 12, letterSpacing: 1, color: MUTED, textTransform: 'uppercase', marginTop: 4 }}>Aperti</div>
-              </div>
+        <section style={section}>
+          <SectionHead title="Conversione preventivi" style={{ marginBottom: 10 }}/>
+          <div style={{ ...panel, padding: '16px' }}>
+            <div style={{ display: 'flex', marginBottom: 16 }}>
+              {[['Convertiti', convertedCount, BRASS, 1], ['Persi', lostCount, STEEL, 1], ['Aperti', openCount, FAINT, 0.5]].map(([l, v, c, o]) => (
+                <div key={l} style={{ flex: 1, textAlign: 'center' }}>
+                  <div style={{ fontFamily: SERIF, fontSize: 28, color: CREAM, lineHeight: 1, fontVariantNumeric: NUMS }}>{v}</div>
+                  <div style={{ ...labelCaps, marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={legendDot(c, o)}/>{l}</div>
+                </div>
+              ))}
             </div>
             {decidedCount > 0 && (
               <>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ flex: 1, height: 8, background: SURFACE_2, borderRadius: 4, overflow: 'hidden', display: 'flex' }}>
-                    <div style={{ width: `${conversionRate}%`, background: GREEN, transition: 'width 0.5s' }} />
-                    <div style={{ width: `${lostRate}%`, background: ALERT, transition: 'width 0.5s' }} />
+                  <div style={{ ...track(8), flex: 1, display: 'flex' }}>
+                    <div style={{ width: `${conversionRate}%`, background: BRASS, transition: 'width 0.5s' }} />
+                    <div style={{ width: `${lostRate}%`, background: STEEL, transition: 'width 0.5s' }} />
                   </div>
-                  <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: conversionRate >= 50 ? GREEN : ALERT }}>{conversionRate}%</span>
+                  <span style={{ fontFamily: SERIF, fontSize: 26, color: CREAM, fontVariantNumeric: NUMS }}>{conversionRate}%</span>
                 </div>
-                <div style={{ fontSize: 12, letterSpacing: 1, color: MUTED, marginTop: 6 }}>tasso di conversione sui preventivi decisi</div>
+                <div style={{ fontSize: 13, color: FAINT, marginTop: 6 }}>tasso di conversione sui preventivi decisi</div>
               </>
             )}
             {lossReasonRows.length > 0 && (
-              <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${LINE}` }}>
-                <div style={{ fontSize: 12, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 10 }}>Motivi di perdita</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${LINE_SOFT}` }}>
+                <div style={{ ...labelCaps, marginBottom: 10 }}>Motivi di perdita</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {lossReasonRows.map(([reason, count]) => (
                     <div key={reason}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
-                        <span style={{ fontSize: 13, color: CREAM }}>{reason}</span>
-                        <span style={{ fontSize: 13, color: ALERT }}>{count}</span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginBottom: 5 }}>
+                        <span style={{ fontSize: 14, color: CREAM }}>{reason}</span>
+                        <span style={{ fontSize: 14, fontWeight: 500, color: CREAM, fontVariantNumeric: NUMS }}>{count}</span>
                       </div>
-                      <div style={{ height: 4, background: SURFACE_2, borderRadius: 2, overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${Math.round((count / maxLossReason) * 100)}%`, background: ALERT, borderRadius: 2 }} />
+                      <div style={track(6)}>
+                        <div style={{ height: '100%', width: `${Math.round((count / maxLossReason) * 100)}%`, background: STEEL, borderRadius: 3 }} />
                       </div>
                     </div>
                   ))}
@@ -277,30 +278,27 @@ export default function MobileAnalytics({ orders }) {
               </div>
             )}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Top clienti */}
       {topClients.length > 0 && (
-        <div>
-          <SectionTitle>Top Clienti</SectionTitle>
-          <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'hidden' }}>
+        <section style={section}>
+          <SectionHead title="Top clienti" style={{ marginBottom: 10 }}/>
+          <div style={{ ...panel, overflow: 'hidden' }}>
             {topClients.map(([name, val], i) => (
-              <div key={name} style={{
-                padding: '12px 16px',
-                borderBottom: i < topClients.length - 1 ? `1px solid ${LINE}` : 'none',
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{name}</div>
-                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{fmt(val)}</div>
+              <div key={name} style={{ padding: '14px 16px', borderTop: i ? `1px solid ${LINE_SOFT}` : 'none' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 16, color: CREAM, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</div>
+                  <div style={{ fontSize: 15, fontWeight: 500, color: CREAM, fontVariantNumeric: NUMS, flexShrink: 0 }}>{fmt(val)}</div>
                 </div>
-                <div style={{ height: 3, background: SURFACE_2, borderRadius: 2, overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: `${Math.round((val / maxClientVal) * 100)}%`, background: `linear-gradient(90deg,${GOLD},${CLAY})`, borderRadius: 2, transition: 'width 0.6s' }} />
+                <div style={track(4)}>
+                  <div style={{ height: '100%', width: `${Math.round((val / maxClientVal) * 100)}%`, background: BRASS, borderRadius: 2, transition: 'width 0.6s' }} />
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
     </div>

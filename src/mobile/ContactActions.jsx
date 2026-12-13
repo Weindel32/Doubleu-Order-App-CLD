@@ -1,4 +1,4 @@
-import { GOLD, MUTED, BORDER, SURFACE, LINE_STRONG, CREAM } from '../tokens.js'
+import { MUTED, LINE, SURFACE, LINE_STRONG, CREAM, SANS } from '../tokens.js'
 import { intlPhone } from '../lib/phone.js'
 import NavIcon from '../components/NavIcon.jsx'
 
@@ -19,10 +19,10 @@ export default function ContactActions({ phone, email, contact }) {
         const on = !!a.href
         const style = {
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6,
-          minHeight: 64, borderRadius: 10, textDecoration: 'none',
-          background: SURFACE, border: `1px solid ${on ? LINE_STRONG : BORDER}`,
+          minHeight: 64, borderRadius: 14, textDecoration: 'none',
+          background: SURFACE, border: `1px solid ${on ? LINE_STRONG : LINE}`,
           color: on ? CREAM : MUTED, opacity: on ? 1 : 0.45,
-          fontSize: 13, fontFamily: "'Inter', sans-serif",
+          fontSize: 13, fontFamily: SANS,
           WebkitTapHighlightColor: 'transparent',
         }
         const body = <><NavIcon name={a.icon} size={22}/><span>{a.label}</span></>

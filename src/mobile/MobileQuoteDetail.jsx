@@ -1,7 +1,8 @@
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import ContactActions from './ContactActions.jsx'
 import { eur2 } from './format.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, CLAY_TEXT, LINE, INK, ALERT_LINE, ALERT_SOFT, LINE_STRONG, RAISED, CHIP_BORDER, FAINT, SANS } from '../tokens.js'
+import { MUTED, CREAM, CLAY_TEXT, LINE, LINE_SOFT, INK, LINE_STRONG, RAISED, FAINT, SERIF, NUMS, badgeStyle, statusLabel } from '../tokens.js'
+import { TopBar, DetailHeader, Section, InfoRow, sectionText, labelCaps, neutralChip, ghostBtn, secondaryBtn } from './ui.jsx'
 import { orderSubtotal, orderIVA, orderDiscount, orderTotal, artDiscountApplied, kitDiscountApplied, grossUnitPrice } from '../utils/helpers.js'
 import { useState } from 'react'
 import { buildQuotePdf, quotePdfName } from '../utils/pdfQuote.js'
@@ -10,30 +11,6 @@ import NegotiationModal from '../components/NegotiationModal.jsx'
 import { stageOf, normalizeNegotiation } from '../utils/negotiation.js'
 
 const fmt = eur2
-
-function SectionTitle({ children }) {
-  return (
-    <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase', marginBottom: 12, marginTop: 24 }}>
-      {children}
-    </div>
-  )
-}
-
-function InfoRow({ label, value, valueColor, href }) {
-  if (value === null || value === undefined || value === '') return null
-  return (
-    <div style={{
-      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-      paddingBottom: 10, borderBottom: `1px solid ${LINE}`, marginBottom: 10,
-    }}>
-      <span style={{ fontSize: 13, color: MUTED, letterSpacing: 1, flexShrink: 0, marginRight: 12 }}>{label}</span>
-      {href
-        ? <a href={href} style={{ fontSize: 15, color: valueColor || GOLD, textDecoration: 'none', textAlign: 'right' }}>{value}</a>
-        : <span style={{ fontSize: 15, color: valueColor || CREAM, textAlign: 'right', maxWidth: '65%' }}>{value}</span>
-      }
-    </div>
-  )
-}
 
 export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) {
   const [negOpen, setNegOpen] = useState(false)
@@ -49,183 +26,150 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
   const openPDF = () => buildQuotePdf(quote).then(b => shareOrDownload(b, quotePdfName(quote)))
     .catch(e => { console.error('Preventivo PDF:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })
 
+  const who = [quote.clientContact, quote.clientCity].filter(Boolean).join(' · ')
+  const row = { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }
+
   return (
     <div style={{ minHeight: '100vh', background: INK, color: CREAM }}>
+      <TopBar label="Preventivi" onBack={onBack} right={quote.id}/>
 
-      {/* Header */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 10,
-        padding: '12px 16px', paddingTop: 'calc(12px + env(safe-area-inset-top))', borderBottom: `1px solid ${BORDER}`,
-        background: INK,
-        position: 'sticky', top: 0, zIndex: 20,
-      }}>
-        <button onClick={onBack} style={{
-          background: 'none', border: 'none', color: CREAM, fontSize: 28,
-          cursor: 'pointer', padding: 0, marginLeft: -10, minWidth: 44, minHeight: 44,
-          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1,
-          WebkitTapHighlightColor: 'transparent',
-        }}>‹</button>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {quote.client}
-          </div>
-          <div style={{ whiteSpace: 'nowrap', fontSize: 12, color: FAINT }}>{quote.id}</div>
-        </div>
-        <span style={{
-          fontSize: 12.5, color: CREAM,
-          border: `1px solid ${CHIP_BORDER}`,
-          background: 'transparent',
-          padding: '4px 10px', borderRadius: 13, flexShrink: 0,
-        }}>Preventivo</span>
-      </div>
+      <div style={{ padding: '0 16px', paddingBottom: 'calc(96px + env(safe-area-inset-bottom))' }}>
 
-      {/* Content */}
-      <div style={{ padding: '0 16px', paddingBottom: 'calc(80px + env(safe-area-inset-bottom))' }}>
+        {/* Testata impilata, come l'editor */}
+        <DetailHeader
+          over={`${quote.id}${quote.date ? ` · Preventivo del ${quote.date}` : ''}`}
+          title={quote.client}
+          chips={<>
+            <span style={badgeStyle('PREVENTIVO')}>{statusLabel('PREVENTIVO')}</span>
+            <span style={neutralChip}>{stage.label}</span>
+          </>}
+          meta={who}
+          figures={[
+            { label: quote.pricingMode === 'kit' ? 'Kit' : 'Articoli', value: quote.pricingMode === 'kit' ? (quote.kits?.length || 0) : allArticles.length },
+            { label: 'Totale', value: fmt(total) },
+          ]}
+        />
+
         <ContactActions phone={quote.clientPhone} email={quote.clientEmail} contact={quote.clientContact}/>
 
-        {/* Dati */}
         {quote.orderNote && (
-          <div style={{ background: RAISED, border: `1px solid ${LINE}`, borderRadius: 10, padding: '12px 16px', marginBottom: 8 }}>
-            <div style={{ fontSize: 12, letterSpacing: 1.5, color: FAINT, marginBottom: 4 }}>NOTA PREVENTIVO</div>
+          <div style={{ background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 10, padding: '12px 16px', marginTop: 16 }}>
+            <div style={{ ...labelCaps, marginBottom: 4 }}>Nota preventivo</div>
             <div style={{ fontSize: 16, color: CREAM }}>{quote.orderNote}</div>
           </div>
         )}
-        <SectionTitle>Dati Preventivo</SectionTitle>
-        <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
+
+        <Section title="Dati preventivo">
           <InfoRow label="Data" value={quote.date} />
           <InfoRow label="Modalità" value={quote.pricingMode === 'kit' ? 'Prezzo per Kit' : 'Articolo Singolo'} />
           {quote.pricingMode === 'kit' && <InfoRow label="Kit" value={String(quote.kits?.length || 0)} />}
           <InfoRow label="Articoli" value={String(allArticles.length)} />
-        </div>
+        </Section>
 
         {/* Trattativa: stato e condizioni concordate */}
-        <SectionTitle>Trattativa</SectionTitle>
-        <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
+        <Section title="Trattativa">
           <InfoRow label="Stato" value={stage.label} />
           {neg.gifts.map((g, i) => <InfoRow key={i} label={i ? '' : 'Omaggi'} value={`${g.qty || 0} × ${g.label}${g.note ? ` · ${g.note}` : ''}`} />)}
           {neg.depositPct !== null && neg.depositPct !== undefined && <InfoRow label="Acconto" value={`${neg.depositPct}%`} />}
           {neg.installments.length > 0 && <InfoRow label="Rate" value={neg.installments.map(r => `${r.pct}% a ${r.days} gg`).join(' · ')} />}
-          {neg.note && <div style={{ fontSize: 15, color: CREAM, lineHeight: 1.5, marginBottom: 10 }}>{neg.note}</div>}
+          {neg.note && <div style={sectionText}>{neg.note}</div>}
           {onSaveNegotiation && (
-            <button onClick={() => setNegOpen(true)} style={{ width: '100%', padding: '12px', marginTop: 4, fontSize: 13, border: `1px solid ${LINE_STRONG}`, background: RAISED, color: MUTED, borderRadius: 6, cursor: 'pointer' }}>Modifica trattativa</button>
+            <div style={{ padding: '12px 0', borderBottom: `1px solid ${LINE_SOFT}` }}>
+              <button onClick={() => setNegOpen(true)} style={{ ...ghostBtn, width: '100%', minHeight: 46 }}>Modifica trattativa</button>
+            </div>
           )}
-        </div>
+        </Section>
         {negOpen && <NegotiationModal quote={quote} onClose={() => setNegOpen(false)} onSave={(n) => onSaveNegotiation(quote.id, n)} />}
 
         {/* Contatto */}
         {(quote.clientContact || quote.clientPhone || quote.clientEmail || quote.clientCity) && (
-          <>
-            <SectionTitle>Contatto</SectionTitle>
-            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
-              <InfoRow label="Referente" value={quote.clientContact} />
-              <InfoRow label="Telefono"  value={quote.clientPhone}   href={quote.clientPhone  ? `tel:${quote.clientPhone}`      : undefined} />
-              <InfoRow label="Email"     value={quote.clientEmail}   href={quote.clientEmail  ? `mailto:${quote.clientEmail}`   : undefined} />
-              {quote.clientCity && (
-                <InfoRow label="Città" value={`${quote.clientCity}${quote.clientCountry && quote.clientCountry !== 'Italia' ? `, ${quote.clientCountry}` : ''}`} />
-              )}
-            </div>
-          </>
+          <Section title="Contatto">
+            <InfoRow label="Referente" value={quote.clientContact} />
+            <InfoRow label="Telefono"  value={quote.clientPhone}   href={quote.clientPhone  ? `tel:${quote.clientPhone}`      : undefined} />
+            <InfoRow label="Email"     value={quote.clientEmail}   href={quote.clientEmail  ? `mailto:${quote.clientEmail}`   : undefined} />
+            {quote.clientCity && (
+              <InfoRow label="Città" value={`${quote.clientCity}${quote.clientCountry && quote.clientCountry !== 'Italia' ? `, ${quote.clientCountry}` : ''}`} />
+            )}
+          </Section>
         )}
 
         {/* Kit (modalità kit) */}
         {quote.pricingMode === 'kit' && (
-          <>
-            <SectionTitle>Kit · {quote.kits?.length || 0} tipologie</SectionTitle>
+          <Section title={`Kit · ${quote.kits?.length || 0} tipologie`} flush>
             {(quote.kits || []).map((kit, ki) => {
               const qty     = parseInt(kit.quantity) || 0
               const kitTotal = (parseFloat(kit.price) || 0) * qty
               return (
-                <div key={ki} style={{
-                  background: SURFACE, border: `1px solid ${BORDER}`,
-                  borderRadius: 10, padding: '14px 16px', marginBottom: 8,
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
-                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>
-                      {kit.name || `Kit ${ki + 1}`}
-                    </div>
-                    <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: 12 }}>
-                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{fmt(kitTotal)}</div>
-                      {qty > 0 && <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>{eur2(kit.price)} × {qty}</div>}
-                      {parseFloat(kit.omaggio) > 0 && <div style={{ fontSize: 12, color: CLAY_TEXT, marginTop: 2 }}>+ {parseFloat(kit.omaggio)} kit in omaggio</div>}
-                      {quote.ivaEnabled && parseFloat(kit.price) > 0 && <div style={{ fontSize: 12, color: CREAM, marginTop: 2 }}>{eur2(grossUnitPrice(quote, kit.price))} IVA incl. a kit</div>}
+                <div key={ki} style={{ padding: '14px 16px', borderTop: ki ? `1px solid ${LINE_SOFT}` : 'none' }}>
+                  <div style={row}>
+                    <div style={{ fontSize: 16, fontWeight: 500, color: CREAM, minWidth: 0 }}>{kit.name || `Kit ${ki + 1}`}</div>
+                    <div style={{ textAlign: 'right', flexShrink: 0, fontVariantNumeric: NUMS }}>
+                      <div style={{ fontFamily: SERIF, fontSize: 22, color: CREAM, lineHeight: 1.1 }}>{fmt(kitTotal)}</div>
+                      {qty > 0 && <div style={{ fontSize: 13, color: FAINT, marginTop: 2 }}>{eur2(kit.price)} × {qty}</div>}
+                      {parseFloat(kit.omaggio) > 0 && <div style={{ fontSize: 13, color: CLAY_TEXT, marginTop: 2 }}>+ {parseFloat(kit.omaggio)} kit in omaggio</div>}
+                      {quote.ivaEnabled && parseFloat(kit.price) > 0 && <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{eur2(grossUnitPrice(quote, kit.price))} IVA incl. a kit</div>}
                     </div>
                   </div>
                   {(kit.articles || []).map((art, ai) => (
-                    <div key={ai} style={{
-                      fontSize: 13, color: MUTED,
-                      paddingTop: 6, marginTop: 4,
-                      borderTop: `1px solid ${LINE}`,
-                    }}>
+                    <div key={ai} style={{ fontSize: 14, color: MUTED, padding: '6px 0 0', marginTop: 6, borderTop: `1px solid ${LINE_SOFT}` }}>
                       {art.description}{art.color ? ` · ${art.color}` : ''}
                     </div>
                   ))}
                 </div>
               )
             })}
-          </>
+          </Section>
         )}
 
         {/* Articoli (modalità singolo) */}
         {quote.pricingMode !== 'kit' && allArticles.length > 0 && (
-          <>
-            <SectionTitle>Articoli · {allArticles.length} voci</SectionTitle>
+          <Section title={`Articoli · ${allArticles.length} voci`} flush>
             {allArticles.map((art, i) => {
               const qty     = parseInt(art.estimatedQty) || 0
               const artTotal = (parseFloat(art.price) || 0) * qty
               return (
-                <div key={i} style={{
-                  background: SURFACE, border: `1px solid ${BORDER}`,
-                  borderRadius: 10, padding: '14px 16px', marginBottom: 8,
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div style={{ flex: 1, marginRight: 12 }}>
-                      <div style={{ fontSize: 16, color: CREAM }}>{art.description}</div>
-                      {art.color && <div style={{ fontSize: 13, color: MUTED, marginTop: 3 }}>{art.color}</div>}
-                      {art.sp    && <div style={{ fontSize: 12,  color: MUTED, marginTop: 2, letterSpacing: 1 }}>{art.sp}</div>}
-                      {art.notes && <div style={{ fontSize: 13, color: MUTED, marginTop: 4, fontStyle: 'italic' }}>{art.notes}</div>}
-                      {artDiscountApplied(quote, art) > 0 && (
-                        <div style={{ fontSize: 13, color: CLAY_TEXT, marginTop: 4 }}>
-                          sconto{art.discountType !== 'importo' ? ` ${parseFloat(art.discountValue) || 0}%` : ''} · − {fmt(artDiscountApplied(quote, art))}
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      {artTotal > 0
-                        ? <>
-                            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{fmt(artTotal)}</div>
-                            <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>{eur2(art.price)} × {qty} pz</div>
-                          </>
-                        : art.price
-                          ? <div style={{ fontSize: 16, color: MUTED }}>{eur2(art.price)} / pz</div>
-                          : null
-                      }
-                    </div>
+                <div key={i} style={{ ...row, padding: '14px 16px', borderTop: i ? `1px solid ${LINE_SOFT}` : 'none' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 16, fontWeight: 500, color: CREAM }}>{art.description}</div>
+                    {(art.color || art.sp) && <div style={{ fontSize: 13, color: FAINT, marginTop: 3 }}>{[art.color, art.sp].filter(Boolean).join(' · ')}</div>}
+                    {art.notes && <div style={{ fontSize: 14, color: MUTED, marginTop: 4, fontStyle: 'italic' }}>{art.notes}</div>}
+                    {artDiscountApplied(quote, art) > 0 && (
+                      <div style={{ fontSize: 13, color: CLAY_TEXT, marginTop: 4 }}>
+                        sconto{art.discountType !== 'importo' ? ` ${parseFloat(art.discountValue) || 0}%` : ''} · − {fmt(artDiscountApplied(quote, art))}
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ textAlign: 'right', flexShrink: 0, fontVariantNumeric: NUMS }}>
+                    {artTotal > 0
+                      ? <>
+                          <div style={{ fontSize: 15, fontWeight: 500, color: CREAM }}>{fmt(artTotal)}</div>
+                          <div style={{ fontSize: 13, color: FAINT, marginTop: 2 }}>{eur2(art.price)} × {qty} pz</div>
+                        </>
+                      : art.price
+                        ? <div style={{ fontSize: 15, color: MUTED }}>{eur2(art.price)} / pz</div>
+                        : null
+                    }
                   </div>
                 </div>
               )
             })}
-          </>
+          </Section>
         )}
 
         {/* Importi */}
-        <SectionTitle>Importi</SectionTitle>
-        <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px' }}>
+        <Section title="Importi">
           {quote.pricingMode === 'kit' && (quote.kits || []).map((kit, ki) => {
             const qty      = parseInt(kit.quantity) || 0
             const kitTotal = (parseFloat(kit.price) || 0) * qty
             return (
-              <div key={ki} style={{
-                display: 'flex', justifyContent: 'space-between',
-                paddingBottom: 8, marginBottom: 8,
-                borderBottom: `1px solid ${LINE}`,
-              }}>
-                <span style={{ fontSize: 13, color: MUTED }}>
+              <div key={ki} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, minHeight: 48, borderBottom: `1px solid ${LINE_SOFT}` }}>
+                <span style={{ fontSize: 14, color: MUTED }}>
                   {kit.name || `Kit ${ki + 1}`}
                   {kitDiscountApplied(quote, kit) > 0 && (
                     <span style={{ color: CLAY_TEXT }}> · sconto − {fmt(kitDiscountApplied(quote, kit))}</span>
                   )}
                 </span>
-                <span style={{ fontSize: 15, color: CREAM }}>{fmt(kitTotal)}</span>
+                <span style={{ fontSize: 16, color: CREAM, fontVariantNumeric: NUMS }}>{fmt(kitTotal)}</span>
               </div>
             )
           })}
@@ -237,41 +181,27 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
             </>
           )}
           {quote.ivaEnabled && <InfoRow label={`IVA ${quote.ivaRate || 22}%`} value={fmt(iva)} />}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: `1px solid ${LINE_STRONG}`, marginTop: 4 }}>
-            <span style={{ fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', color: FAINT }}>Totale Preventivo</span>
-            <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: CREAM }}>{fmt(total)}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: 56 }}>
+            <span style={labelCaps}>Totale preventivo</span>
+            <span style={{ fontFamily: SERIF, fontSize: 26, color: CREAM, fontVariantNumeric: NUMS }}>{fmt(total)}</span>
           </div>
-        </div>
+        </Section>
 
         {/* Note */}
         {quote.notes && (
-          <>
-            <SectionTitle>Note</SectionTitle>
-            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px', fontSize: 15, color: CREAM, lineHeight: 1.65 }}>
-              {quote.notes}
-            </div>
-          </>
+          <Section title="Note">
+            <div style={sectionText}>{quote.notes}</div>
+          </Section>
         )}
       </div>
 
-      {/* PDF Button fisso in basso */}
+      {/* PDF fisso in basso */}
       <div style={{
-        position: 'fixed', bottom: 0, left: 0, right: 0,
-        padding: `12px 16px env(safe-area-inset-bottom)`,
-        background: INK,
-        borderTop: `1px solid ${BORDER}`,
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
+        position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 20,
+        padding: '12px 16px calc(12px + env(safe-area-inset-bottom))',
+        background: INK, borderTop: `1px solid ${LINE}`,
       }}>
-        <button onClick={openPDF} style={{
-          width: '100%', padding: '14px',
-          background: 'transparent',
-          border: `1px solid ${LINE_STRONG}`,
-          borderRadius: 10, color: CREAM,
-          fontSize: 15, fontWeight: 500,
-          cursor: 'pointer', fontFamily: "'Inter', sans-serif",
-          WebkitTapHighlightColor: 'transparent',
-        }}>
+        <button onClick={openPDF} style={{ ...secondaryBtn, minHeight: 48 }}>
           ↓ Apri PDF Preventivo
         </button>
       </div>

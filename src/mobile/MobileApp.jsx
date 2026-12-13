@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { fetchOrderForms } from '../lib/orderForms.js'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, CLAY_TEXT, INK, OVERLAY, FAINT } from '../tokens.js'
+import { CREAM, ALERT, LINE, LINE_SOFT, LINE_STRONG, INK, SURFACE, OVERLAY, FAINT, SERIF, SANS } from '../tokens.js'
 import MobileHome        from './MobileHome.jsx'
 import MobileOrders      from './MobileOrders.jsx'
 import MobileClients     from './MobileClients.jsx'
@@ -78,17 +78,17 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
         // Lo spazio sotto ora e Dynamic Island sta nella testata fissa: scorrendo
         // il contenuto non ci finisce sotto.
         padding: scrolled ? '10px 20px' : '16px 20px 14px',
-        paddingTop: `calc(${scrolled ? 10 : 16}px + env(safe-area-inset-top))`, borderBottom: `1px solid ${scrolled ? BORDER : 'transparent'}`,
+        paddingTop: `calc(${scrolled ? 10 : 16}px + env(safe-area-inset-top))`, borderBottom: `1px solid ${scrolled ? LINE : 'transparent'}`,
         background: INK, backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
         position: 'sticky', top: 0, zIndex: 20, transition: 'padding 0.2s, border-color 0.2s',
       }}>
         {tab === 'home' ? (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: scrolled ? 22 : 28, fontWeight: 600, color: CREAM, letterSpacing: 4, lineHeight: 1.1, transition: 'font-size 0.2s' }}>DOUBLEU</div>
-            {!scrolled && <div style={{ fontSize: 12, letterSpacing: 2, color: FAINT, textTransform: 'uppercase' }}>Order View</div>}
+            <div style={{ fontFamily: SERIF, fontSize: scrolled ? 22 : 28, fontWeight: 500, color: CREAM, letterSpacing: '0.32em', lineHeight: 1.1, transition: 'font-size 0.2s' }}>DOUBLEU</div>
+            {!scrolled && <div style={{ fontSize: 12, letterSpacing: '0.14em', color: FAINT, textTransform: 'uppercase' }}>Order View</div>}
           </div>
         ) : (
-          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: scrolled ? 22 : 32, color: CREAM, lineHeight: 1.1, transition: 'font-size 0.2s' }}>{TITLES[tab]}</div>
+          <h1 style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: scrolled ? 22 : 34, color: CREAM, lineHeight: 1.1, transition: 'font-size 0.2s' }}>{TITLES[tab]}</h1>
         )}
       </div>
 
@@ -113,91 +113,74 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
           <div onClick={() => setMoreOpen(false)} style={{
             position: 'fixed', inset: 0, background: OVERLAY, zIndex: 35,
           }} />
-          <div style={{
+          <div role="dialog" aria-label="Altro" style={{
             position: 'fixed', left: 0, right: 0,
             bottom: 'calc(60px + env(safe-area-inset-bottom))',
-            background: INK, borderTop: `1px solid ${BORDER}`,
+            background: SURFACE, borderTop: `1px solid ${LINE_STRONG}`,
             borderTopLeftRadius: 16, borderTopRightRadius: 16,
-            padding: '10px 8px calc(10px + env(safe-area-inset-bottom))',
-            zIndex: 36, backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
-            boxShadow: '0 -8px 24px rgba(0,0,0,0.35)',
+            padding: '10px 16px 10px', zIndex: 36,
           }}>
-            <div style={{ width: 36, height: 4, borderRadius: 2, background: BORDER, margin: '2px auto 12px' }} />
+            <div style={{ width: 36, height: 4, borderRadius: 2, background: LINE_STRONG, margin: '2px auto 8px' }} />
             {MORE_TABS.map(t => (
-              <button key={t.key} onClick={() => selectTab(t.key)} style={{
-                width: '100%', background: 'none', border: 'none',
-                display: 'flex', alignItems: 'center', gap: 14,
-                padding: '13px 14px', borderRadius: 10, cursor: 'pointer',
-                color: tab === t.key ? CREAM : CREAM,
-                fontFamily: "'Inter', sans-serif",
-                WebkitTapHighlightColor: 'transparent',
-              }}>
-                <NavIcon name={t.icon} size={20}/>
-                <span style={{ fontSize: 16, letterSpacing: 1 }}>{t.label}</span>
+              <button key={t.key} onClick={() => selectTab(t.key)} style={{ ...sheetItem, color: CREAM }}>
+                <span style={{ display: 'inline-flex', color: tab === t.key ? CREAM : FAINT }}><NavIcon name={t.icon} size={20}/></span>
+                <span style={{ flex: 1 }}>{t.label}</span>
+                {tab === t.key && <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: CREAM }}/>}
               </button>
             ))}
-            <div style={{ height: 1, background: BORDER, margin: '6px 14px' }}/>
+            <div style={{ height: 1, background: LINE, margin: '6px 0' }}/>
             {[
               { label: 'Aggiorna app', icon: 'refresh', color: CREAM, onClick: () => { setMoreOpen(false); reloadApp() } },
               { label: 'Cambia password', icon: 'key', color: CREAM, onClick: () => { setMoreOpen(false); onChangePassword() } },
-              { label: 'Esci', icon: 'logout', color: CLAY_TEXT, onClick: () => { setMoreOpen(false); onLogout() } },
+              { label: 'Esci', icon: 'logout', color: ALERT, onClick: () => { setMoreOpen(false); onLogout() } },
             ].map(a => (
-              <button key={a.label} onClick={a.onClick} style={{
-                width: '100%', background: 'none', border: 'none',
-                display: 'flex', alignItems: 'center', gap: 14,
-                padding: '13px 14px', borderRadius: 10, cursor: 'pointer', color: a.color,
-                fontFamily: "'Inter', sans-serif", WebkitTapHighlightColor: 'transparent',
-              }}>
-                <NavIcon name={a.icon} size={20}/>
-                <span style={{ fontSize: 16, letterSpacing: 1 }}>{a.label}</span>
+              <button key={a.label} onClick={a.onClick} style={{ ...sheetItem, color: a.color }}>
+                <span style={{ display: 'inline-flex', color: a.color === CREAM ? FAINT : a.color }}><NavIcon name={a.icon} size={20}/></span>
+                <span style={{ flex: 1 }}>{a.label}</span>
               </button>
             ))}
-            <div style={{ textAlign: 'center', fontSize: 12, letterSpacing: 1, color: MUTED, padding: '10px 0 2px' }}>
+            <div style={{ textAlign: 'center', fontSize: 12, letterSpacing: 1, color: FAINT, padding: '10px 0 2px' }}>
               Order App · v{__APP_VERSION__}
             </div>
           </div>
         </>
       )}
 
-      {/* Bottom Tab Bar */}
-      <div style={{
+      {/* Barra schede: icone e testo FAINT, scheda attiva CREAM con una linea sottile sopra */}
+      <nav aria-label="Schede" style={{
         position: 'fixed', bottom: 0, left: 0, right: 0,
         height: 'calc(60px + env(safe-area-inset-bottom))',
-        paddingBottom: 'env(safe-area-inset-bottom)',
-        background: INK, borderTop: `1px solid ${BORDER}`,
-        display: 'flex', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', zIndex: 30,
+        paddingBottom: 'env(safe-area-inset-bottom)', boxSizing: 'border-box',
+        background: INK, borderTop: `1px solid ${LINE}`,
+        display: 'flex', zIndex: 30,
       }}>
         {PRIMARY_TABS.map(t => (
-          <button key={t.key} onClick={() => selectTab(t.key)} style={{
-            flex: 1, background: 'none', border: 'none',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            gap: 4, cursor: 'pointer', color: tab === t.key ? CREAM : MUTED,
-            transition: 'color 0.2s', padding: '8px 0 4px', position: 'relative',
-            fontFamily: "'Inter', sans-serif",
-            WebkitTapHighlightColor: 'transparent',
-          }}>
-            <span style={{ lineHeight: 1, display: 'inline-flex' }}><NavIcon name={t.icon} size={20}/></span>
-            <span style={{ fontSize: 12,}}>{t.label}</span>
-            {tab === t.key && (
-              <span style={{ position: 'absolute', bottom: 'calc(env(safe-area-inset-bottom) + 56px)', width: 24, height: 2, background: GOLD, borderRadius: 1 }} />
-            )}
-          </button>
+          <TabButton key={t.key} icon={t.icon} label={t.label} active={tab === t.key} onClick={() => selectTab(t.key)}/>
         ))}
-        <button onClick={() => setMoreOpen(o => !o)} style={{
-          flex: 1, background: 'none', border: 'none',
-          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          gap: 4, cursor: 'pointer', color: (moreOpen || isMoreTab) ? CREAM : MUTED,
-          transition: 'color 0.2s', padding: '8px 0 4px', position: 'relative',
-          fontFamily: "'Inter', sans-serif",
-          WebkitTapHighlightColor: 'transparent',
-        }}>
-          <span style={{ lineHeight: 1, display: 'inline-flex' }}><NavIcon name="more" size={20}/></span>
-          <span style={{ fontSize: 12,}}>Altro</span>
-          {(moreOpen || isMoreTab) && (
-            <span style={{ position: 'absolute', bottom: 'calc(env(safe-area-inset-bottom) + 56px)', width: 24, height: 2, background: GOLD, borderRadius: 1 }} />
-          )}
-        </button>
-      </div>
+        <TabButton icon="more" label="Altro" active={moreOpen || isMoreTab} onClick={() => setMoreOpen(o => !o)} expanded={moreOpen}/>
+      </nav>
     </div>
+  )
+}
+
+const sheetItem = {
+  width: '100%', minHeight: 50, background: 'none', border: 'none', borderBottom: `1px solid ${LINE_SOFT}`,
+  display: 'flex', alignItems: 'center', gap: 14, padding: '0 4px', cursor: 'pointer',
+  fontFamily: SANS, fontSize: 16, textAlign: 'left', WebkitTapHighlightColor: 'transparent',
+}
+
+function TabButton({ icon, label, active, onClick, expanded }) {
+  return (
+    <button onClick={onClick} aria-current={active ? 'page' : undefined} aria-expanded={expanded} style={{
+      flex: 1, minWidth: 0, minHeight: 60, background: 'none', border: 'none',
+      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+      gap: 4, cursor: 'pointer', color: active ? CREAM : FAINT,
+      transition: 'color 0.2s', padding: '6px 0 4px', position: 'relative',
+      fontFamily: SANS, WebkitTapHighlightColor: 'transparent',
+    }}>
+      {active && <span aria-hidden="true" style={{ position: 'absolute', top: -1, width: 20, height: 2, background: CREAM, borderRadius: 1 }} />}
+      <span style={{ lineHeight: 1, display: 'inline-flex' }}><NavIcon name={icon} size={20}/></span>
+      <span style={{ fontSize: 12, fontWeight: active ? 500 : 400 }}>{label}</span>
+    </button>
   )
 }
