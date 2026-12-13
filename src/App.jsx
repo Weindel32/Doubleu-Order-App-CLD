@@ -431,9 +431,9 @@ export default function App() {
     setOrders([]); setShipments([]); setView('dashboard')
   }
 
-  const [ordersFilter, setOrdersFilter] = useState('Tutti')
+  const [ordersFilter, setOrdersFilter] = useState('Attivi')
 
-  const navigate  = (v) => { if (v === 'orders') setOrdersFilter('Tutti'); if (v !== 'newQuote') setQuoteProspect(null); if (v !== 'samples') setSampleDraft(null); setView(v); window.scrollTo(0, 0) }
+  const navigate  = (v) => { if (v === 'orders') setOrdersFilter('Attivi'); if (v !== 'newQuote') setQuoteProspect(null); if (v !== 'samples') setSampleDraft(null); setView(v); window.scrollTo(0, 0) }
   const goToOrder = (order) => { setEditOrder(order); setPrefill(null); setReorderFrom(null); navigate('new') }
   const goToQuote = (quote) => { setEditOrder(quote); setPrefill(null); setReorderFrom(null); navigate('newQuote') }
   const navigateToOrders = (filter) => { setOrdersFilter(filter); setView('orders'); window.scrollTo(0, 0) }
