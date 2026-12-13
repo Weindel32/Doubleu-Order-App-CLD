@@ -349,7 +349,7 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
     <div>
       {!selected && (
       <>
-      <PageHeader label="Pipeline commerciale e segnalatori" title="Prospects"
+      <PageHeader label="Pipeline commerciale e segnalatori" title="Prospect"
         actions={<button style={btnStyle(false)}
           onClick={() => setNewForm({ ...EMPTY_PROSPECT(), contact_type: isRete ? 'segnalatore' : 'cliente' })}>
           {isRete ? '+ Nuovo Contatto' : '+ Nuovo Club'}
