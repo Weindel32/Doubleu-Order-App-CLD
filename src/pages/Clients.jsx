@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import PageHeader from '../components/PageHeader.jsx'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, LINE_STRONG, ALERT_SOFT, ALERT_LINE, SURFACE_2, SUCCESS_SOFT, SUCCESS_LINE, BRASS, ALERT, OVERLAY, statusLabel, FAINT, SANS } from '../tokens.js'
-import { s, badgeStyle, btnStyle, btnGoldStyle } from '../tokens.js'
+import { MUTED, CREAM, FAINT, RAISED, LINE, LINE_SOFT, LINE_STRONG, CHIP_BORDER, ALERT_SOFT, ALERT_LINE, SURFACE, SURFACE_2, ROW_HOVER, BRASS, STEEL, ALERT, SUCCESS, OVERLAY, statusLabel, SANS, SERIF, NUMS } from '../tokens.js'
+import { s, badgeStyle, btnStyle, chipStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
 import SampleTimeline from '../components/SampleTimeline.jsx'
 import CommercialHistory from '../components/CommercialHistory.jsx'
@@ -10,87 +10,110 @@ import ActIcon from '../components/ActIcon.jsx'
 import { OutcomeBadge } from '../components/ProspectActivities.jsx'
 import { activityLabel, doneActivities, fmtDay, actDay } from '../lib/activities.js'
 import { shipmentFromClient } from '../components/SampleModal.jsx'
-import { paymentSummary } from '../utils/helpers.js'
+import { paymentSummary, formatEuro } from '../utils/helpers.js'
 import { euro } from '../utils/samples.js'
 import { enrichClient } from '../lib/clientStats.js'
 import { PAYER_LEVELS, MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
 
-
-const TIER_COLORS = {
-  ANCHOR: { bg: RAISED, color: MUTED,      border: LINE_STRONG },
-  ALLIED: { bg: RAISED, color: MUTED, border: LINE_STRONG },
-  SCOUT:  { bg: RAISED,  color: FAINT,      border: LINE_STRONG  },
-}
-const chipStyle = (active, tc) => ({
-  padding:'7px 12px', borderRadius:4, fontSize:11,
-  cursor:'pointer', fontWeight:600, transition:'all 0.15s', whiteSpace:'nowrap',
-  background: active ? (tc?.bg || RAISED) : SURFACE_2,
-  color:      active ? (tc?.color || MUTED) : MUTED,
-  border:     `1px solid ${active ? (tc?.border || LINE_STRONG) : BORDER}`,
-})
-
-const CAT_COLORS = {
-  club:          { bg: RAISED, color: MUTED, border: LINE_STRONG },
-  retailer:      { bg: RAISED, color: MUTED,      border: LINE_STRONG },
-  distributor:   { bg: SUCCESS_SOFT, color: GREEN_TEXT,     border: SUCCESS_LINE },
-  private_label: { bg: RAISED, color: MUTED, border: LINE_STRONG },
-  partnership:   { bg: RAISED,  color: MUTED,      border: LINE_STRONG  },
-}
 const DB_CATEGORIES = ['club', 'retailer', 'distributor', 'private_label', 'partnership']
 
+// Badge tipo cliente (DESIGN §7): chip neutri, senza colore pieno. Il valore
+// salvato (ANCHOR, ALLIED, SCOUT) non cambia, cambia solo l'etichetta.
+const TIER_LABEL = { ANCHOR: 'Anchor', ALLIED: 'Allied', SCOUT: 'Scout' }
+const neutralChip = {
+  display: 'inline-flex', alignItems: 'center', height: 24, padding: '0 10px', borderRadius: 12,
+  fontSize: 12, fontWeight: 500, color: CREAM, border: `1px solid ${CHIP_BORDER}`,
+  whiteSpace: 'nowrap', fontFamily: SANS, lineHeight: 1,
+}
+const dotChip = (dot) => ({ ...chipStyle(dot), height: 24, fontSize: 12 })
+
 function TierBadge({ tier }) {
-  const tc = TIER_COLORS[tier] || TIER_COLORS.SCOUT
-  return (
-    <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:11, letterSpacing:2, background:tc.bg, color:tc.color, border:`1px solid ${tc.border}` }}>
-      {tier}
-    </span>
-  )
+  return <span style={neutralChip}>{TIER_LABEL[tier] || tier}</span>
+}
+
+function CatChip({ cat }) {
+  if (!cat) return null
+  return <span style={{ ...neutralChip, color: MUTED }}>{cat}</span>
+}
+
+function ShopChip({ long }) {
+  return <span style={dotChip(SUCCESS)}>{long ? 'Shop attivo' : 'Shop'}</span>
 }
 
 // Il profilo pagatore non si digita: e' calcolato dallo storico incassi e si
 // aggiorna da se'. L'etichetta serve a scorrere, il numero di giorni accanto
 // dice quanto — "+18gg su 6 incassi" fa decidere, "due stelle" no.
-const PAYER_COLORS = {
-  sconosciuto: { bg:RAISED, color:MUTED,     border:LINE_STRONG },
-  puntuale:    { bg:SUCCESS_SOFT,  color:GREEN_TEXT,     border:SUCCESS_LINE   },
-  lieve:       { bg:RAISED,  color:MUTED,      border:LINE_STRONG   },
-  sistematico: { bg:ALERT_SOFT,   color:CLAY_TEXT,      border:ALERT_LINE    },
-  critico:     { bg:ALERT_SOFT,   color:ALERT, border:ALERT_LINE   },
-}
+const PAYER_DOT = { sconosciuto: FAINT, puntuale: SUCCESS, lieve: STEEL, sistematico: ALERT, critico: ALERT }
+const payerDays = (p) => p.typical === null ? null
+  : p.typical === 0 ? '0 gg'
+  : p.typical < 0   ? `${p.typical} gg`
+  : `+${p.typical} gg`
 
-function PayerBadge({ payer, compact = false }) {
+function PayerBadge({ payer }) {
   if (!payer) return null
-  const pc = PAYER_COLORS[payer.level] || PAYER_COLORS.sconosciuto
-  const giorni = payer.typical === null ? null
-    : payer.typical === 0 ? '0 gg'
-    : payer.typical < 0   ? `${payer.typical} gg`
-    : `+${payer.typical} gg`
+  const giorni = payerDays(payer)
   return (
-    <span style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'3px 10px', borderRadius:2, fontSize:11, letterSpacing:1.5, background:pc.bg, color:pc.color, border:`1px solid ${pc.border}`, whiteSpace:'nowrap' }}>
-      <span style={{ width:6, height:6, borderRadius:'50%', background:pc.color, flexShrink:0 }}/>
-      {compact && giorni ? giorni : PAYER_LEVELS[payer.level]?.label}
-      {!compact && giorni && <span style={{ opacity:0.75 }}>· {giorni}</span>}
-    </span>
-  )
-}
-
-function CatChip({ cat }) {
-  if (!cat) return null
-  const cc = CAT_COLORS[cat] || {}
-  return (
-    <span style={{ display:'inline-block', padding:'2px 8px', borderRadius:2, fontSize:11, letterSpacing:1, background:cc.bg||SURFACE_2, color:cc.color||MUTED, border:`1px solid ${cc.border||BORDER}` }}>
-      {cat}
+    <span style={{ ...dotChip(PAYER_DOT[payer.level] || FAINT), color: payer.level === 'critico' ? ALERT : CREAM }}>
+      {PAYER_LEVELS[payer.level]?.label}
+      {giorni && <span style={{ color: FAINT, marginLeft: 5, fontVariantNumeric: NUMS }}>· {giorni}</span>}
     </span>
   )
 }
 
 function InfoField({ label, value }) {
   return (
-    <div>
-      <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:3 }}>{label}</div>
-      <div style={{ fontSize:13, color:CREAM }}>{value}</div>
+    <div style={{ minWidth: 0 }}>
+      <div style={{ fontSize: 12.5, color: FAINT, marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 14, color: CREAM, overflowWrap: 'anywhere' }}>{value}</div>
     </div>
   )
+}
+
+// Sezione della scheda: titolo maiuscolo piccolo, azione a destra, filo
+// sopra. Niente card annidate (DESIGN §7).
+function Section({ title, count, action, hint, first, children }) {
+  return (
+    <section style={{ paddingTop: first ? 0 : 28, borderTop: first ? 'none' : `1px solid ${LINE}` }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 18 }}>
+        <div>
+          <div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT, textTransform: 'uppercase' }}>
+            {title}{count != null && <span style={{ marginLeft: 8, fontVariantNumeric: NUMS }}>{count}</span>}
+          </div>
+          {hint && <div style={{ fontSize: 12.5, color: FAINT, marginTop: 6 }}>{hint}</div>}
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Switch({ on, onClick, label }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div role="switch" aria-checked={!!on} tabIndex={0} onClick={onClick} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick() } }}
+        style={{ width: 40, height: 22, borderRadius: 11, position: 'relative', cursor: 'pointer', background: on ? SUCCESS : RAISED, transition: 'background 0.2s', flexShrink: 0 }}>
+        <div style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
+      </div>
+      <span style={{ fontSize: 13, color: on ? CREAM : MUTED }}>{label}</span>
+    </div>
+  )
+}
+
+const smallBtn = { ...btnStyle(false), minHeight: 32, padding: '0 14px', flexShrink: 0 }
+const hint = { fontSize: 12.5, color: FAINT, marginTop: 6, lineHeight: 1.5 }
+const segStyle = (active) => ({ height: 32, padding: '0 14px', borderRadius: 7, border: 0, cursor: 'pointer', fontFamily: SANS, fontSize: 13, fontWeight: 500, background: active ? RAISED : 'transparent', color: active ? CREAM : MUTED, whiteSpace: 'nowrap' })
+const toggleStyle = (active, dot) => ({
+  display: 'inline-flex', alignItems: 'center', gap: 8, height: 32, padding: '0 13px', borderRadius: 16, cursor: 'pointer',
+  fontFamily: SANS, fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap',
+  background: active ? RAISED : 'transparent', color: active ? CREAM : MUTED,
+  border: `1px solid ${active ? LINE_STRONG : LINE}`,
+})
+const Dot = ({ c }) => <span style={{ width: 6, height: 6, borderRadius: '50%', background: c, flexShrink: 0 }}/>
+const eur0 = (n) => formatEuro(n, 0)
+const rowHover = {
+  onMouseEnter: e => { e.currentTarget.style.background = ROW_HOVER },
+  onMouseLeave: e => { e.currentTarget.style.background = 'transparent' },
 }
 
 const inp = { ...s.input }
@@ -266,155 +289,147 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
     setNewSaving(false)
   }
 
+  const emptyNew = () => setNewForm({ name:'', category:'', city:'', province:'', country:'Italia', vat_number:'', fiscal_code:'', email:'', phone:'', address:'', contact:'' })
+  const th = { ...s.th, padding:'16px 12px', whiteSpace:'nowrap' }
+  const td = { padding:'16px 12px', borderBottom:`1px solid ${LINE_SOFT}`, verticalAlign:'middle', fontVariantNumeric:NUMS }
+  const tierCount = { ALL: null, ANCHOR: anchorCount, ALLIED: alliedCount, SCOUT: null }
+
   return (
     <div>
       {!selected && (
       <>
       <PageHeader label="Anagrafica e storico commerciale" title="Clienti"
-        actions={<button style={btnGoldStyle}
-          onClick={() => setNewForm({ name:'', category:'', city:'', province:'', country:'Italia', vat_number:'', fiscal_code:'', email:'', phone:'', address:'', contact:'' })}>
-          + Nuovo Cliente
-        </button>}/>
+        actions={<button style={btnStyle(false)} onClick={emptyNew}>+ Nuovo Cliente</button>}/>
 
-      <div style={s.grid4}>
-        <StatCard label="Clienti in Archivio" value={customerCount} sub={noOrdersCount ? `+ ${noOrdersCount} senza ordini` : undefined}/>
-        <StatCard label="Fatturato Totale"     value={`${totalRevenue.toLocaleString('it-IT',{maximumFractionDigits:0})} €`} accent sub="Ordini confermati"/>
-        <StatCard label="ANCHOR"               value={anchorCount} sub="Fatturato ≥ 4.000 €"/>
-        <StatCard label="ALLIED"               value={alliedCount} sub="Fatturato ≥ 1.000 €"/>
-      </div>
-
-      <div style={s.divider}/>
+      {/* ── Fascia KPI ── */}
+      <section style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))', border:`1px solid ${LINE}`, borderRadius:14, background:SURFACE, overflow:'hidden', marginBottom:28 }}>
+        <StatCard bare divider label="Clienti in archivio" value={customerCount} sub={noOrdersCount ? `+ ${noOrdersCount} senza ordini` : 'Con almeno un ordine confermato'}/>
+        <StatCard bare divider label="Fatturato totale" value={eur0(totalRevenue)} sub="Ordini confermati"/>
+        <StatCard bare divider label="Anchor" value={anchorCount} sub="Fatturato ≥ 4.000 €"/>
+        <StatCard bare label="Allied" value={alliedCount} sub="Fatturato ≥ 1.000 €"/>
+      </section>
 
       {clients.length === 0 ? (
         <div style={{ textAlign:'center', padding:'60px 0', color:MUTED }}>
-          <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:24 }}>Nessun cliente ancora</div>
-          <div style={{ fontSize:12, marginTop:8 }}>Clicca "+ Nuovo Cliente" per aggiungerne uno</div>
+          <div style={{ fontFamily:SERIF, fontSize:24, color:CREAM }}>Nessun cliente ancora</div>
+          <div style={{ fontSize:13, marginTop:8 }}>Clicca "+ Nuovo Cliente" per aggiungerne uno</div>
         </div>
       ) : (
         <>
-          {/* ── Toolbar: ricerca + filtri ── */}
-          <div style={{ display:'flex', gap:12, alignItems:'center', flexWrap:'wrap', marginBottom:16 }}>
-            <div style={{ position:'relative', flex:'1 1 260px', minWidth:220 }}>
-              <span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:MUTED, fontSize:13, pointerEvents:'none' }}>⌕</span>
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cerca per nome, città, email, P.IVA, Codice Fiscale…"
-                style={{ ...inp, paddingLeft:32, paddingRight:28 }}/>
-              {search && (
-                <span onClick={() => setSearch('')} style={{ position:'absolute', right:10, top:'50%', transform:'translateY(-50%)', color:MUTED, fontSize:16, cursor:'pointer', lineHeight:1 }}>×</span>
-              )}
-            </div>
-            <div style={{ display:'flex', gap:6 }}>
+          {/* ── Segmento tipo + ricerca ── */}
+          <div style={{ display:'flex', flexWrap:'wrap', gap:12, alignItems:'center', justifyContent:'space-between', marginBottom:14 }}>
+            <div role="tablist" aria-label="Tipo cliente" style={{ display:'flex', flexWrap:'wrap', gap:4, padding:4, borderRadius:10, background:SURFACE, border:`1px solid ${LINE}` }}>
               {['ALL','ANCHOR','ALLIED','SCOUT'].map(t => (
-                <button key={t} onClick={() => setTierFilter(t)} style={chipStyle(tierFilter === t, t === 'ALL' ? null : TIER_COLORS[t])}>
-                  {t === 'ALL' ? 'Tutti' : t}
+                <button key={t} role="tab" aria-selected={tierFilter === t} onClick={() => setTierFilter(t)} style={segStyle(tierFilter === t)}>
+                  {t === 'ALL' ? 'Tutti' : TIER_LABEL[t]}
+                  {tierCount[t] != null && <span style={{ color:FAINT, fontVariantNumeric:NUMS }}> {tierCount[t]}</span>}
                 </button>
               ))}
             </div>
-            <select value={catFilter} onChange={e => setCatFilter(e.target.value)} style={{ ...inp, width:'auto', cursor:'pointer' }}>
-              <option value="ALL">Tutte le categorie</option>
-              {DB_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <label className="du-field" style={{ flex:'0 1 360px', minWidth:200, display:'flex', alignItems:'center', gap:10, height:40, padding:'0 14px', boxSizing:'border-box', borderRadius:10, background:SURFACE_2, border:`1px solid ${LINE}`, color:FAINT }}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" style={{ flexShrink:0 }}><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+              <input className="du-bare" aria-label="Cerca clienti" value={search} onChange={e => setSearch(e.target.value)} placeholder="Cerca per nome, città, email, P.IVA, Codice Fiscale…"
+                style={{ flex:1, minWidth:0, background:'none', border:0, outline:0, color:CREAM, font:'inherit', fontSize:13, padding:0 }}/>
+              {search && <button aria-label="Svuota ricerca" onClick={() => setSearch('')} style={{ background:'none', border:0, padding:0, cursor:'pointer', color:MUTED, fontSize:16, lineHeight:1 }}>×</button>}
+            </label>
           </div>
 
-          {/* Contatore + ordinamento */}
-          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:12, marginBottom:12, flexWrap:'wrap' }}>
-            {/* Filtri rapidi sulla stessa riga del contatore: nella toolbar
-                sopra, con i testi a 11px, andavano a capo in ordine sparso. */}
+          {/* ── Filtri rapidi, categoria, ordinamento ── */}
+          <div style={{ display:'flex', flexWrap:'wrap', gap:12, alignItems:'center', justifyContent:'space-between', marginBottom:16 }}>
             <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
-              <div style={{ fontSize:11, letterSpacing:1, color:MUTED, marginRight:6 }}>
+              <span style={{ fontSize:12.5, color:FAINT, marginRight:6, fontVariantNumeric:NUMS }}>
                 {sorted.length} {sorted.length === 1 ? 'cliente' : 'clienti'}{sorted.length !== enriched.length ? ` di ${enriched.length}` : ''}
-              </div>
-              <button onClick={() => setShopOnly(v => !v)} style={chipStyle(shopOnly, { bg:SUCCESS_SOFT, color:GREEN_TEXT, border:SUCCESS_LINE })}>
-                ● Shop attivo
-              </button>
-              <button onClick={() => setOverdueOnly(v => !v)} style={chipStyle(overdueOnly, { bg:ALERT_SOFT, color:ALERT, border:ALERT_LINE })}>
-                ● Con crediti scaduti
-              </button>
+              </span>
+              <button aria-pressed={shopOnly} onClick={() => setShopOnly(v => !v)} style={toggleStyle(shopOnly)}><Dot c={SUCCESS}/>Shop attivo</button>
+              <button aria-pressed={overdueOnly} onClick={() => setOverdueOnly(v => !v)} style={toggleStyle(overdueOnly)}><Dot c={ALERT}/>Con crediti scaduti</button>
               {(noOrdersCount > 0 || noOrders) && (
-                <button onClick={() => setNoOrders(v => !v)} style={chipStyle(noOrders, null)}>
-                  Senza ordini ({noOrdersCount})
+                <button aria-pressed={noOrders} onClick={() => setNoOrders(v => !v)} style={toggleStyle(noOrders)}>
+                  Senza ordini <span style={{ color:FAINT, fontVariantNumeric:NUMS }}>{noOrdersCount}</span>
                 </button>
               )}
             </div>
-            <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-              <span style={{ fontSize:11, letterSpacing:2, color:MUTED, textTransform:'uppercase' }}>Ordina per</span>
-              <select value={sortKey} onChange={e => setSortKey(e.target.value)} style={{ ...inp, width:'auto', cursor:'pointer', padding:'7px 10px' }}>
+            <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
+              <select aria-label="Categoria" value={catFilter} onChange={e => setCatFilter(e.target.value)} style={{ ...inp, width:'auto', cursor:'pointer', fontSize:13 }}>
+                <option value="ALL">Tutte le categorie</option>
+                {DB_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <span style={{ fontSize:12.5, color:FAINT, marginLeft:6 }}>Ordina per</span>
+              <select aria-label="Ordina per" value={sortKey} onChange={e => setSortKey(e.target.value)} style={{ ...inp, width:'auto', cursor:'pointer', fontSize:13 }}>
                 {Object.entries(SORT_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
               <button onClick={() => setSortDir(d => d === 'asc' ? 'desc' : 'asc')}
-                title={sortDir === 'asc' ? 'Crescente' : 'Decrescente'}
-                style={{ ...chipStyle(false), padding:'7px 11px', fontSize:12, color:MUTED, borderColor:LINE_STRONG }}>
+                title={sortDir === 'asc' ? 'Crescente' : 'Decrescente'} aria-label={sortDir === 'asc' ? 'Crescente' : 'Decrescente'}
+                style={{ ...btnStyle(false), width:40, padding:0, color:MUTED }}>
                 {sortDir === 'asc' ? '▲' : '▼'}
               </button>
             </div>
           </div>
 
-          {/* Card clienti */}
+          {/* ── Tabella clienti ── */}
           {sorted.length === 0 ? (
-            <div style={{ textAlign:'center', padding:'48px 0', color:MUTED, fontStyle:'italic' }}>
+            <div style={{ textAlign:'center', padding:'48px 0', color:MUTED, fontSize:14 }}>
               Nessun cliente trovato con questi filtri
             </div>
           ) : (
-            <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
-              {sorted.map(c => {
-                const zona = [c.city, c.province, c.country && c.country !== 'Italia' ? c.country : null].filter(Boolean).join(' · ')
-                const sub  = [zona, c.email].filter(Boolean).join('  ·  ')
-                return (
-                  <div key={c.id} className="du-card" onClick={() => setSelectedId(c.id)}
-                    style={{ display:'flex', alignItems:'center', gap:20, padding:'16px 22px', background:SURFACE_2, border:`1px solid ${BORDER}`, borderRadius:10, cursor:'pointer', flexWrap:'wrap' }}>
-
-                    {/* Nome + badge + dettagli */}
-                    <div style={{ flex:'1 1 260px', minWidth:0 }}>
-                      <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
-                        <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM }}>{c.name}</span>
-                        <TierBadge tier={c.tier}/>
-                        {c.category && <CatChip cat={c.category}/>}
-                        {/* In lista il profilo compare solo quando dice
-                            qualcosa: un "da valutare" su ogni riga sarebbe
-                            rumore, un credito scaduto no. */}
-                        {(c.payer.level !== 'sconosciuto' || c.payer.hasOverdue) && <PayerBadge payer={c.payer}/>}
-                        {c.shop_attivo && (
-                          <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontSize:11, letterSpacing:1, color:GREEN_TEXT, background:SUCCESS_SOFT, border:`1px solid ${SUCCESS_LINE}`, padding:'2px 8px', borderRadius:2 }}>
-                            <span style={{ width:6, height:6, borderRadius:'50%', background:GREEN }}/>SHOP
-                          </span>
-                        )}
-                        {c.unlinkable.length > 0 && (
-                          <span style={{ fontSize:11, letterSpacing:1, color:CLAY_TEXT, background:ALERT_SOFT, border:`1px solid ${ALERT_LINE}`, padding:'2px 6px', borderRadius:2 }}>
-                            {c.unlinkable.length} da collegare
-                          </span>
-                        )}
-                      </div>
-                      {sub && (
-                        <div style={{ fontSize:11, color:MUTED, marginTop:5, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-                          {sub}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Ordini */}
-                    <div style={{ textAlign:'right', flexShrink:0, width:64 }}>
-                      <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>ORDINI</div>
-                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: c.confirmed.length > 0 ? CREAM : MUTED }}>{c.confirmed.length}</div>
-                    </div>
-
-                    {/* Ultimo ordine */}
-                    <div style={{ textAlign:'right', flexShrink:0, width:128 }}>
-                      <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2, whiteSpace:'nowrap' }}>ULTIMO ORDINE</div>
-                      <div style={{ fontSize:13, color: c.lastOrder ? CREAM : MUTED }}>{c.lastOrder || '—'}</div>
-                    </div>
-
-                    {/* Fatturato */}
-                    <div style={{ textAlign:'right', flexShrink:0, width:120 }}>
-                      <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>FATTURATO</div>
-                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: c.total > 0 ? CREAM : MUTED }}>
-                        {c.total > 0 ? `€ ${c.total.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—'}
-                      </div>
-                    </div>
-
-                    {/* Affordance apertura */}
-                    <div style={{ flexShrink:0, color:CREAM, fontSize:20, lineHeight:1, opacity:0.5 }}>›</div>
-                  </div>
-                )
-              })}
+            <div style={{ overflowX:'auto', border:`1px solid ${LINE}`, borderRadius:14, background:SURFACE }}>
+              <table style={{ ...s.table, tableLayout:'fixed', minWidth:840 }}>
+                <colgroup>
+                  <col/>
+                  <col style={{ width:210 }}/>
+                  <col style={{ width:150 }}/>
+                  <col style={{ width:120 }}/>
+                  <col style={{ width:120 }}/>
+                  <col style={{ width:44 }}/>
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th style={{ ...th, paddingLeft:20 }}>Cliente</th>
+                    <th style={th}>Tipo</th>
+                    <th style={th}>Pagamenti</th>
+                    <th style={{ ...th, textAlign:'right' }}>Ordini</th>
+                    <th style={{ ...th, textAlign:'right' }}>Fatturato</th>
+                    <th style={th}/>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.map(c => {
+                    const zona = [c.city, c.province, c.country && c.country !== 'Italia' ? c.country : null].filter(Boolean).join(' · ')
+                    const sub  = [zona, c.email].filter(Boolean).join(' · ')
+                    return (
+                      <tr key={c.id} onClick={() => setSelectedId(c.id)} style={{ cursor:'pointer', transition:'background 0.15s' }} {...rowHover}>
+                        <td style={{ ...td, paddingLeft:20 }}>
+                          <div style={{ fontSize:15, fontWeight:500, color:CREAM, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{c.name}</div>
+                          {sub && <div style={{ fontSize:12.5, color:FAINT, marginTop:3, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{sub}</div>}
+                        </td>
+                        <td style={td}>
+                          <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+                            <TierBadge tier={c.tier}/>
+                            {c.category && <CatChip cat={c.category}/>}
+                            {c.shop_attivo && <ShopChip/>}
+                            {c.unlinkable.length > 0 && <span style={dotChip(ALERT)}>{c.unlinkable.length} da collegare</span>}
+                          </div>
+                        </td>
+                        <td style={td}>
+                          {/* In lista il profilo compare solo quando dice
+                              qualcosa: un "da valutare" su ogni riga sarebbe
+                              rumore, un credito scaduto no. */}
+                          {(c.payer.level !== 'sconosciuto' || c.payer.hasOverdue)
+                            ? <PayerBadge payer={c.payer}/>
+                            : <span style={{ color:FAINT }}>—</span>}
+                        </td>
+                        <td style={{ ...td, textAlign:'right' }}>
+                          <div style={{ fontSize:14, fontWeight:500, color: c.confirmed.length > 0 ? CREAM : FAINT }}>{c.confirmed.length}</div>
+                          <div style={{ fontSize:12.5, color:FAINT, marginTop:3, whiteSpace:'nowrap' }}>{c.lastOrder || '—'}</div>
+                        </td>
+                        <td style={{ ...td, textAlign:'right', fontSize:14, fontWeight:500, color: c.total > 0 ? CREAM : FAINT, whiteSpace:'nowrap' }}>
+                          {c.total > 0 ? eur0(c.total) : '—'}
+                        </td>
+                        <td style={{ ...td, textAlign:'center', color:FAINT, fontSize:18 }}>›</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </>
@@ -423,68 +438,52 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
       )}
 
       {/* ── Scheda cliente a pagina intera ──────────────────────────── */}
-      {selected && (
-        <div>
-          <button onClick={closeModal}
-            style={{ background:'none', border:'none', color:GOLD, fontSize:11, letterSpacing:1.5, cursor:'pointer', padding:0, marginBottom:16, display:'inline-flex', alignItems:'center', gap:6 }}>
-            ← Torna ai Clienti
-          </button>
-          <div style={{ background:RAISED, border:`1px solid ${BORDER}`, borderRadius:14, overflow:'hidden' }}>
+      {selected && (() => {
+        const zona = [selected.city, selected.province].filter(Boolean).join(' · ')
+        const meta = [selected.contact, zona, selected.country && selected.country !== 'Italia' ? selected.country : null].filter(Boolean).join(' · ')
+        const newSample = onNewSample ? () => { const client = selected; closeModal(); onNewSample(shipmentFromClient(client)) } : undefined
+        const p = selected.payer
+        const asideCard = { background:SURFACE, border:`1px solid ${LINE}`, borderRadius:14, padding:'22px 24px' }
+        const asideLabel = { fontSize:12, letterSpacing:'0.1em', color:FAINT, textTransform:'uppercase' }
+        const note = { fontSize:12.5, lineHeight:1.6, marginTop:12 }
+        return (
+        <div style={{ display:'flex', flexDirection:'column', gap:28 }}>
+          {/* Barra azioni */}
+          <div style={{ display:'flex', flexWrap:'wrap', gap:12, alignItems:'center', justifyContent:'space-between' }}>
+            <button onClick={closeModal} style={{ background:'none', border:0, padding:0, cursor:'pointer', fontFamily:SANS, fontSize:13, color:MUTED }}>← Clienti</button>
+            <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
+              {newSample && <button style={btnStyle(false)} onClick={newSample}>+ Campioni</button>}
+              <button style={btnStyle(false)} onClick={() => { closeModal(); onNewQuoteFromClient(clientPrefill(selected)) }}>+ Preventivo</button>
+              <button style={btnStyle(true)} onClick={() => { closeModal(); onNewOrderFromClient(clientPrefill(selected)) }}>+ Ordine</button>
+            </div>
+          </div>
 
-            {/* Header */}
-            <div style={{ background:SURFACE_2, padding:'24px 32px', borderBottom:`1px solid ${BORDER}`, display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
-              <div>
-                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:28, color:CREAM, letterSpacing:2 }}>{selected.name}</div>
-                <div style={{ display:'flex', alignItems:'center', gap:10, marginTop:8, flexWrap:'wrap' }}>
-                  <TierBadge tier={selected.tier}/>
-                  {selected.category && <CatChip cat={selected.category}/>}
-                  {(selected.city || selected.province) && (
-                    <span style={{ fontSize:11, color:MUTED }}>
-                      {[selected.city, selected.province].filter(Boolean).join(' · ')}
-                    </span>
-                  )}
-                  {selected.country && selected.country !== 'Italia' && (
-                    <span style={{ fontSize:11, color:MUTED }}>{selected.country}</span>
-                  )}
-                  {selected.shop_attivo && (
-                    <span style={{ fontSize:11, letterSpacing:2, color:GREEN_TEXT, background:SUCCESS_SOFT, border:`1px solid ${SUCCESS_LINE}`, padding:'2px 8px', borderRadius:2 }}>SHOP ATTIVO</span>
-                  )}
-                </div>
-              </div>
-              <div style={{ display:'flex', gap:10, alignItems:'center' }}>
-                {onNewSample && (
-                  <button style={{ ...btnStyle(false) }} onClick={() => {
-                    const client = selected
-                    closeModal()
-                    onNewSample(shipmentFromClient(client))
-                  }}>+ Campioni</button>
-                )}
-                <button style={{ ...btnStyle(false), border:`1px solid ${CLAY}`, color:CLAY_TEXT }} onClick={() => {
-                  closeModal()
-                  onNewQuoteFromClient(clientPrefill(selected))
-                }}>+ Preventivo</button>
-                <button style={btnStyle(true)} onClick={() => {
-                  closeModal()
-                  onNewOrderFromClient(clientPrefill(selected))
-                }}>+ Ordine</button>
-                <button onClick={closeModal} style={{ background:'none', border:'none', color:MUTED, fontSize:24, cursor:'pointer', lineHeight:1 }}>×</button>
+          {/* Testata, come l'editor ordine */}
+          <header style={{ display:'flex', flexWrap:'wrap', alignItems:'flex-end', justifyContent:'space-between', gap:20, paddingBottom:24, borderBottom:`1px solid ${LINE}` }}>
+            <div style={{ minWidth:0 }}>
+              <div style={{ fontSize:12, letterSpacing:'0.12em', color:FAINT }}>CLIENTE{selected.lastOrder ? ` · ULTIMO ORDINE ${selected.lastOrder}` : ''}</div>
+              <h1 style={{ margin:'6px 0 10px', fontFamily:SERIF, fontWeight:500, fontSize:48, lineHeight:1.05, color:CREAM }}>{selected.name}</h1>
+              <div style={{ display:'flex', flexWrap:'wrap', alignItems:'center', gap:8, fontSize:13, color:MUTED }}>
+                <TierBadge tier={selected.tier}/>
+                {selected.category && <CatChip cat={selected.category}/>}
+                {selected.shop_attivo && <ShopChip long/>}
+                {meta && <span style={{ marginLeft:4 }}>{meta}</span>}
               </div>
             </div>
+            <div style={{ display:'flex', gap:36 }}>
+              <div><div style={asideLabel}>Ordini</div><div style={{ fontFamily:SERIF, fontSize:36, color:CREAM, fontVariantNumeric:NUMS }}>{selected.confirmed.length}</div></div>
+              <div><div style={asideLabel}>Fatturato</div><div style={{ fontFamily:SERIF, fontSize:36, color:CREAM, fontVariantNumeric:NUMS, whiteSpace:'nowrap' }}>{selected.total > 0 ? eur0(selected.total) : '—'}</div></div>
+            </div>
+          </header>
 
-            <div style={{ padding:'24px 32px' }}>
+          <div style={{ display:'flex', flexWrap:'wrap', gap:28, alignItems:'flex-start' }}>
+            <div style={{ flex:'999 1 560px', minWidth:0, display:'flex', flexDirection:'column', gap:28 }}>
 
               {/* Anagrafica */}
-              <div style={{ ...s.card, marginBottom:20 }}>
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom: editForm ? 16 : 12 }}>
-                  <div style={s.cardTitle}>Anagrafica</div>
-                  {!editForm && (
-                    <button style={{ ...btnStyle(false), padding:'4px 14px', fontSize:11 }} onClick={openEdit}>Modifica</button>
-                  )}
-                </div>
-
+              <Section first title="Anagrafica" action={!editForm && <button style={smallBtn} onClick={openEdit}>Modifica</button>}>
                 {editForm ? (
                   <div>
-                    <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginBottom:14 }}>
+                    <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14, marginBottom:16 }}>
                       <div style={{ gridColumn:'span 2' }}>
                         <label style={s.label}>Nome / Ragione Sociale *</label>
                         <input style={inp} value={editForm.name} onChange={e => setEditForm(f => ({ ...f, name:e.target.value }))}/>
@@ -532,64 +531,46 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                         <label style={s.label}>Paese</label>
                         <input style={inp} value={editForm.country} onChange={e => setEditForm(f => ({ ...f, country:e.target.value }))}/>
                       </div>
-                      <div style={{ gridColumn:'span 2', display:'flex', alignItems:'center', gap:12, paddingTop:4 }}>
-                        <div onClick={() => setEditForm(f => ({ ...f, shop_attivo: !f.shop_attivo }))}
-                          style={{ width:40, height:22, borderRadius:11, position:'relative', cursor:'pointer', background: editForm.shop_attivo ? GREEN : RAISED, transition:'background 0.2s', flexShrink:0 }}>
-                          <div style={{ position:'absolute', top:3, left: editForm.shop_attivo ? 21 : 3, width:16, height:16, borderRadius:'50%', background:CREAM, transition:'left 0.2s' }}/>
-                        </div>
-                        <span style={{ fontSize:12, color: editForm.shop_attivo ? GREEN : MUTED }}>Shop Online Attivo</span>
+                      <div style={{ gridColumn:'span 2', paddingTop:4 }}>
+                        <Switch on={editForm.shop_attivo} onClick={() => setEditForm(f => ({ ...f, shop_attivo: !f.shop_attivo }))} label="Shop Online Attivo"/>
                       </div>
                     </div>
                     <div style={{ display:'flex', gap:8 }}>
-                      <button style={{ ...btnGoldStyle, padding:'8px 24px' }} onClick={handleSave} disabled={editSaving || !editForm.name.trim()}>
+                      <button style={btnStyle(true)} onClick={handleSave} disabled={editSaving || !editForm.name.trim()}>
                         {editSaving ? 'Salvataggio…' : 'Salva'}
                       </button>
-                      <button style={{ ...btnStyle(false), padding:'8px 20px' }} onClick={() => setEditForm(null)}>Annulla</button>
+                      <button style={btnStyle(false)} onClick={() => setEditForm(null)}>Annulla</button>
                     </div>
                   </div>
                 ) : (
-                  <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
-                    {selected.email      && <InfoField label="EMAIL"    value={selected.email}/>}
-                    {selected.phone      && <InfoField label="TELEFONO" value={selected.phone}/>}
-                    {selected.contact    && <InfoField label="REFERENTE" value={selected.contact}/>}
-                    {selected.address    && <InfoField label="INDIRIZZO" value={selected.address}/>}
+                  <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:'18px 24px' }}>
+                    {selected.email      && <InfoField label="Email"    value={selected.email}/>}
+                    {selected.phone      && <InfoField label="Telefono" value={selected.phone}/>}
+                    {selected.contact    && <InfoField label="Referente" value={selected.contact}/>}
+                    {selected.address    && <InfoField label="Indirizzo" value={selected.address}/>}
                     {selected.vat_number && <InfoField label="P.IVA"    value={selected.vat_number}/>}
-                    {selected.fiscal_code && <InfoField label="CODICE FISCALE" value={selected.fiscal_code}/>}
-                    {selected.city       && <InfoField label="CITTÀ"     value={selected.city}/>}
-                    {selected.province   && <InfoField label="PROVINCIA" value={selected.province}/>}
-                    {selected.country    && <InfoField label="PAESE"     value={selected.country}/>}
+                    {selected.fiscal_code && <InfoField label="Codice fiscale" value={selected.fiscal_code}/>}
+                    {selected.city       && <InfoField label="Città"     value={selected.city}/>}
+                    {selected.province   && <InfoField label="Provincia" value={selected.province}/>}
+                    {selected.country    && <InfoField label="Paese"     value={selected.country}/>}
                     {!selected.email && !selected.phone && !selected.contact && !selected.vat_number && !selected.fiscal_code && (
-                      <div style={{ gridColumn:'span 2', fontSize:12, color:MUTED, fontStyle:'italic' }}>
+                      <div style={{ gridColumn:'1 / -1', fontSize:13, color:FAINT }}>
                         Nessun dato anagrafico — clicca Modifica per aggiungere
                       </div>
                     )}
-                    <div style={{ gridColumn:'span 2', display:'flex', alignItems:'center', gap:12, paddingTop:4, borderTop:`1px solid ${BORDER}`, marginTop:4 }}>
-                      <div onClick={() => onUpdateClient(selected.id, { shop_attivo: !selected.shop_attivo })}
-                        style={{ width:40, height:22, borderRadius:11, position:'relative', cursor:'pointer', background: selected.shop_attivo ? GREEN : RAISED, transition:'background 0.2s', flexShrink:0 }}>
-                        <div style={{ position:'absolute', top:3, left: selected.shop_attivo ? 21 : 3, width:16, height:16, borderRadius:'50%', background:CREAM, transition:'left 0.2s' }}/>
-                      </div>
-                      <span style={{ fontSize:12, color: selected.shop_attivo ? GREEN : MUTED }}>Shop Online Attivo</span>
+                    <div style={{ gridColumn:'1 / -1', paddingTop:16, borderTop:`1px solid ${LINE_SOFT}` }}>
+                      <Switch on={selected.shop_attivo} onClick={() => onUpdateClient(selected.id, { shop_attivo: !selected.shop_attivo })} label="Shop Online Attivo"/>
                     </div>
                   </div>
                 )}
-              </div>
+              </Section>
 
-              {/* Condizioni di pagamento: card con la propria modifica. Non e'
-                  intuibile dover aprire tutta l'anagrafica per cambiare solo
+              {/* Condizioni di pagamento: sezione con la propria modifica. Non
+                  e' intuibile dover aprire tutta l'anagrafica per cambiare solo
                   queste, che sono la cosa che si ritocca piu' spesso. */}
-              <div style={{ ...s.card, marginBottom:20 }}>
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:16, marginBottom:14 }}>
-                  <div>
-                    <div style={s.cardTitle}>Condizioni di Pagamento</div>
-                    <div style={{ fontSize:11, color:MUTED, opacity:0.75, marginTop:4 }}>
-                      Accordo commerciale concordato con il cliente: precompila le rate di un ordine nuovo.
-                    </div>
-                  </div>
-                  {!termsForm && (
-                    <button style={{ ...btnStyle(false), padding:'4px 14px', fontSize:11, flexShrink:0 }} onClick={openTermsEdit}>Modifica</button>
-                  )}
-                </div>
-
+              <Section title="Condizioni di pagamento"
+                hint="Accordo commerciale concordato con il cliente: precompila le rate di un ordine nuovo."
+                action={!termsForm && <button style={smallBtn} onClick={openTermsEdit}>Modifica</button>}>
                 {termsForm ? (
                   <div>
                     <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14, marginBottom:14 }}>
@@ -597,17 +578,13 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                         <label style={s.label}>Acconto all'ordine %</label>
                         <input type="number" min="0" max="100" style={inp} value={termsForm.payment_deposit_percent}
                           onChange={e => setTermsForm(f => ({ ...f, payment_deposit_percent:e.target.value }))} placeholder="es. 50"/>
-                        <div style={{ fontSize:11, color:MUTED, marginTop:5, lineHeight:1.5 }}>
-                          Quota richiesta alla conferma. Lascia vuoto se non chiedi acconto.
-                        </div>
+                        <div style={hint}>Quota richiesta alla conferma. Lascia vuoto se non chiedi acconto.</div>
                       </div>
                       <div>
                         <label style={s.label}>Solo per ordini oltre €</label>
                         <input type="number" min="0" style={inp} value={termsForm.payment_deposit_min_amount}
                           onChange={e => setTermsForm(f => ({ ...f, payment_deposit_min_amount:e.target.value }))} placeholder="es. 300"/>
-                        <div style={{ fontSize:11, color:MUTED, marginTop:5, lineHeight:1.5 }}>
-                          Sotto questo importo l'acconto non si chiede: si incassa tutto in un'unica rata.
-                        </div>
+                        <div style={hint}>Sotto questo importo l'acconto non si chiede: si incassa tutto in un'unica rata.</div>
                       </div>
                     </div>
 
@@ -620,7 +597,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                           <option value="consegna">Alla consegna</option>
                           <option value="fissa">Data da concordare ogni volta</option>
                         </select>
-                        <div style={{ fontSize:11, color:MUTED, marginTop:5, lineHeight:1.5 }}>
+                        <div style={hint}>
                           {termsForm.payment_balance_due_mode === 'ordine'
                             ? "Il cliente paga in anticipo: la scadenza parte dalla data dell'ordine."
                             : termsForm.payment_balance_due_mode === 'consegna'
@@ -633,9 +610,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                           <label style={s.label}>Dopo quanti giorni</label>
                           <input type="number" min="0" style={inp} value={termsForm.payment_balance_offset_days}
                             onChange={e => setTermsForm(f => ({ ...f, payment_balance_offset_days:e.target.value }))} placeholder="0"/>
-                          <div style={{ fontSize:11, color:MUTED, marginTop:5, lineHeight:1.5 }}>
-                            0 = subito. Es. 30 per un pagamento a trenta giorni.
-                          </div>
+                          <div style={hint}>0 = subito. Es. 30 per un pagamento a trenta giorni.</div>
                         </div>
                       )}
                     </div>
@@ -647,20 +622,20 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     </div>
 
                     <div style={{ display:'flex', gap:8 }}>
-                      <button style={{ ...btnGoldStyle, padding:'8px 24px' }} onClick={handleTermsSave} disabled={termsSaving}>
+                      <button style={btnStyle(true)} onClick={handleTermsSave} disabled={termsSaving}>
                         {termsSaving ? 'Salvataggio…' : 'Salva'}
                       </button>
-                      <button style={{ ...btnStyle(false), padding:'8px 20px' }} onClick={() => setTermsForm(null)}>Annulla</button>
+                      <button style={btnStyle(false)} onClick={() => setTermsForm(null)}>Annulla</button>
                     </div>
                   </div>
                 ) : (
-                  <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
-                    <InfoField label="ACCONTO" value={
+                  <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:'18px 24px' }}>
+                    <InfoField label="Acconto" value={
                       selected.payment_deposit_percent != null
                         ? `${selected.payment_deposit_percent}%${selected.payment_deposit_min_amount ? ` · solo per ordini oltre € ${Number(selected.payment_deposit_min_amount).toLocaleString('it-IT')}` : ''}`
                         : 'nessun acconto'
                     }/>
-                    <InfoField label="SALDO" value={
+                    <InfoField label="Saldo" value={
                       (() => {
                         const mode = selected.payment_balance_due_mode || 'consegna'
                         const gg = selected.payment_balance_offset_days
@@ -669,217 +644,190 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                         return gg ? `${base} + ${gg}gg` : base
                       })()
                     }/>
-                    {selected.payment_notes && <div style={{ gridColumn:'span 2' }}><InfoField label="NOTE" value={selected.payment_notes}/></div>}
+                    {selected.payment_notes && <div style={{ gridColumn:'1 / -1' }}><InfoField label="Note" value={selected.payment_notes}/></div>}
                   </div>
                 )}
-              </div>
-
-              {/* Rating pagatore: calcolato dallo storico incassi */}
-              <div style={{ ...s.card, marginBottom:20 }}>
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:16, flexWrap:'wrap', marginBottom:14 }}>
-                  <div style={s.cardTitle}>Rating Pagamenti</div>
-                  <PayerBadge payer={selected.payer}/>
-                </div>
-
-                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(150px, 1fr))', gap:12, marginBottom:16 }}>
-                  <div>
-                    <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:4 }}>RITARDO TIPICO</div>
-                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: selected.payer.typical === null ? MUTED : selected.payer.typical > 0 ? CLAY : GREEN }}>
-                      {selected.payer.typical === null ? '—'
-                        : selected.payer.typical === 0 ? '0 gg'
-                        : selected.payer.typical < 0 ? `${selected.payer.typical} gg` : `+${selected.payer.typical} gg`}
-                    </div>
-                    <div style={{ fontSize:11, color:MUTED, letterSpacing:1, marginTop:3 }}>
-                      {selected.payer.count > 0
-                        ? `su ${selected.payer.count} ${selected.payer.count === 1 ? 'incasso' : 'incassi'}`
-                        : `servono ${MIN_INCASSI_PER_GIUDIZIO} incassi`}
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:4 }}>RITARDO PEGGIORE</div>
-                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: selected.payer.worst > 0 ? CLAY : MUTED }}>
-                      {selected.payer.worst === null ? '—' : selected.payer.worst > 0 ? `+${selected.payer.worst} gg` : '0 gg'}
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:4 }}>SCADUTO OGGI</div>
-                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: selected.payer.hasOverdue ? ALERT : MUTED }}>
-                      {selected.payer.hasOverdue ? `€ ${selected.payer.openAmount.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}` : '—'}
-                    </div>
-                    {selected.payer.hasOverdue && (
-                      <div style={{ fontSize:11, color:ALERT, letterSpacing:1, marginTop:3 }}>da {selected.payer.openDays}gg</div>
-                    )}
-                  </div>
-                </div>
-
-                {selected.payer.suspect > 0 && (
-                  <div style={{ fontSize:11, color:CLAY_TEXT, letterSpacing:1, lineHeight:1.6, marginBottom:12 }}>
-                    {selected.payer.suspect} {selected.payer.suspect === 1 ? 'rata ha' : 'rate hanno'} una scadenza
-                    incoerente con la data dell'ordine — quasi sempre un anno digitato male:
-                    {selected.payer.suspect === 1 ? ' resta fuori' : ' restano fuori'} dal calcolo finche' non
-                    {selected.payer.suspect === 1 ? ' viene corretta' : ' vengono corrette'} dal pannello pagamenti.
-                  </div>
-                )}
-
-                {selected.installmentOrders > 0 && (
-                  <div style={{ fontSize:11, color:CLAY_TEXT, letterSpacing:1, lineHeight:1.6, marginBottom:12 }}>
-                    Dilazione concessa su {selected.installmentOrders} {selected.installmentOrders === 1 ? 'ordine' : 'ordini'} su {selected.confirmed.length}:
-                    la puntualita' qui sopra e' misurata sulle tranche concordate, non sul saldo pieno.
-                  </div>
-                )}
-
-                {selected.payer.unverified > 0 && (
-                  <div style={{ fontSize:11, color:MUTED, letterSpacing:1, lineHeight:1.6, marginBottom:16, opacity:0.8 }}>
-                    {selected.payer.unverified} {selected.payer.unverified === 1 ? 'incasso e\' registrato' : 'incassi sono registrati'} ma
-                    con la data di scadenza al posto di quella di pagamento, ereditata dall'archivio precedente:
-                    {selected.payer.unverified === 1 ? ' non concorre' : ' non concorrono'} al profilo finche\' non si conosce il giorno reale.
-                  </div>
-                )}
-
-              </div>
-
-              {/* Revenue stats */}
-              <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(140px, 1fr))', gap:12, marginBottom:20 }}>
-                {[
-                  { l:'Fatturato',     v: selected.total    > 0 ? `€ ${selected.total.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}` : '—', color:CREAM },
-                  { l:'Istituzionale', v: selected.totalIst > 0 ? `€ ${selected.totalIst.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—', color:CREAM },
-                  { l:'Soci / Shop',   v: selected.totalSoci > 0 ? `€ ${selected.totalSoci.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—', color:MUTED },
-                  { l:'Pezzi',         v: selected.pieces || 0, color:CREAM },
-                  { l:'Campioni',      v: selected.sampleInv > 0 ? euro(selected.sampleInv) : '—', color: selected.sampleInv > 0 ? CLAY : MUTED },
-                ].map(item => (
-                  <div key={item.l} style={{ background:SURFACE_2, border:`1px solid ${BORDER}`, borderRadius:8, padding:'14px 16px' }}>
-                    <div style={{ fontSize:11, letterSpacing:2, color:MUTED, marginBottom:6 }}>{item.l}</div>
-                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:item.color }}>{item.v}</div>
-                  </div>
-                ))}
-              </div>
+              </Section>
 
               {/* Ordini da collegare */}
               {selected.unlinkable.length > 0 && (
-                <div style={{ ...s.card, marginBottom:20, borderColor:ALERT_LINE }}>
-                  <div style={{ ...s.cardTitle, color:CLAY_TEXT }}>
-                    Ordini da Collegare ({selected.unlinkable.length})
-                  </div>
-                  <div style={{ fontSize:12, color:MUTED, marginBottom:12 }}>
-                    Questi ordini hanno il nome corrispondente ma non sono ancora collegati via <code style={{color:MUTED}}>client_id</code>.
-                  </div>
-                  <table style={s.table}>
-                    <thead>
-                      <tr>{['Codice','Data','Stato','Totale',''].map(h => <th key={h} style={s.th}>{h}</th>)}</tr>
-                    </thead>
-                    <tbody>
-                      {selected.unlinkable.map(o => {
-                        const { total:tot } = paymentSummary(o)
-                        return (
-                          <tr key={o.id}>
-                            <td style={{ whiteSpace: 'nowrap', ...s.td, fontSize:11, color:MUTED }}>{o.id}</td>
-                            <td style={{ ...s.td, fontSize:12 }}>{o.date}</td>
-                            <td style={s.td}><span style={badgeStyle(o.status)}>{statusLabel(o.status)}</span></td>
-                            <td style={{ ...s.td, fontFamily:"'Cormorant Garamond',serif", fontSize:16, color:CREAM }}>
-                              {tot.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})} €
-                            </td>
-                            <td style={s.td}>
-                              <button
-                                style={{ padding:'4px 14px', borderRadius:3, border:'none', cursor: linking ? 'wait' : 'pointer', fontSize:11, letterSpacing:1.5, background:'transparent', border:`1px solid ${LINE_STRONG}`, color:CREAM }}
-                                disabled={linking}
-                                onClick={() => handleLinkOne(o.id)}>
-                                {linking ? '…' : 'Collega'}
-                              </button>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                  {selected.unlinkable.length > 1 && (
-                    <button
-                      style={{ ...btnStyle(false), marginTop:12, fontSize:11, border:`1px solid ${CLAY}`, color:CLAY_TEXT }}
-                      disabled={linking}
-                      onClick={handleLinkAll}>
+                <Section title="Ordini da collegare" count={selected.unlinkable.length}
+                  hint={<>Questi ordini hanno il nome corrispondente ma non sono ancora collegati via <code style={{ color:MUTED }}>client_id</code>.</>}
+                  action={selected.unlinkable.length > 1 && (
+                    <button style={{ ...smallBtn, color:ALERT }} disabled={linking} onClick={handleLinkAll}>
                       {linking ? 'Collegamento…' : `Collega tutti (${selected.unlinkable.length})`}
                     </button>
-                  )}
-                </div>
-              )}
-
-              {/* Attivo sul cliente: schede Production Sheet e progetti
-                  Kit Builder collegati, con il link alla loro app. */}
-              {selected.id && (
-                <ClientWorkspace clientId={selected.id}
-                  prospectIds={prospects.filter(p => p.client_id === selected.id).map(p => p.id)}
-                  orders={selected.allOrders}/>
-              )}
-
-              {/* Campionature */}
-              <div style={{ marginBottom:20 }}>
-                <SampleTimeline
-                  shipments={selected.samples}
-                  onNew={onNewSample ? () => { const client = selected; closeModal(); onNewSample(shipmentFromClient(client)) } : undefined}
-                  emptyText="Nessun campione inviato a questo cliente"/>
-              </div>
-
-              {/* Attività — lo storico pre-vendita registrato quando questo
-                  club era ancora un prospect, se il collegamento esiste. */}
-              {linkedActs.length > 0 && (
-                <div style={{ marginBottom:20 }}>
-                  {/* Compressa di default: lo storico pre-vendita può essere
-                      lungo e qui serve solo come contesto. */}
-                  <button onClick={() => setActsOpen(o => !o)}
-                    style={{ display:'flex', alignItems:'center', gap:10, width:'100%', background:'none', border:'none', padding:0, cursor:'pointer', textAlign:'left', fontFamily:'inherit' }}>
-                    <div style={{ ...s.cardTitle, marginBottom:0 }}>Attività</div>
-                    <span style={{ fontSize:11, color:MUTED, letterSpacing:1 }}>{linkedActs.length}</span>
-                    <span style={{ marginLeft:'auto', fontSize:11, color:MUTED, letterSpacing:1 }}>{actsOpen ? 'Comprimi ▴' : 'Mostra tutte ▾'}</span>
-                  </button>
-                  {!actsOpen && (
-                    <div style={{ display:'flex', alignItems:'center', gap:7, marginTop:8, fontSize:11, color:MUTED, minWidth:0 }}>
-                      <span style={{ color:MUTED, display:'inline-flex' }}><ActIcon type={linkedActs[0].type} size={12}/></span>
-                      <span style={{ whiteSpace:'nowrap' }}>Ultima: {activityLabel(linkedActs[0])} · {fmtDay(actDay(linkedActs[0]))}</span>
-                      {linkedActs[0].outcome && <OutcomeBadge outcome={linkedActs[0].outcome}/>}
-                    </div>
-                  )}
-                  {actsOpen && (
-                  <div style={{ display:'flex', flexDirection:'column', gap:8, marginTop:10 }}>
-                    {linkedActs.map(act => (
-                      <div key={act.id} style={{ padding:'10px 14px', background:SURFACE_2, borderRadius:6, borderLeft:`3px solid ${LINE_STRONG}` }}>
-                        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10 }}>
-                          <span style={{ fontSize:11, color:MUTED, letterSpacing:1, display:'inline-flex', alignItems:'center', gap:7 }}>
-                            <ActIcon type={act.type}/>{activityLabel(act)}
-                            {act.outcome && <OutcomeBadge outcome={act.outcome}/>}
-                          </span>
-                          <span style={{ fontSize:11, color:MUTED }}>{fmtDay(actDay(act))}</span>
-                        </div>
-                        {act.content && <div style={{ fontSize:12, color:CREAM, marginTop:6, lineHeight:1.6 }}>{act.content}</div>}
-                      </div>
-                    ))}
+                  )}>
+                  <div style={{ overflowX:'auto', border:`1px solid ${ALERT_LINE}`, borderRadius:14, background:SURFACE }}>
+                    <table style={s.table}>
+                      <thead>
+                        <tr>{['Codice','Data','Stato','Totale',''].map((h, i) => <th key={i} style={{ ...th, textAlign: h === 'Totale' ? 'right' : 'left' }}>{h}</th>)}</tr>
+                      </thead>
+                      <tbody>
+                        {selected.unlinkable.map(o => {
+                          const { total:tot } = paymentSummary(o)
+                          return (
+                            <tr key={o.id}>
+                              <td style={{ ...td, whiteSpace:'nowrap', fontSize:13, color:MUTED }}>{o.id}</td>
+                              <td style={{ ...td, fontSize:13, color:MUTED }}>{o.date}</td>
+                              <td style={td}><span style={badgeStyle(o.status)}>{statusLabel(o.status)}</span></td>
+                              <td style={{ ...td, textAlign:'right', fontSize:14, fontWeight:500, color:CREAM, whiteSpace:'nowrap' }}>{formatEuro(tot)}</td>
+                              <td style={{ ...td, textAlign:'right' }}>
+                                <button style={{ ...smallBtn, cursor: linking ? 'wait' : 'pointer' }} disabled={linking} onClick={() => handleLinkOne(o.id)}>
+                                  {linking ? '…' : 'Collega'}
+                                </button>
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
                   </div>
-                  )}
-                </div>
+                </Section>
               )}
 
               {/* Storico Commerciale — tutti gli ordini/preventivi collegati,
                   qualunque sia lo stato (attivo, perso, in standby, confermato),
                   in un'unica vista invece di due tabelle separate. */}
               {selected.allOrders.length > 0 && (
-                <div style={{ marginBottom:20 }}>
-                  <div style={s.cardTitle}>Storico Commerciale</div>
+                <Section title="Storico commerciale" count={selected.allOrders.length}>
                   <CommercialHistory orders={selected.allOrders}
                     onOpen={onOpenOrder ? (o) => { closeModal(); onOpenOrder(o) } : (o) => { setEditOrder(o); setView('new'); closeModal() }}/>
-                </div>
+                </Section>
               )}
 
+              {/* Campionature */}
+              <section>
+                <SampleTimeline
+                  shipments={selected.samples}
+                  onNew={newSample}
+                  emptyText="Nessun campione inviato a questo cliente"/>
+              </section>
+
+              {/* Attività — lo storico pre-vendita registrato quando questo
+                  club era ancora un prospect, se il collegamento esiste.
+                  Compressa di default: serve solo come contesto. */}
+              {linkedActs.length > 0 && (
+                <Section title="Attività" count={linkedActs.length}
+                  action={<button onClick={() => setActsOpen(o => !o)} style={{ background:'none', border:0, padding:0, cursor:'pointer', fontFamily:SANS, fontSize:13, color:BRASS }}>{actsOpen ? 'Comprimi ▴' : 'Mostra tutte ▾'}</button>}>
+                  {!actsOpen && (
+                    <div style={{ display:'flex', alignItems:'center', gap:8, fontSize:13, color:MUTED, minWidth:0 }}>
+                      <span style={{ display:'inline-flex' }}><ActIcon type={linkedActs[0].type} size={13}/></span>
+                      <span style={{ whiteSpace:'nowrap' }}>Ultima: {activityLabel(linkedActs[0])} · {fmtDay(actDay(linkedActs[0]))}</span>
+                      {linkedActs[0].outcome && <OutcomeBadge outcome={linkedActs[0].outcome}/>}
+                    </div>
+                  )}
+                  {actsOpen && (
+                    <div style={{ borderTop:`1px solid ${LINE_SOFT}` }}>
+                      {linkedActs.map(act => (
+                        <div key={act.id} style={{ padding:'14px 4px', borderBottom:`1px solid ${LINE_SOFT}` }}>
+                          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10 }}>
+                            <span style={{ fontSize:13, color:MUTED, display:'inline-flex', alignItems:'center', gap:8 }}>
+                              <ActIcon type={act.type}/>{activityLabel(act)}
+                              {act.outcome && <OutcomeBadge outcome={act.outcome}/>}
+                            </span>
+                            <span style={{ fontSize:12.5, color:FAINT, fontVariantNumeric:NUMS }}>{fmtDay(actDay(act))}</span>
+                          </div>
+                          {act.content && <div style={{ fontSize:14, color:CREAM, marginTop:6, lineHeight:1.6 }}>{act.content}</div>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Section>
+              )}
+
+              {/* Attivo sul cliente: schede Production Sheet e progetti
+                  Kit Builder collegati, con il link alla loro app. */}
+              {selected.id && (
+                <section style={{ paddingTop:28, borderTop:`1px solid ${LINE}` }}>
+                  <ClientWorkspace clientId={selected.id}
+                    prospectIds={prospects.filter(p => p.client_id === selected.id).map(p => p.id)}
+                    orders={selected.allOrders}/>
+                </section>
+              )}
             </div>
+
+            {/* ── Colonna laterale: pagamenti e numeri ── */}
+            <aside style={{ flex:'1 1 300px', minWidth:0, display:'flex', flexDirection:'column', gap:20 }}>
+              <div style={asideCard}>
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:12, flexWrap:'wrap', marginBottom:18 }}>
+                  <div style={asideLabel}>Rating pagamenti</div>
+                  <PayerBadge payer={p}/>
+                </div>
+                {[
+                  { l:'Ritardo tipico',
+                    v: payerDays(p) || '—',
+                    c: p.typical === null ? FAINT : p.typical > 0 ? ALERT : SUCCESS,
+                    sub: p.count > 0 ? `su ${p.count} ${p.count === 1 ? 'incasso' : 'incassi'}` : `servono ${MIN_INCASSI_PER_GIUDIZIO} incassi` },
+                  { l:'Ritardo peggiore',
+                    v: p.worst === null ? '—' : p.worst > 0 ? `+${p.worst} gg` : '0 gg',
+                    c: p.worst > 0 ? ALERT : FAINT },
+                  { l:'Scaduto oggi',
+                    v: p.hasOverdue ? formatEuro(p.openAmount) : '—',
+                    c: p.hasOverdue ? ALERT : FAINT,
+                    sub: p.hasOverdue ? `da ${p.openDays}gg` : null, subC: ALERT },
+                ].map(r => (
+                  <div key={r.l} style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', gap:12, padding:'10px 0', borderTop:`1px solid ${LINE_SOFT}` }}>
+                    <span style={{ fontSize:13, color:MUTED }}>{r.l}</span>
+                    <span style={{ textAlign:'right', fontVariantNumeric:NUMS }}>
+                      <span style={{ fontSize:14, fontWeight:500, color:r.c }}>{r.v}</span>
+                      {r.sub && <span style={{ display:'block', fontSize:12, color:r.subC || FAINT, marginTop:2 }}>{r.sub}</span>}
+                    </span>
+                  </div>
+                ))}
+
+                {p.suspect > 0 && (
+                  <div style={{ ...note, color:ALERT }}>
+                    {p.suspect} {p.suspect === 1 ? 'rata ha' : 'rate hanno'} una scadenza
+                    incoerente con la data dell'ordine — quasi sempre un anno digitato male:
+                    {p.suspect === 1 ? ' resta fuori' : ' restano fuori'} dal calcolo finche' non
+                    {p.suspect === 1 ? ' viene corretta' : ' vengono corrette'} dal pannello pagamenti.
+                  </div>
+                )}
+                {selected.installmentOrders > 0 && (
+                  <div style={{ ...note, color:ALERT }}>
+                    Dilazione concessa su {selected.installmentOrders} {selected.installmentOrders === 1 ? 'ordine' : 'ordini'} su {selected.confirmed.length}:
+                    la puntualita' qui sopra e' misurata sulle tranche concordate, non sul saldo pieno.
+                  </div>
+                )}
+                {p.unverified > 0 && (
+                  <div style={{ ...note, color:FAINT }}>
+                    {p.unverified} {p.unverified === 1 ? 'incasso e\' registrato' : 'incassi sono registrati'} ma
+                    con la data di scadenza al posto di quella di pagamento, ereditata dall'archivio precedente:
+                    {p.unverified === 1 ? ' non concorre' : ' non concorrono'} al profilo finche\' non si conosce il giorno reale.
+                  </div>
+                )}
+              </div>
+
+              <div style={asideCard}>
+                <div style={{ ...asideLabel, marginBottom:10 }}>Numeri</div>
+                {[
+                  { l:'Fatturato',     v: selected.total    > 0 ? formatEuro(selected.total) : '—', c:CREAM },
+                  { l:'Istituzionale', v: selected.totalIst > 0 ? eur0(selected.totalIst) : '—', c:CREAM },
+                  { l:'Soci / Shop',   v: selected.totalSoci > 0 ? eur0(selected.totalSoci) : '—', c:MUTED },
+                  { l:'Pezzi',         v: selected.pieces || 0, c:CREAM },
+                  { l:'Campioni',      v: selected.sampleInv > 0 ? euro(selected.sampleInv) : '—', c: selected.sampleInv > 0 ? ALERT : FAINT },
+                ].map((r, i) => (
+                  <div key={r.l} style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', gap:12, padding:'10px 0', borderTop: i ? `1px solid ${LINE_SOFT}` : 'none' }}>
+                    <span style={{ fontSize:13, color:MUTED }}>{r.l}</span>
+                    <span style={{ fontSize:14, fontWeight:500, color:r.c, fontVariantNumeric:NUMS, whiteSpace:'nowrap' }}>{r.v}</span>
+                  </div>
+                ))}
+              </div>
+            </aside>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* ── Nuovo cliente modal ───────────────────────────────────── */}
       {newForm && (
         <div style={{ position:'fixed', top:0, left:0, right:0, bottom:0, background:OVERLAY, zIndex:500, display:'flex', alignItems:'center', justifyContent:'center', padding:'40px 20px' }}
           onClick={() => setNewForm(null)}>
-          <div style={{ background:RAISED, border:`1px solid ${BORDER}`, borderRadius:14, width:'100%', maxWidth:520, padding:32 }}
+          <div role="dialog" aria-label="Nuovo cliente" style={{ background:SURFACE, border:`1px solid ${LINE_STRONG}`, borderRadius:16, width:'100%', maxWidth:560, padding:32, maxHeight:'100%', overflowY:'auto', boxSizing:'border-box' }}
             onClick={e => e.stopPropagation()}>
-            <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:22, color:CREAM, letterSpacing:2, marginBottom:20 }}>Nuovo Cliente</div>
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginBottom:16 }}>
+            <div style={{ fontFamily:SERIF, fontSize:28, fontWeight:500, color:CREAM, marginBottom:22 }}>Nuovo Cliente</div>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14, marginBottom:20 }}>
               <div style={{ gridColumn:'span 2' }}>
                 <label style={s.label}>Nome / Ragione Sociale *</label>
                 <input style={inp} value={newForm.name} autoFocus
@@ -930,11 +878,11 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                 <input style={inp} value={newForm.country} onChange={e => setNewForm(f => ({ ...f, country:e.target.value }))}/>
               </div>
             </div>
-            <div style={{ display:'flex', gap:8 }}>
-              <button style={{ ...btnGoldStyle, padding:'8px 24px' }} onClick={handleCreateNew} disabled={newSaving || !newForm.name.trim()}>
+            <div style={{ display:'flex', gap:8, justifyContent:'flex-end' }}>
+              <button style={btnStyle(false)} onClick={() => setNewForm(null)}>Annulla</button>
+              <button style={btnStyle(true)} onClick={handleCreateNew} disabled={newSaving || !newForm.name.trim()}>
                 {newSaving ? 'Salvataggio…' : 'Crea Cliente'}
               </button>
-              <button style={{ ...btnStyle(false), padding:'8px 20px' }} onClick={() => setNewForm(null)}>Annulla</button>
             </div>
           </div>
         </div>
