@@ -6,6 +6,7 @@ import { orderTotal, parseDate, isConfirmed } from '../utils/helpers.js'
 import { ordersOfClient, normalizeName } from '../lib/clientStats.js'
 import ClientWorkspace from '../components/ClientWorkspace.jsx'
 import { MobileClientIssues } from '../components/ClientIssues.jsx'
+import ClientInsights from '../components/ClientInsights.jsx'
 
 function fmt(n) {
   return '€' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
@@ -186,6 +187,14 @@ function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder })
       {client.id && (
         <MobileClientIssues Section={Section} clientId={client.id} clientName={client.name} orders={clientOrders}
           addStyle={{ ...ghostBtn, minHeight: 44 }}/>
+      )}
+
+      {clientOrders.some(isConfirmed) && (
+        <Section title="Andamento">
+          <div style={{ padding: '14px 0' }}>
+            <ClientInsights orders={clientOrders} size="phone" label={{ fontSize: 13, color: FAINT }}/>
+          </div>
+        </Section>
       )}
 
       {client.id && (
