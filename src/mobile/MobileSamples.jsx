@@ -1,8 +1,9 @@
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, CATEGORIES, WHITE, CLAY_TEXT, GREEN_TEXT, SURFACE_2, RAISED, BRASS, ALERT_LINE, INK, ALERT, FAINT, LINE_STRONG, SANS } from '../tokens.js'
+import { MUTED, CREAM, CATEGORIES, SURFACE, RAISED, BRASS, ALERT, SUCCESS, STEEL, FAINT, LINE, LINE_SOFT, LINE_STRONG, SANS, SERIF, NUMS } from '../tokens.js'
+import { fieldStyle, fieldLabel, primaryBtn, ghostBtn, dangerBtn, Segment, SearchField, ListMeta, emptyText, listStyle, nameStyle, metaStyle, labelCaps, Dot } from './ui.jsx'
 import {
-  PURPOSES, PURPOSE_LABELS, alwaysReturned, OUTCOMES, OUTCOME_LABELS, OUTCOME_CFG,
+  PURPOSES, PURPOSE_LABELS, alwaysReturned, OUTCOMES, OUTCOME_LABELS,
   fmtDate, euro, todayISO, addDaysISO, samplePieces, sampleCostValue,
   sampleStats, recipientLabel, needsFollowUp, returnOverdue, returnPending,
   itemCostValue, itemOutcome, isGift, foreignCountryLabel,
@@ -12,13 +13,31 @@ import { buildSamplePdf, samplePdfName, documentLanguage } from '../utils/pdfSam
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import DatePicker from '../components/DatePicker.jsx'
 
-const inputStyle = {
-  width: '100%', background: SURFACE_2, border: `1px solid ${BORDER}`,
-  borderRadius: 8, padding: '12px 14px', color: CREAM, fontSize: 17,
-  outline: 'none', fontFamily: "'Inter', sans-serif", colorScheme: 'dark',
+const inputStyle = fieldStyle(false)
+const labelStyle = fieldLabel
+const cardStyle  = { background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 14, padding: 16 }
+
+// Pallino dell'esito, come i badge di SampleTimeline.
+const OUTCOME_DOT = { in_attesa: FAINT, positivo: SUCCESS, negativo: ALERT, preventivo: STEEL, ordine: BRASS }
+
+// Interruttore come nel modale desktop; tutta la riga e' toccabile (48px).
+function SwitchRow({ on, onClick, disabled, label, children, style }) {
+  return (
+    <button type="button" role="switch" aria-checked={!!on} aria-label={label} onClick={onClick} disabled={disabled}
+      style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 48, padding: 0, textAlign: 'left',
+        background: 'none', border: 'none', color: CREAM, fontFamily: SANS, cursor: disabled ? 'not-allowed' : 'pointer',
+        WebkitTapHighlightColor: 'transparent', ...style }}>
+      <span style={{ width: 40, height: 22, borderRadius: 11, position: 'relative', flexShrink: 0,
+        opacity: disabled ? 0.6 : 1, background: on ? BRASS : RAISED, transition: 'background 0.2s' }}>
+        <span style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
+      </span>
+      <span style={{ minWidth: 0 }}>{children}</span>
+    </button>
+  )
 }
-const labelStyle = { fontSize: 13, color: MUTED, marginBottom: 6, display: 'block' }
-const cardStyle  = { background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 16 }
+
+const checkLabel = { display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, fontSize: 15 }
+const iconBtn = { background: 'none', border: 'none', width: 44, height: 44, fontSize: 24, cursor: 'pointer', lineHeight: 1, WebkitTapHighlightColor: 'transparent' }
 
 const EMPTY_ITEM = () => ({
   sp: '', description: '', category: '', color: '', size: '', quantity: 1,
@@ -149,13 +168,12 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
   // ── Form a schermo intero ──────────────────────────────────────
   if (form) {
     return (
-      <div style={{ padding: '20px 16px 40px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: CREAM, letterSpacing: 1 }}>
+      <div style={{ padding: '8px 16px 40px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+          <h2 style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: 26, color: CREAM }}>
             {form.id ? 'Modifica invio' : 'Nuovo invio'}
-          </div>
-          <button onClick={() => setForm(null)}
-            style={{ background: 'none', border: 'none', color: MUTED, fontSize: 26, cursor: 'pointer', lineHeight: 1 }}>×</button>
+          </h2>
+          <button onClick={() => setForm(null)} aria-label="Chiudi" style={{ ...iconBtn, color: MUTED, marginRight: -10 }}>×</button>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -198,34 +216,24 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
             </select>
           </div>
 
-          <div style={cardStyle}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, paddingBottom: 14, borderBottom: `1px solid ${BORDER}` }}>
-              <div onClick={toggleGift}
-                style={{ width: 44, height: 24, borderRadius: 12, position: 'relative', flexShrink: 0, cursor: 'pointer',
-                  background: isOmaggio ? BRASS : RAISED }}>
-                <div style={{ position: 'absolute', top: 3, left: isOmaggio ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
+          <div style={{ ...cardStyle, padding: '4px 16px 8px' }}>
+            <SwitchRow on={isOmaggio} onClick={toggleGift} label="Regalati al cliente"
+              style={{ paddingBottom: 4, borderBottom: `1px solid ${LINE_SOFT}`, minHeight: 60 }}>
+              <div style={{ fontSize: 16, color: isOmaggio ? CREAM : MUTED }}>
+                {isOmaggio ? 'Regalati al cliente' : 'Non regalati'}
               </div>
-              <div>
-                <div style={{ fontSize: 16, color: isOmaggio ? CLAY : MUTED }}>
-                  {isOmaggio ? 'Regalati al cliente' : 'Non regalati'}
-                </div>
-                <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>
-                  La merce resta al destinatario
-                </div>
+              <div style={{ fontSize: 13, color: FAINT, marginTop: 2 }}>
+                La merce resta al destinatario
               </div>
-            </div>
+            </SwitchRow>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, opacity: isOmaggio ? 0.4 : 1 }}>
-              <div onClick={() => { if (!forcedRet && !isOmaggio) set('return_required', !form.return_required) }}
-                style={{ width: 44, height: 24, borderRadius: 12, position: 'relative', flexShrink: 0,
-                  cursor: forcedRet ? 'not-allowed' : 'pointer', opacity: forcedRet ? 0.6 : 1,
-                  background: mustReturn ? GREEN : RAISED }}>
-                <div style={{ position: 'absolute', top: 3, left: mustReturn ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
-              </div>
-              <span style={{ fontSize: 16, color: mustReturn ? GREEN : MUTED }}>
+            <SwitchRow on={mustReturn} disabled={forcedRet || isOmaggio} label="Da restituire"
+              onClick={() => { if (!forcedRet && !isOmaggio) set('return_required', !form.return_required) }}
+              style={{ opacity: isOmaggio ? 0.4 : 1, minHeight: 56 }}>
+              <span style={{ fontSize: 16, color: mustReturn ? CREAM : MUTED }}>
                 {mustReturn ? 'Da restituire' : 'A fondo perduto'}
               </span>
-            </div>
+            </SwitchRow>
             {mustReturn && (
               <div style={{ marginTop: 12 }}>
                 <label style={labelStyle}>Rientro previsto</label>
@@ -237,23 +245,25 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
           {/* Articoli, ciascuno con il proprio esito */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <span style={labelStyle}>Campioni inviati</span>
+              <span style={{ ...labelStyle, marginBottom: 0 }}>Campioni inviati</span>
               <button onClick={() => setForm(f => ({ ...f, items: [...f.items, EMPTY_ITEM()] }))}
-                style={{ background: 'transparent', border: `1px solid ${LINE_STRONG}`, borderRadius: 6, color: CREAM, fontSize: 13, letterSpacing: 1, padding: '5px 12px', cursor: 'pointer' }}>
+                style={{ ...ghostBtn, minHeight: 44, fontSize: 14 }}>
                 + Riga
               </button>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {form.items.map((it, i) => {
-                const outCfg = OUTCOME_CFG[it.outcome || 'in_attesa']
                 return (
-                <div key={i} style={{ ...cardStyle, borderLeft: `3px solid ${outCfg.color}` }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                    <span style={{ fontSize: 13, letterSpacing: 1.5, color: FAINT }}>ARTICOLO {i + 1}</span>
+                <div key={i} style={cardStyle}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10, minHeight: 44 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                      <span style={labelCaps}>Articolo {i + 1}</span>
+                      <OutcomeBadge outcome={it.outcome || 'in_attesa'}/>
+                    </span>
                     {form.items.length > 1 && (
                       <button onClick={() => setForm(f => ({ ...f, items: f.items.filter((_, idx) => idx !== i) }))}
-                        style={{ background: 'none', border: 'none', color: CLAY_TEXT, fontSize: 22, cursor: 'pointer', lineHeight: 1 }}>×</button>
+                        aria-label={`Rimuovi articolo ${i + 1}`} style={{ ...iconBtn, color: ALERT, marginRight: -10 }}>×</button>
                     )}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -271,13 +281,13 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                     </div>
                     <input style={inputStyle} type="number" step="0.01" placeholder="Prezzo al club €" value={it.unit_price} onChange={e => setItem(i, 'unit_price', e.target.value)}/>
                     {mustReturn && (
-                      <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, color: it.returned ? GREEN : MUTED }}>
-                        <input type="checkbox" checked={!!it.returned} onChange={e => setItem(i, 'returned', e.target.checked)} style={{ accentColor: GREEN }}/>
+                      <label style={{ ...checkLabel, color: it.returned ? SUCCESS : MUTED }}>
+                        <input type="checkbox" checked={!!it.returned} onChange={e => setItem(i, 'returned', e.target.checked)} style={{ accentColor: SUCCESS, width: 20, height: 20 }}/>
                         Rientrato
                       </label>
                     )}
 
-                    <div style={{ paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
+                    <div style={{ paddingTop: 12, borderTop: `1px solid ${LINE_SOFT}` }}>
                       <label style={labelStyle}>Esito articolo</label>
                       <select style={inputStyle} value={it.outcome || 'in_attesa'} onChange={e => setItemOutcome(i, e.target.value)}>
                         {OUTCOMES.map(o => <option key={o} value={o}>{OUTCOME_LABELS[o]}</option>)}
@@ -286,10 +296,10 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                         <>
                           <input style={{ ...inputStyle, marginTop: 8 }} placeholder="Nota sul feedback…"
                             value={it.outcome_note || ''} onChange={e => setItem(i, 'outcome_note', e.target.value)}/>
-                          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 15, color: it.revision_requested ? ALERT : MUTED }}>
+                          <label style={{ ...checkLabel, marginTop: 6, color: it.revision_requested ? CREAM : MUTED }}>
                             <input type="checkbox" checked={!!it.revision_requested}
                               onChange={e => setItem(i, 'revision_requested', e.target.checked)}
-                              style={{ accentColor: BRASS }}/>
+                              style={{ accentColor: BRASS, width: 20, height: 20 }}/>
                             Richiede modifiche prima di riproporlo
                           </label>
                         </>
@@ -301,7 +311,7 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 10, fontSize: 15, color: MUTED }}>
-              <span>Costo: <span style={{ color: CREAM }}>{euro(form.items.reduce((v, it) => v + itemCostValue(it), 0), 2)}</span></span>
+              <span>Costo: <span style={{ color: CREAM, fontVariantNumeric: NUMS }}>{euro(form.items.reduce((v, it) => v + itemCostValue(it), 0), 2)}</span></span>
             </div>
           </div>
 
@@ -327,10 +337,7 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
           </div>
 
           <button onClick={handleSave} disabled={saving || !canSave}
-            style={{ width: '100%', padding: '15px', borderRadius: 8, border: 'none', marginTop: 4,
-              background: canSave ? BRASS : SURFACE_2,
-              color: canSave ? INK : MUTED, fontSize: 15,
-              fontWeight: 600, cursor: canSave ? 'pointer' : 'not-allowed', fontFamily: "'Inter', sans-serif" }}>
+            style={{ ...primaryBtn(!canSave), width: '100%', marginTop: 4, cursor: canSave ? 'pointer' : 'not-allowed' }}>
             {saving ? 'Salvataggio…' : 'Salva invio'}
           </button>
         </div>
@@ -339,69 +346,50 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
   }
 
   // ── Elenco ─────────────────────────────────────────────────────
+  const outcomeBtn = (o, active) => ({
+    minHeight: 44, padding: '0 12px', borderRadius: 10, cursor: 'pointer', fontSize: 14, fontWeight: 500,
+    fontFamily: SANS, display: 'inline-flex', alignItems: 'center', gap: 7,
+    border: `1px solid ${active ? LINE_STRONG : LINE}`, background: active ? RAISED : 'transparent',
+    color: active ? CREAM : MUTED, WebkitTapHighlightColor: 'transparent',
+  })
+
   return (
-    <div style={{ padding: '20px 16px 30px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div>
-          {/* Il titolo "Campionature" e' nella testata dell'app. */}
-          <div style={{ fontSize: 13, letterSpacing: 1.5, color: FAINT, textTransform: 'uppercase' }}>
-            {stats.count} invii · {euro(stats.invested)}
-          </div>
-        </div>
-        <button onClick={() => setForm(emptyForm())}
-          style={{ background: 'transparent', border: `1px solid ${LINE_STRONG}`, borderRadius: 8, color: CREAM,
-            fontSize: 13, letterSpacing: 1.5, padding: '9px 14px', minHeight: 44, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>
-          + Invio
-        </button>
-      </div>
+    <div style={{ padding: '0 16px 30px' }}>
+      {/* Il titolo "Campionature" e' nella testata dell'app. */}
+      <ListMeta action={<button onClick={() => setForm(emptyForm())} style={{ ...ghostBtn, minHeight: 44 }}>+ Invio</button>}>
+        {stats.count} invii · {euro(stats.invested)}
+      </ListMeta>
 
-      <input style={{ ...inputStyle, marginBottom: 12 }} placeholder="Cerca cliente o articolo…"
-        value={search} onChange={e => setSearch(e.target.value)}/>
+      <SearchField value={search} onChange={setSearch} placeholder="Cerca cliente o articolo…" label="Cerca campionature"/>
 
-      <div style={{ display: 'flex', gap: 6, marginBottom: 16, overflowX: 'auto', paddingBottom: 4 }}>
-        {FILTERS.map(f => (
-          <button key={f.k} onClick={() => setFilter(f.k)}
-            style={{ padding: '7px 14px', minHeight: 44, borderRadius: 22, whiteSpace: 'nowrap', flexShrink: 0, cursor: 'pointer',
-              fontSize: 15, letterSpacing: 1, fontFamily: "'Inter', sans-serif",
-              border: `1px solid ${filter === f.k ? GOLD : BORDER}`,
-              background: filter === f.k ? RAISED : 'transparent',
-              color: filter === f.k ? CREAM : MUTED }}>
-            {f.label}
-          </button>
-        ))}
+      <div style={{ marginTop: 12 }}>
+        <Segment label="Filtra campionature" value={filter} onChange={setFilter}
+          items={FILTERS.map(f => ({ key: f.k, label: f.label }))}/>
       </div>
 
       {filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '50px 0', color: MUTED }}>
-          <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15 }}>
-            {list.length === 0 ? 'Nessuna campionatura' : 'Nessun risultato'}
-          </div>
-        </div>
+        <div style={emptyText}>{list.length === 0 ? 'Nessuna campionatura' : 'Nessun risultato'}</div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ ...listStyle, marginTop: 16 }}>
           {filtered.map(sh => {
             const open     = openId === sh.id
             const overdue  = returnOverdue(sh)
             const followUp = needsFollowUp(sh)
             return (
-              <div key={sh.id} style={{ ...cardStyle, borderLeft: `3px solid ${GOLD}`, padding: 0, overflow: 'hidden' }}>
-                <div onClick={() => setOpenId(open ? null : sh.id)} style={{ padding: 16, cursor: 'pointer' }}>
+              <div key={sh.id} style={{ borderBottom: `1px solid ${LINE_SOFT}` }}>
+                <div role="button" tabIndex={0} aria-expanded={open} onClick={() => setOpenId(open ? null : sh.id)}
+                  onKeyDown={e => { if (e.key === 'Enter') setOpenId(open ? null : sh.id) }}
+                  style={{ padding: '14px 0', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>
-                        {recipientLabel(sh, clients, prospects)}
-                      </div>
-                      <div style={{ fontSize: 16, color: MUTED, marginTop: 4 }}>
+                      <div style={nameStyle}>{recipientLabel(sh, clients, prospects)}</div>
+                      <div style={{ ...metaStyle, whiteSpace: 'normal' }}>
                         {fmtDate(sh.shipped_date)}{sh.delivery_date ? ` → ${fmtDate(sh.delivery_date)}` : ''} · {samplePieces(sh)} pz
-                        {foreignCountryLabel(sh, clients, prospects) && (
-                          <span style={{ color: MUTED }}> · {foreignCountryLabel(sh, clients, prospects)}</span>
-                        )}
+                        {foreignCountryLabel(sh, clients, prospects) && <> · {foreignCountryLabel(sh, clients, prospects)}</>}
                       </div>
                     </div>
-                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>
-                        {euro(sampleCostValue(sh), 2)}
-                      </div>
+                    <div style={{ fontSize: 15, fontWeight: 500, color: CREAM, flexShrink: 0, fontVariantNumeric: NUMS }}>
+                      {euro(sampleCostValue(sh), 2)}
                     </div>
                   </div>
 
@@ -412,15 +400,15 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                     {!overdue && followUp && <FollowUpBadge/>}
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
                     {(sh.items || []).map(it => {
                       const label = [it.sp, it.description, it.color, it.size, it.quantity > 1 ? `×${it.quantity}` : null]
                         .filter(Boolean).join(' ')
                       return (
                         <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                          <span style={{ fontSize: 16, color: MUTED }}>{label || '—'}</span>
+                          <span style={{ fontSize: 14, color: MUTED, minWidth: 0 }}>{label || '—'}</span>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
-                            {it.revision_requested && <span style={{ fontSize: 16, color: ALERT }} title="Richiede modifiche">✎</span>}
+                            {it.revision_requested && <span style={{ fontSize: 15, color: ALERT }} title="Richiede modifiche">✎</span>}
                             <OutcomeBadge outcome={itemOutcome(it)}/>
                           </div>
                         </div>
@@ -430,33 +418,27 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                 </div>
 
                 {open && (
-                  <div style={{ padding: '0 16px 16px', borderTop: `1px solid ${BORDER}`, paddingTop: 14 }}>
+                  <div style={{ padding: '14px 0 16px', borderTop: `1px solid ${LINE_SOFT}` }}>
                     {(sh.carrier || sh.tracking) && (
-                      <div style={{ fontSize: 16, color: MUTED, marginBottom: 10 }}>
+                      <div style={{ fontSize: 15, color: MUTED, marginBottom: 10 }}>
                         Spedito con {sh.carrier || '—'}{sh.tracking ? ` · ${sh.tracking}` : ''}
                       </div>
                     )}
-                    {sh.notes && <div style={{ fontSize: 16, color: CREAM, marginBottom: 12, lineHeight: 1.6 }}>{sh.notes}</div>}
+                    {sh.notes && <div style={{ fontSize: 15, color: CREAM, marginBottom: 12, lineHeight: 1.6 }}>{sh.notes}</div>}
 
-                    <div style={{ fontSize: 13, letterSpacing: 1.5, color: MUTED, marginBottom: 8 }}>ESITO PER ARTICOLO</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
+                    <div style={{ ...labelCaps, marginBottom: 8 }}>Esito per articolo</div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 16 }}>
                       {(sh.items || []).map(it => {
                         const label = [it.sp, it.description, it.color, it.size].filter(Boolean).join(' ')
                         return (
                           <div key={it.id}>
-                            <div style={{ fontSize: 16, color: CREAM, marginBottom: 5 }}>{label || '—'}</div>
-                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            <div style={{ fontSize: 15, color: CREAM, marginBottom: 6 }}>{label || '—'}</div>
+                            <div role="group" aria-label={`Esito ${label}`} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                               {OUTCOMES.map(o => {
-                                const c = OUTCOME_CFG[o]
                                 const active = itemOutcome(it) === o
                                 return (
-                                  <button key={o} onClick={() => onItemOutcome(it.id, o)}
-                                    style={{ padding: '6px 12px', borderRadius: 6, cursor: 'pointer', fontSize: 15, letterSpacing: 0.5,
-                                      fontFamily: "'Inter', sans-serif",
-                                      border: `1px solid ${active ? c.border : BORDER}`,
-                                      background: active ? c.bg : 'transparent',
-                                      color: active ? c.color : MUTED }}>
-                                    {OUTCOME_LABELS[o]}
+                                  <button key={o} aria-pressed={active} onClick={() => onItemOutcome(it.id, o)} style={outcomeBtn(o, active)}>
+                                    <Dot color={OUTCOME_DOT[o] || FAINT} size={6}/>{OUTCOME_LABELS[o]}
                                   </button>
                                 )
                               })}
@@ -471,33 +453,24 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                         const lang = documentLanguage(sh, clients, prospects)
                         const openPDF = (l) => buildSamplePdf(sh, clients, prospects, l)
                           .then(b => shareOrDownload(b, samplePdfName(sh, clients, prospects, l))).catch(e => { console.error('Bolla campioni:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })
-                        const btn = { padding: '11px', borderRadius: 8, cursor: 'pointer', fontSize: 15, letterSpacing: 1.5,
-                          background: 'transparent', border: `1px solid ${LINE_STRONG}`, color: CREAM, fontFamily: "'Inter', sans-serif" }
                         return (
                           <div style={{ display: 'flex', gap: 8, flex: '1 1 100%' }}>
-                            <button style={{ ...btn, flex: 1 }} onClick={() => openPDF(lang)}>Bolla Campioni</button>
-                            <button style={{ ...btn, flexShrink: 0, padding: '11px 16px' }}
-                              onClick={() => openPDF(lang === 'it' ? 'en' : 'it')}>
+                            <button style={{ ...ghostBtn, flex: 1 }} onClick={() => openPDF(lang)}>Bolla Campioni</button>
+                            <button style={{ ...ghostBtn, flexShrink: 0 }} onClick={() => openPDF(lang === 'it' ? 'en' : 'it')}>
                               {lang === 'it' ? 'EN' : 'IT'}
                             </button>
                           </div>
                         )
                       })()}
                       {returnPending(sh) && (
-                        <button onClick={() => onMarkReturned(sh.id, todayISO())}
-                          style={{ flex: 1, padding: '11px', borderRadius: 8, cursor: 'pointer', fontSize: 15, letterSpacing: 1.5,
-                            background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN_TEXT, fontFamily: "'Inter', sans-serif" }}>
+                        <button onClick={() => onMarkReturned(sh.id, todayISO())} style={{ ...ghostBtn, flex: 1, color: SUCCESS }}>
                           Segna rientrato
                         </button>
                       )}
-                      <button onClick={() => setForm(toEditForm(sh))}
-                        style={{ flex: 1, padding: '11px', borderRadius: 8, cursor: 'pointer', fontSize: 15, letterSpacing: 1.5,
-                          background: 'transparent', border: `1px solid ${LINE_STRONG}`, color: CREAM, fontFamily: "'Inter', sans-serif" }}>
+                      <button onClick={() => setForm(toEditForm(sh))} style={{ ...ghostBtn, flex: 1 }}>
                         Modifica
                       </button>
-                      <button onClick={() => handleDelete(sh)}
-                        style={{ padding: '11px 16px', borderRadius: 8, cursor: 'pointer', fontSize: 15, letterSpacing: 1.5,
-                          background: 'transparent', border: `1px solid ${ALERT_LINE}`, color: CLAY_TEXT, fontFamily: "'Inter', sans-serif" }}>
+                      <button onClick={() => handleDelete(sh)} style={dangerBtn}>
                         Elimina
                       </button>
                     </div>

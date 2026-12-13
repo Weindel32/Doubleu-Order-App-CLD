@@ -1,6 +1,6 @@
 import { askConfirm } from './ConfirmDialog.jsx'
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, SURFACE_2, RAISED, ALERT, SUCCESS_SOFT, SUCCESS_LINE, LINE_STRONG, LINE, LINE_SOFT, FAINT, BRASS } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, SURFACE_2, RAISED, ALERT, SUCCESS_SOFT, SUCCESS_LINE, LINE_STRONG, LINE, LINE_SOFT, FAINT, BRASS, INK, SANS } from '../tokens.js'
 import { s, btnStyle, chipStyle } from '../tokens.js'
 import ActIcon from './ActIcon.jsx'
 import DatePicker from './DatePicker.jsx'
@@ -80,20 +80,21 @@ function styles(mobile) {
       text: 14, meta: 12.5, section: 12,
     }
   }
+  // Telefono: campi 48px a 16px, bottoni 48px, tocchi da almeno 44px (DESIGN §8).
   const input = {
-    width:'100%', boxSizing:'border-box', background:SURFACE_2, border:`1px solid ${BORDER}`,
-    borderRadius:6, padding:'12px 14px', color:CREAM, fontSize:pfs(14), letterSpacing:0.3,
-    outline:'none', fontFamily:"'Inter', sans-serif", colorScheme:'dark',
+    width:'100%', boxSizing:'border-box', minHeight:48, background:SURFACE_2, border:`1px solid ${LINE}`,
+    borderRadius:10, padding:'12px 14px', color:CREAM, fontSize:pfs(14),
+    outline:'none', fontFamily:SANS, colorScheme:'dark',
   }
-  const btn = { flex:1, padding:'13px', borderRadius:6, fontSize:pfs(12), cursor:'pointer', fontFamily:"'Inter', sans-serif", WebkitTapHighlightColor:'transparent' }
+  const btn = { flex:1, minHeight:48, padding:'0 14px', borderRadius:10, fontSize:15, cursor:'pointer', fontFamily:SANS, WebkitTapHighlightColor:'transparent' }
   return {
-    label: { fontSize:pfs(11), color:MUTED, marginBottom:6, display:'block' },
+    label: { fontSize:13, fontWeight:500, color:MUTED, marginBottom:6, display:'block' },
     input,
     triggerStyle: input,
-    box: { background:SURFACE_2, border:`1px solid ${BORDER}`, borderRadius:10, padding:14, marginBottom:14 },
-    primary: { ...btn, flex:2, background:GOLD, border:'none', color:NAVY, fontWeight:600 },
-    ghost:   { ...btn, background:'transparent', border:`1px solid ${BORDER}`, color:MUTED },
-    small:   { background:RAISED, border:`1px solid ${LINE_STRONG}`, borderRadius:5, color:CREAM, fontSize:pfs(11), padding:'6px 10px', cursor:'pointer', fontFamily:"'Inter', sans-serif", WebkitTapHighlightColor:'transparent' },
+    box: { background:SURFACE_2, border:`1px solid ${LINE}`, borderRadius:14, padding:14, marginBottom:14 },
+    primary: { ...btn, flex:2, background:BRASS, border:'none', color:INK, fontWeight:600 },
+    ghost:   { ...btn, background:'transparent', border:`1px solid ${LINE_STRONG}`, color:CREAM, fontWeight:500 },
+    small:   { minHeight:44, background:'transparent', border:`1px solid ${LINE_STRONG}`, borderRadius:10, color:CREAM, fontSize:14, fontWeight:500, padding:'0 12px', cursor:'pointer', fontFamily:SANS, WebkitTapHighlightColor:'transparent' },
     text: 13, meta: 12, section: 11,
   }
 }

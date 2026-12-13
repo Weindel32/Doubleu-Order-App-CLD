@@ -3,7 +3,7 @@ import ContactActions from './ContactActions.jsx'
 import { eur2 } from './format.js'
 import { GOLD, MUTED, CREAM, CLAY, SURFACE, GREEN, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT, STEEL, ALERT_SOFT, SUCCESS_SOFT, LINE, LINE_SOFT, INK, ALERT_LINE, RAISED, LINE_STRONG, SUCCESS_LINE, ALERT, statusLabel, FAINT, SANS, SERIF, NUMS } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
-import { SectionHead, secondaryBtn, labelCaps } from './ui.jsx'
+import { secondaryBtn, labelCaps, Section, InfoRow } from './ui.jsx'
 import { getAllArticles, artPieceCount, orderSubtotal, orderIVA, orderShipping, orderDiscount, orderTotal, paymentSummary, daysUntilDelivery, artDiscountApplied } from '../utils/helpers.js'
 import { paymentDue, paymentDelay, formatItalian, orderInvoices } from '../utils/payments.js'
 import OrderFormModal from '../components/OrderFormModal.jsx'
@@ -67,36 +67,6 @@ function OrderFormCard({ order, onOrderUpdated }) {
 }
 
 const fmt = eur2
-
-// Sezione: titolo in Cormorant, corpo in un pannello SURFACE.
-function Section({ title, children, flush }) {
-  return (
-    <section style={{ marginTop: 28 }}>
-      <SectionHead title={title} style={{ marginBottom: 10 }}/>
-      <div style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 14, padding: flush ? 0 : '0 16px', overflow: 'hidden' }}>
-        {/* -1: l'ultima riga non raddoppia il bordo del pannello */}
-        <div style={{ marginBottom: flush ? 0 : -1 }}>{children}</div>
-      </div>
-    </section>
-  )
-}
-
-function InfoRow({ label, value, valueColor, href }) {
-  if (value === null || value === undefined || value === '') return null
-  return (
-    <div style={{
-      display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12,
-      minHeight: 48, padding: '10px 0', boxSizing: 'border-box', borderBottom: `1px solid ${LINE_SOFT}`,
-    }}>
-      <span style={{ fontSize: 14, color: MUTED, flexShrink: 0 }}>{label}</span>
-      {href ? (
-        <a href={href} style={{ fontSize: 16, color: valueColor || GOLD, textDecoration: 'none', textAlign: 'right', padding: '12px 0', margin: '-12px 0', minWidth: 0, overflowWrap: 'anywhere' }}>{value}</a>
-      ) : (
-        <span style={{ fontSize: 16, color: valueColor || CREAM, textAlign: 'right', maxWidth: '65%', fontVariantNumeric: NUMS }}>{value}</span>
-      )}
-    </div>
-  )
-}
 
 const sizePill = {
   fontSize: 12, background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 6,
