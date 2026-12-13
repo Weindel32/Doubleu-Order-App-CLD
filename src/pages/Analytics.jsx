@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import PageHeader from '../components/PageHeader.jsx'
-import { GOLD, MUTED, CREAM, CLAY, NAVY, BORDER, SURFACE, GREEN, CLAY_TEXT, GREEN_TEXT, STEEL, BRASS, SURFACE_2, INK, ALERT_LINE, ALERT, LINE, RAISED, ALERT_SOFT, FAINT, SANS, CHART_BLUE, CHART_LILAC, CHART_TEAL, CHART_VIOLET } from '../tokens.js'
+import StatCard from '../components/StatCard.jsx'
+import { MUTED, CREAM, FAINT, STEEL, BRASS, SUCCESS, ALERT, INK, SURFACE, RAISED, LINE, LINE_SOFT, LINE_STRONG, CHIP_BORDER, SANS, SERIF, NUMS, statusLabel } from '../tokens.js'
 import { s } from '../tokens.js'
 import { getAllArticles, artPieceCount, orderTotal, isConfirmed, isCancelled } from '../utils/helpers.js'
 import { clientPaymentDelays, MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
@@ -8,24 +9,54 @@ import { sampleStats, euro, itemOutcome } from '../utils/samples.js'
 import { YearlyRevenueCard, TopClubsCard } from '../components/RevenueCards.jsx'
 import { CHANNELS, channelLabel, isAiChannel, aiOption } from '../utils/channels.jsx'
 
-const CAT_COLORS = { 'Felpa':CLAY,'T-Shirt':GOLD,'Polo':STEEL,'Short':GREEN,'Giacca':BRASS,'Pantalone':MUTED,'Altro':CHART_VIOLET }
-const LINE_COLORS = { 'Premium':CLAY,'Basic':GOLD,'LS24':STEEL,'WFox':GREEN,'Surfaces':CHART_LILAC }
+// ─── Stile grafici (DESIGN §2, fase 3e) ──────────────────────────
+// BRASS serie principale, STEEL secondaria; le serie in più sono le
+// stesse due attenuate. Assi e griglie in LINE, cifre tabulari.
+const SERIES = [
+  { c: BRASS, o: 1 }, { c: STEEL, o: 1 }, { c: BRASS, o: 0.55 }, { c: STEEL, o: 0.55 },
+  { c: MUTED, o: 0.6 }, { c: FAINT, o: 0.45 }, { c: MUTED, o: 0.3 },
+]
+const box      = { background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 14, padding: '22px 26px', minWidth: 0 }
+const band     = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', border: `1px solid ${LINE}`, borderRadius: 14, background: SURFACE, overflow: 'hidden' }
+const tableBox = { overflowX: 'auto', border: `1px solid ${LINE}`, borderRadius: 14, background: SURFACE }
+const grid2    = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: 20 }
+const th       = { ...s.th, padding: '14px 16px' }
+const thR      = { ...th, textAlign: 'right' }
+const td       = { padding: '14px 16px', borderBottom: `1px solid ${LINE_SOFT}`, fontSize: 14, color: CREAM, fontVariantNumeric: NUMS, verticalAlign: 'middle' }
+const tdR      = { ...td, textAlign: 'right', whiteSpace: 'nowrap' }
+const tdName   = { ...td, fontSize: 15, fontWeight: 500 }
+const tdMuted  = { ...td, color: MUTED }
+const tdMutedR = { ...tdR, color: MUTED }
+const legendDot = (c, o = 1) => ({ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: c, opacity: o, flexShrink: 0 })
+const track    = (h = 6) => ({ height: h, background: RAISED, borderRadius: h / 2, overflow: 'hidden' })
+const neutralChip = { display: 'inline-flex', alignItems: 'center', height: 22, padding: '0 9px', borderRadius: 11, fontSize: 12, fontWeight: 500, color: CREAM, border: `1px solid ${CHIP_BORDER}`, whiteSpace: 'nowrap' }
 
-function BarChart({ data, title, colorFn }) {
+// Titolo di sezione della pagina: serif 26, filo sopra (DESIGN §3).
+function SectionTitle({ title, sub }) {
+  return (
+    <div style={{ marginTop: 44, paddingTop: 28, borderTop: `1px solid ${LINE}`, marginBottom: 20 }}>
+      <h2 style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 500, color: CREAM, margin: 0, lineHeight: 1.15 }}>{title}</h2>
+      {sub && <div style={{ fontSize: 12.5, color: FAINT, marginTop: 6, lineHeight: 1.6 }}>{sub}</div>}
+    </div>
+  )
+}
+
+// Barre orizzontali a serie unica: riempimento BRASS su traccia RAISED.
+function BarChart({ data, title, labelFn, color = BRASS }) {
   const entries = Object.entries(data).sort((a,b)=>b[1]-a[1])
   const maxVal  = Math.max(...entries.map(e=>e[1]),1)
   return (
-    <div style={{...s.card,marginBottom:0}}>
+    <div style={box}>
       <div style={s.cardTitle}>{title}</div>
-      <div style={{display:'flex',flexDirection:'column',gap:12}}>
+      <div style={{display:'flex',flexDirection:'column',gap:14}}>
         {entries.map(([label,val])=>(
           <div key={label}>
-            <div style={{display:'flex',justifyContent:'space-between',marginBottom:5}}>
-              <span style={{fontSize:11,color:CREAM,letterSpacing:1}}>{label}</span>
-              <span style={{fontFamily: SANS, fontWeight: 500,fontSize: 15,color:CREAM}}>{val} <span style={{fontSize:11,color:MUTED}}>pz</span></span>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12,marginBottom:6}}>
+              <span style={{fontSize:13,color:CREAM}}>{labelFn ? labelFn(label) : label}</span>
+              <span style={{fontSize:14,fontWeight:500,color:CREAM,fontVariantNumeric:NUMS,whiteSpace:'nowrap'}}>{val} <span style={{fontSize:12,fontWeight:400,color:FAINT}}>pz</span></span>
             </div>
-            <div style={{height:6,background:SURFACE_2,borderRadius:3,overflow:'hidden'}}>
-              <div style={{height:'100%',width:`${Math.round((val/maxVal)*100)}%`,background:colorFn?colorFn(label):`linear-gradient(90deg,${GOLD},${CLAY})`,borderRadius:3,transition:'width 0.6s'}}/>
+            <div style={track(6)}>
+              <div style={{height:'100%',width:`${Math.round((val/maxVal)*100)}%`,background:color,borderRadius:3,transition:'width 0.6s'}}/>
             </div>
           </div>
         ))}
@@ -46,17 +77,18 @@ function MonthlyRevenueChart({ monthlyByYear }) {
   if (years.length === 0) return null
 
   const maxVal = Math.max(...years.flatMap(y => monthlyByYear[y]), 1)
-  const BAR_H = 120
+  const BAR_H = 160
 
-  // Oldest year = most muted, newest = most prominent (gold gradient)
+  // Anno più recente = serie principale (BRASS), quelli prima STEEL,
+  // il più vecchio attenuato.
   const PALETTE = [
-    { bar: STEEL, dot: CHART_BLUE, opacity: 1 },
-    { bar: CHART_TEAL,               dot: CHART_TEAL, opacity: 0.9 },
-    { bar: `linear-gradient(180deg,${CLAY},${GOLD})`, dot: GOLD, opacity: 1 },
+    { bar: STEEL, dot: STEEL, opacity: 0.45 },
+    { bar: STEEL, dot: STEEL, opacity: 1 },
+    { bar: BRASS, dot: BRASS, opacity: 1 },
   ]
   const getStyle = (year) => PALETTE[Math.max(0, PALETTE.length - years.length + years.indexOf(year))]
 
-  const barW = years.length === 1 ? 14 : years.length === 2 ? 9 : 7
+  const barW = years.length === 1 ? 22 : years.length === 2 ? 14 : 10
 
   const showTip = (e, text) => {
     if (hideTimer.current) clearTimeout(hideTimer.current)
@@ -72,66 +104,87 @@ function MonthlyRevenueChart({ monthlyByYear }) {
     hideTimer.current = setTimeout(() => setTooltip(null), 2500)
   }
 
+  // Griglia: tre linee orizzontali (0, metà, massimo) con il valore a sinistra.
+  const ticks = [1, 0.5, 0]
+  const tickLabel = (t) => `€ ${Math.round(maxVal * t).toLocaleString('it-IT', { maximumFractionDigits: 0 })}`
+
   return (
-    <div style={{...s.card, marginBottom: 20, position: 'relative'}} ref={containerRef}>
-      <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom: 20}}>
-        <div style={s.cardTitle}>Fatturato Mensile</div>
+    <div style={{...box, position: 'relative'}} ref={containerRef}>
+      <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', gap:16, marginBottom: 22, flexWrap:'wrap'}}>
+        <div style={{...s.cardTitle, marginBottom:0}}>Fatturato mensile</div>
         <div style={{display:'flex', gap: 16, alignItems:'center'}}>
           {years.map(year => {
             const st = getStyle(year)
             return (
-              <span key={year} style={{display:'flex', alignItems:'center', gap:5, fontSize:11, color:MUTED, letterSpacing:2}}>
-                <span style={{display:'inline-block', width:8, height:8, borderRadius:1, background:st.dot}}/>
+              <span key={year} style={{display:'flex', alignItems:'center', gap:7, fontSize:12.5, color:MUTED, fontVariantNumeric:NUMS}}>
+                <span style={legendDot(st.dot, st.opacity)}/>
                 {year}
               </span>
             )
           })}
         </div>
       </div>
-      <div style={{display:'grid', gridTemplateColumns:'repeat(12,1fr)', gap:6}}>
-        {MONTHS.map((m, i) => {
-          const hasData = years.some(y => monthlyByYear[y][i] > 0)
-          const tipLines = [m]
-          years.forEach(y => { const v = monthlyByYear[y][i]; if (v > 0) tipLines.push(`${y}: € ${v.toLocaleString('it-IT',{maximumFractionDigits:0})}`) })
-          return (
-            <div
-              key={m}
-              role="button"
-              style={{display:'flex', flexDirection:'column', alignItems:'center', gap:4, cursor: hasData ? 'pointer' : 'default'}}
-              onClick={e => { if (hasData) handleTap(e, tipLines.join('\n')) }}
-            >
-              <div style={{display:'flex', alignItems:'flex-end', gap: years.length > 1 ? 2 : 0, height: BAR_H}}>
-                {years.map(year => {
-                  const val = monthlyByYear[year][i]
-                  const h = val > 0 ? Math.max(Math.round((val/maxVal)*BAR_H), 3) : 1
-                  const st = getStyle(year)
-                  return (
-                    <div
-                      key={year}
-                      onMouseEnter={e => { if (val > 0) showTip(e, `${year}: € ${val.toLocaleString('it-IT',{maximumFractionDigits:0})}`) }}
-                      onMouseLeave={hideTip}
-                      style={{
-                        width: barW, height: h,
-                        background: val > 0 ? st.bar : SURFACE_2,
-                        opacity: val > 0 ? st.opacity : 1,
-                        borderRadius:'2px 2px 0 0', alignSelf:'flex-end', transition:'height 0.5s',
-                      }}
-                    />
-                  )
-                })}
-              </div>
-              <span style={{fontSize:10, color:MUTED, letterSpacing:1, textTransform:'uppercase'}}>{m}</span>
+      <div style={{display:'flex', gap:12}}>
+        {/* Asse Y */}
+        <div style={{position:'relative', width:64, height:BAR_H, flexShrink:0}}>
+          {ticks.map(t => (
+            <span key={t} style={{position:'absolute', right:0, bottom: t*BAR_H, transform:'translateY(50%)', fontSize:11.5, color:FAINT, fontVariantNumeric:NUMS, whiteSpace:'nowrap'}}>{tickLabel(t)}</span>
+          ))}
+        </div>
+        <div style={{flex:1, minWidth:0}}>
+          <div style={{position:'relative'}}>
+            {ticks.map(t => (
+              <div key={t} style={{position:'absolute', left:0, right:0, bottom: t*BAR_H, borderTop:`1px solid ${LINE}`, pointerEvents:'none'}}/>
+            ))}
+            <div style={{display:'grid', gridTemplateColumns:'repeat(12,1fr)', gap:6, position:'relative'}}>
+              {MONTHS.map((m, i) => {
+                const hasData = years.some(y => monthlyByYear[y][i] > 0)
+                const tipLines = [m]
+                years.forEach(y => { const v = monthlyByYear[y][i]; if (v > 0) tipLines.push(`${y}: € ${v.toLocaleString('it-IT',{maximumFractionDigits:0})}`) })
+                return (
+                  <div
+                    key={m}
+                    data-month={m}
+                    role="button"
+                    aria-label={tipLines.join(', ')}
+                    style={{display:'flex', justifyContent:'center', alignItems:'flex-end', gap: years.length > 1 ? 2 : 0, height: BAR_H, cursor: hasData ? 'pointer' : 'default'}}
+                    onClick={e => { if (hasData) handleTap(e, tipLines.join('\n')) }}
+                  >
+                    {years.map(year => {
+                      const val = monthlyByYear[year][i]
+                      const h = val > 0 ? Math.max(Math.round((val/maxVal)*BAR_H), 3) : 0
+                      const st = getStyle(year)
+                      return (
+                        <div
+                          key={year}
+                          onMouseEnter={e => { if (val > 0) showTip(e, `${year}: € ${val.toLocaleString('it-IT',{maximumFractionDigits:0})}`) }}
+                          onMouseLeave={hideTip}
+                          style={{
+                            width: barW, height: h,
+                            background: st.bar,
+                            opacity: st.opacity,
+                            borderRadius:'2px 2px 0 0', transition:'height 0.5s',
+                          }}
+                        />
+                      )
+                    })}
+                  </div>
+                )
+              })}
             </div>
-          )
-        })}
+          </div>
+          <div style={{display:'grid', gridTemplateColumns:'repeat(12,1fr)', gap:6, marginTop:8}}>
+            {MONTHS.map(m => <span key={m} style={{fontSize:12, color:FAINT, textAlign:'center'}}>{m}</span>)}
+          </div>
+        </div>
       </div>
       {tooltip && (
         <div style={{
           position: 'absolute', left: tooltip.x, top: Math.max(tooltip.y - 48, 8),
           transform: 'translateX(-50%)', background: INK,
-          border: `1px solid ${BORDER}`, borderRadius: 4, padding: '6px 12px',
-          fontSize: 11, color: CREAM, letterSpacing: 0.5, whiteSpace: 'pre',
-          lineHeight: 1.7, pointerEvents: 'none', zIndex: 10, boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
+          border: `1px solid ${LINE_STRONG}`, borderRadius: 8, padding: '6px 12px',
+          fontSize: 12, color: CREAM, fontVariantNumeric: NUMS, whiteSpace: 'pre',
+          lineHeight: 1.7, pointerEvents: 'none', zIndex: 10,
         }}>
           {tooltip.text}
         </div>
@@ -143,7 +196,6 @@ function MonthlyRevenueChart({ monthlyByYear }) {
 function DonutChart({ data, title }) {
   const entries = Object.entries(data).sort((a,b)=>b[1]-a[1])
   const total   = entries.reduce((s,[,v])=>s+v,0)
-  const colors  = [GOLD,CLAY,STEEL,GREEN,BRASS,MUTED,CHART_VIOLET]
   const r=56,cx=70,cy=70; let cumAngle=-90
 
   const arcs = entries.map(([label,val],i)=>{
@@ -151,26 +203,26 @@ function DonutChart({ data, title }) {
     const startRad=(start*Math.PI)/180, endRad=((start+angle)*Math.PI)/180
     const x1=cx+r*Math.cos(startRad),y1=cy+r*Math.sin(startRad)
     const x2=cx+r*Math.cos(endRad),y2=cy+r*Math.sin(endRad)
-    return {label,val,pct,color:colors[i%colors.length],d:`M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${angle>180?1:0} 1 ${x2} ${y2} Z`}
+    return {label,val,pct,color:SERIES[i%SERIES.length],d:`M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${angle>180?1:0} 1 ${x2} ${y2} Z`}
   })
 
   return (
-    <div style={{...s.card,marginBottom:0}}>
+    <div style={box}>
       <div style={s.cardTitle}>{title}</div>
       <div style={{display:'flex',gap:28,alignItems:'center',flexWrap:'wrap'}}>
-        <svg width="140" height="140" style={{flexShrink:0}}>
-          {arcs.map((arc,i)=><path key={i} d={arc.d} fill={arc.color} opacity={0.85}/>)}
-          <circle cx={cx} cy={cy} r={r-20} fill={NAVY}/>
-          <text x={cx} y={cy-6} textAnchor="middle" fill={CREAM} fontSize="20" fontFamily="Cormorant Garamond,serif" fontWeight="300">{total}</text>
-          <text x={cx} y={cy+10} textAnchor="middle" fill={MUTED} fontSize="8" fontFamily="Inter,sans-serif" letterSpacing="2">PEZZI</text>
+        <svg width="140" height="140" style={{flexShrink:0}} role="img" aria-label={`${title}: ${total} pezzi`}>
+          {arcs.map((arc,i)=><path key={i} d={arc.d} fill={arc.color.c} opacity={arc.color.o} stroke={SURFACE} strokeWidth="1.5"/>)}
+          <circle cx={cx} cy={cy} r={r-20} fill={SURFACE}/>
+          <text x={cx} y={cy+2} textAnchor="middle" fill={CREAM} fontSize="22" fontFamily={SERIF} fontWeight="500" style={{fontVariantNumeric:NUMS}}>{total}</text>
+          <text x={cx} y={cy+18} textAnchor="middle" fill={FAINT} fontSize="11" fontFamily={SANS}>pezzi</text>
         </svg>
-        <div style={{flex:1,display:'flex',flexDirection:'column',gap:8}}>
+        <div style={{flex:1,minWidth:160,display:'flex',flexDirection:'column',gap:10}}>
           {arcs.map((arc,i)=>(
             <div key={i} style={{display:'flex',alignItems:'center',gap:10}}>
-              <div style={{width:8,height:8,borderRadius:'50%',background:arc.color,flexShrink:0}}/>
-              <span style={{fontSize:11,color:CREAM,flex:1}}>{arc.label}</span>
-              <span style={{fontFamily: SANS, fontWeight: 500,fontSize: 15,color:CREAM}}>{arc.val}</span>
-              <span style={{fontSize:11,color:MUTED,width:32,textAlign:'right'}}>{Math.round(arc.pct*100)}%</span>
+              <span style={legendDot(arc.color.c, arc.color.o)}/>
+              <span style={{fontSize:13,color:CREAM,flex:1}}>{arc.label}</span>
+              <span style={{fontSize:14,fontWeight:500,color:CREAM,fontVariantNumeric:NUMS}}>{arc.val}</span>
+              <span style={{fontSize:12.5,color:FAINT,width:40,textAlign:'right',fontVariantNumeric:NUMS}}>{Math.round(arc.pct*100)}%</span>
             </div>
           ))}
         </div>
@@ -202,58 +254,47 @@ function SamplesAnalytics({ shipments }) {
 
   return (
     <>
-      <div style={s.divider}/>
-      <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CREAM,letterSpacing:2,marginBottom:20}}>Campionature</div>
+      <SectionTitle title="Campionature"/>
 
-      <div style={s.grid4}>
-        <div style={s.statCard(false)}>
-          <div style={s.statLabel}>Invii</div>
-          <div style={s.statValue}>{stats.count}</div>
-          <div style={s.statSub}>{stats.pieces} pezzi</div>
-        </div>
-        <div style={s.statCard(true)}>
-          <div style={{...s.statLabel, color:MUTED}}>Investito</div>
-          <div style={s.statValue}>{euro(stats.invested)}</div>
-          <div style={{...s.statSub, color:MUTED}}>Merce non rientrata + spedizioni</div>
-        </div>
-        <div style={s.statCard(false)}>
-          <div style={s.statLabel}>Conversione</div>
-          <div style={s.statValue}>{stats.conversion === null ? '—' : `${stats.conversion.toFixed(0)}%`}</div>
-          <div style={s.statSub}>{stats.converted} diventati ordine</div>
-        </div>
-        <div style={s.statCard(false)}>
-          <div style={s.statLabel}>Ancora Aperti</div>
-          <div style={s.statValue}>{stats.open}</div>
-          <div style={s.statSub}>{stats.toFollowUp} da sollecitare</div>
-        </div>
-      </div>
+      <section style={band}>
+        <StatCard bare divider label="Invii" value={stats.count} sub={`${stats.pieces} pezzi`}/>
+        <StatCard bare divider label="Investito" value={euro(stats.invested)} sub="Merce non rientrata + spedizioni"/>
+        <StatCard bare divider label="Conversione" value={stats.conversion === null ? '—' : `${stats.conversion.toFixed(0)}%`} sub={`${stats.converted} diventati ordine`}/>
+        <StatCard bare label="Ancora aperti" value={stats.open} sub={`${stats.toFollowUp} da sollecitare`}/>
+      </section>
 
       {articles.length > 0 && (
-        <div style={{...s.card, marginTop:16}}>
-          <div style={s.cardTitle}>Articoli Più Campionati</div>
-          <table style={s.table}>
-            <thead>
-              <tr>{['Articolo','Codice','Pezzi inviati','Invii','Diventati ordine'].map(h => <th key={h} style={s.th}>{h}</th>)}</tr>
-            </thead>
-            <tbody>
-              {articles.map(a => (
-                <tr key={a.key}>
-                  <td style={{...s.td, fontFamily: SANS, fontWeight: 500, fontSize: 15}}>{a.key}</td>
-                  <td style={{...s.td, color:MUTED, fontSize:11, letterSpacing:1}}>{a.sp || '—'}</td>
-                  <td style={{...s.td, fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM}}>{a.pieces}</td>
-                  <td style={{...s.td, textAlign:'center'}}>{a.sent}</td>
-                  <td style={{...s.td, fontFamily: SANS, fontWeight: 500, fontSize: 15, color: a.won > 0 ? GREEN : MUTED}}>
-                    {a.won > 0 ? a.won : '—'}
-                  </td>
+        <>
+          <div style={{...s.cardTitle, marginTop:28}}>Articoli più campionati</div>
+          <div style={tableBox}>
+            <table style={{...s.table, minWidth:640}}>
+              <thead>
+                <tr>
+                  <th style={{...th, paddingLeft:20}}>Articolo</th><th style={th}>Codice</th>
+                  <th style={thR}>Pezzi inviati</th><th style={thR}>Invii</th><th style={{...thR, paddingRight:20}}>Diventati ordine</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {articles.map(a => (
+                  <tr key={a.key}>
+                    <td style={{...tdName, paddingLeft:20}}>{a.key}</td>
+                    <td style={tdMuted}>{a.sp || '—'}</td>
+                    <td style={tdR}>{a.pieces}</td>
+                    <td style={tdR}>{a.sent}</td>
+                    <td style={{...tdR, paddingRight:20, color: a.won > 0 ? CREAM : FAINT}}>
+                      {a.won > 0 ? a.won : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </>
   )
 }
+
 
 // Canali di acquisizione: da dove arrivano i prospect (solo tipo 'cliente')
 // e quanto rende ciascun canale in clienti e fatturato confermato.
@@ -285,27 +326,31 @@ function ChannelsAnalytics({ prospects, confirmed }) {
   const eur = (v) => v > 0 ? `€ ${v.toLocaleString('it-IT', { maximumFractionDigits: 0 })}` : '—'
   return (
     <>
-      <div style={s.divider}/>
-      <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CREAM,letterSpacing:2,marginBottom:20}}>Canali di Acquisizione</div>
-      <table style={{...s.table,marginBottom:0}}>
-        <thead>
-          <tr>{['Canale','Prospect','Diventati clienti','Conversione','Fatturato','Medio per cliente'].map(h=><th key={h} style={s.th}>{h}</th>)}</tr>
-        </thead>
-        <tbody>
-          {list.map(r => (
-            <tr key={(r.sub ? 'sub-' : '') + (r.channel || 'none')}>
-              <td style={{...s.td,fontSize:r.sub?12:13,paddingLeft:r.sub?28:undefined,color:r.total?MUTED:(r.sub?MUTED:(r.channel?CREAM:MUTED))}}>
-                {r.total ? 'IA (totale)' : r.sub ? `↳ ${aiOption(r.channel)}` : r.channel ? channelLabel(r.channel) : 'non indicato'}
-              </td>
-              <td style={{...s.td,fontSize:13}}>{r.leads}</td>
-              <td style={{...s.td,fontSize:13}}>{r.clients}</td>
-              <td style={{...s.td,fontSize:13,color:MUTED}}>{Math.round(r.clients / r.leads * 100)}%</td>
-              <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:CREAM}}>{eur(r.revenue)}</td>
-              <td style={{...s.td,fontSize:13,color:MUTED}}>{r.clients ? eur(r.revenue / r.clients) : '—'}</td>
+      <div style={{...s.cardTitle, marginTop:28}}>Canali di acquisizione</div>
+      <div style={tableBox}>
+        <table style={{...s.table, minWidth:760}}>
+          <thead>
+            <tr>
+              <th style={{...th, paddingLeft:20}}>Canale</th><th style={thR}>Prospect</th><th style={thR}>Diventati clienti</th>
+              <th style={thR}>Conversione</th><th style={thR}>Fatturato</th><th style={{...thR, paddingRight:20}}>Medio per cliente</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {list.map(r => (
+              <tr key={(r.sub ? 'sub-' : '') + (r.channel || 'none')}>
+                <td style={{...td, paddingLeft:r.sub?40:20, fontSize:r.sub?13:14, fontWeight:r.sub?400:500, color:r.total||r.sub||!r.channel?MUTED:CREAM}}>
+                  {r.total ? 'IA (totale)' : r.sub ? `↳ ${aiOption(r.channel)}` : r.channel ? channelLabel(r.channel) : 'non indicato'}
+                </td>
+                <td style={tdR}>{r.leads}</td>
+                <td style={tdR}>{r.clients}</td>
+                <td style={tdMutedR}>{Math.round(r.clients / r.leads * 100)}%</td>
+                <td style={{...tdR, fontWeight:500}}>{eur(r.revenue)}</td>
+                <td style={{...tdMutedR, paddingRight:20}}>{r.clients ? eur(r.revenue / r.clients) : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }
@@ -445,98 +490,131 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
       <div>
         <PageHeader label="Produzione · pezzi e referenze" title="Analytics"/>
         <div style={{textAlign:'center',padding:'80px 0',color:MUTED}}>
-          <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:28,marginBottom:12}}>Nessun dato ancora</div>
-          <div style={{fontSize:11,letterSpacing:1}}>I grafici appariranno una volta inseriti gli ordini</div>
+          <div style={{fontFamily:SERIF,fontSize:28,color:CREAM,marginBottom:12}}>Nessun dato ancora</div>
+          <div style={{fontSize:13}}>I grafici appariranno una volta inseriti gli ordini</div>
         </div>
       </div>
     )
   }
 
+  const topCat = Object.entries(byCategory).sort((a,b)=>b[1]-a[1])[0]
+  const eurInt = (v) => `€ ${v.toLocaleString('it-IT',{maximumFractionDigits:0})}`
+  const eurDec = (v) => `€ ${v.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}`
+
   return (
     <div>
       <PageHeader label="Produzione · pezzi e referenze" title="Analytics"/>
 
-      <div style={s.grid4}>
-        {[
-          {label:'Pezzi Totali Prodotti',value:totalPieces,sub:'Ordini confermati+'},
-          {label:'Pezzi in Omaggio',value:totalOmaggio,sub:totalPieces>0?`${Math.round(totalOmaggio/totalPieces*100)}% sul totale`:'—',highlight:totalOmaggio>0},
-          {label:'Categorie Attive',value:Object.keys(byCategory).length},
-          {label:'Categoria Top',value:Object.entries(byCategory).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—',sub:`${Object.entries(byCategory).sort((a,b)=>b[1]-a[1])[0]?.[1]||0} pz`},
-        ].map(item=>(
-          <div key={item.label} style={{...s.statCard(false),border:item.highlight?`1px solid ${ALERT_LINE}`:undefined}}>
-            <div style={{...s.statLabel,color:item.highlight?CLAY:MUTED}}>{item.label}</div>
-            <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:item.value?.toString().length>4?22:34,fontWeight:300,color:item.highlight?CLAY:CREAM,lineHeight:1}}>{item.value}</div>
-            {item.sub&&<div style={s.statSub}>{item.sub}</div>}
-          </div>
-        ))}
-      </div>
+      {/* ── Fascia KPI ── */}
+      <section style={band}>
+        <StatCard bare divider label="Pezzi totali prodotti" value={totalPieces} sub="Ordini confermati+"/>
+        <StatCard bare divider label="Pezzi in omaggio" value={totalOmaggio} sub={totalPieces>0?`${Math.round(totalOmaggio/totalPieces*100)}% sul totale`:'—'}/>
+        <StatCard bare divider label="Categorie attive" value={Object.keys(byCategory).length}/>
+        <StatCard bare label="Categoria top" value={topCat?.[0]||'—'} sub={`${topCat?.[1]||0} pz`}/>
+      </section>
 
+      {/* ══ Fatturato ══ */}
+      <SectionTitle title="Fatturato"/>
       {/* Spostati dalla Dashboard: andamento per anno e migliori club */}
-      <div style={{ marginTop: 16 }}>
+      <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap:20, alignItems:'start'}}>
         <YearlyRevenueCard orders={orders}/>
         <TopClubsCard orders={orders}/>
       </div>
 
-      {deliveryPerf && (() => {
-        const perfColor = deliveryPerf.avg <= 0 ? GREEN : deliveryPerf.avg <= 10 ? CLAY : ALERT
-        const avgLabel  = deliveryPerf.avg < 0 ? `${Math.abs(deliveryPerf.avg)}gg anticipo` : deliveryPerf.avg === 0 ? 'puntuale' : `+${deliveryPerf.avg}gg ritardo`
-        return (
-          <div style={{ ...s.card, border: `1px solid ${perfColor}33`, marginBottom: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
-              <div>
-                <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 6 }}>PERFORMANCE CONSEGNE</div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 42, fontWeight: 300, color: perfColor, lineHeight: 1 }}>
-                    {avgLabel}
-                  </div>
-                </div>
-                <div style={{ fontSize: 11, color: MUTED, marginTop: 6 }}>media su {deliveryPerf.total} ordini consegnati</div>
-              </div>
-              <div style={{ display: 'flex', gap: 24 }}>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: GREEN_TEXT, lineHeight: 1 }}>{deliveryPerf.onTime}</div>
-                  <div style={{ fontSize: 11, letterSpacing: 1, color: MUTED, marginTop: 4 }}>✓ puntuali</div>
-                </div>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: CLAY_TEXT, lineHeight: 1 }}>{deliveryPerf.mild}</div>
-                  <div style={{ fontSize: 11, letterSpacing: 1, color: MUTED, marginTop: 4 }}>1–10gg ritardo</div>
-                </div>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: ALERT, lineHeight: 1 }}>{deliveryPerf.severe}</div>
-                  <div style={{ fontSize: 11, letterSpacing: 1, color: MUTED, marginTop: 4 }}>+10gg ritardo</div>
-                </div>
-                {transitPerf && (
-                  <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: CREAM, lineHeight: 1 }}>{transitPerf.avg}gg</div>
-                    <div style={{ fontSize: 11, letterSpacing: 1, color: MUTED, marginTop: 4 }}>transito medio · {transitPerf.total} ord.</div>
-                  </div>
-                )}
-              </div>
-            </div>
+      <div style={{marginTop:4}}>
+        <MonthlyRevenueChart monthlyByYear={monthlyByYear}/>
+      </div>
+
+      <div style={{...s.cardTitle, marginTop:28}}>Per tipo ordine</div>
+      <section style={band}>
+        <StatCard bare divider label="Fatturato totale" value={eurDec(totalRevenue)}/>
+        <StatCard bare divider label="Istituzionale" value={eurDec(istituzionale)} sub={`${pctIst}% sul totale`}/>
+        <StatCard bare label="Soci / Shop" value={eurDec(sociShop)} sub={`${pctSoci}% sul totale`}/>
+      </section>
+      {totalRevenue>0 && (
+        <div style={{margin:'18px 0 20px'}}>
+          <div style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:8,fontSize:12.5,color:MUTED,fontVariantNumeric:NUMS}}>
+            <span style={{display:'flex',alignItems:'center',gap:7}}><span style={legendDot(BRASS)}/>{pctIst}% Istituzionale</span>
+            <span style={{display:'flex',alignItems:'center',gap:7}}><span style={legendDot(STEEL)}/>{pctSoci}% Soci/Shop</span>
           </div>
+          <div style={{...track(6),display:'flex'}}>
+            <div style={{width:`${pctIst}%`,background:BRASS,transition:'width 0.4s'}}/>
+            <div style={{width:`${pctSoci}%`,background:STEEL,transition:'width 0.4s'}}/>
+          </div>
+        </div>
+      )}
+      {clientSplitRows.length>0 && (
+        <div style={tableBox}>
+          <table style={{...s.table, tableLayout:'fixed', minWidth:760}}>
+            <colgroup><col style={{width:'30%'}}/><col/><col/><col/><col style={{width:'24%'}}/></colgroup>
+            <thead>
+              <tr>
+                <th style={{...th, paddingLeft:20}}>Club</th><th style={thR}>Istituzionale</th><th style={thR}>Soci / Shop</th>
+                <th style={thR}>Totale</th><th style={{...th, paddingRight:20}}>Mix soci</th>
+              </tr>
+            </thead>
+            <tbody>
+              {clientSplitRows.map(c=>(
+                <tr key={c.name}>
+                  <td style={{...tdName, paddingLeft:20, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{c.name}</td>
+                  <td style={tdMutedR}>{c.ist>0?eurInt(c.ist):'—'}</td>
+                  <td style={tdMutedR}>{c.soci>0?eurInt(c.soci):'—'}</td>
+                  <td style={{...tdR, fontWeight:500}}>{eurInt(c.total)}</td>
+                  <td style={{...td, paddingRight:20}}>
+                    <div style={{display:'flex',alignItems:'center',gap:10}}>
+                      <div style={{...track(4),flex:1,display:'flex'}}>
+                        <div style={{width:`${c.total>0?Math.round(c.ist/c.total*100):0}%`,background:BRASS}}/>
+                        <div style={{width:`${c.total>0?Math.round(c.soci/c.total*100):0}%`,background:STEEL}}/>
+                      </div>
+                      <span style={{fontSize:12.5,color:MUTED,whiteSpace:'nowrap'}}>{c.total>0?Math.round(c.soci/c.total*100):0}% Soci</span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* ══ Consegne e pagamenti ══ */}
+      {(deliveryPerf || paymentBehaviour.length > 0) && <SectionTitle title="Consegne e pagamenti"/>}
+
+      {deliveryPerf && (() => {
+        // Stessa media di prima: la cifra va nel valore, il verso
+        // (anticipo/ritardo) nella riga sotto, così sta su una riga.
+        const avgValue = deliveryPerf.avg < 0 ? `${Math.abs(deliveryPerf.avg)}gg` : deliveryPerf.avg === 0 ? 'Puntuale' : `+${deliveryPerf.avg}gg`
+        const avgSub   = deliveryPerf.avg < 0 ? 'anticipo medio' : deliveryPerf.avg === 0 ? 'in media' : 'ritardo medio'
+        return (
+          <section style={{...band, marginBottom:20}}>
+            <StatCard bare divider label="Performance consegne" value={avgValue} sub={`${avgSub} · su ${deliveryPerf.total} ordini consegnati`}/>
+            <StatCard bare divider label="Puntuali" value={deliveryPerf.onTime} sub="In data o in anticipo"/>
+            <StatCard bare divider label="1–10gg ritardo" value={deliveryPerf.mild}/>
+            <StatCard bare divider={!!transitPerf} label="+10gg ritardo" value={deliveryPerf.severe}/>
+            {transitPerf && <StatCard bare label="Transito medio" value={`${transitPerf.avg}gg`} sub={`${transitPerf.total} ord.`}/>}
+          </section>
         )
       })()}
 
       {paymentBehaviour.length > 0 && (
-        <div style={{ ...s.card, marginBottom: 24 }}>
-          <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED, marginBottom: 4 }}>PUNTUALITA' DI PAGAMENTO</div>
-          <div style={{ fontSize: 11, color: MUTED, opacity: 0.8, marginBottom: 18 }}>
+        <div style={box}>
+          <div style={{...s.cardTitle, marginBottom:6}}>Puntualità di pagamento</div>
+          <div style={{ fontSize: 12.5, color: FAINT, marginBottom: 18, lineHeight: 1.6 }}>
             A sinistra come ha pagato in passato, a destra quanto deve adesso. Sono due cose diverse.
             Il ritardo storico e' la mediana: un solo pagamento fuori scala non riscrive il giudizio.
           </div>
 
           {/* Intestazioni: senza, un ritardo storico e un credito scaduto si
               leggono come se parlassero dello stesso pagamento. */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 150px 210px', gap: 16, alignItems: 'end', paddingBottom: 8, borderBottom: `1px solid ${BORDER}` }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 150px 210px', gap: 16, alignItems: 'end', paddingBottom: 10, borderBottom: `1px solid ${LINE}` }}>
             <div/>
-            <div style={{ fontSize: 10, letterSpacing: 2, color: MUTED, opacity: 0.75, textAlign: 'right' }}>STORICO INCASSI</div>
-            <div style={{ fontSize: 10, letterSpacing: 2, color: MUTED, opacity: 0.75, textAlign: 'right' }}>APERTO OGGI</div>
+            <div style={{ ...s.th, padding: 0, border: 0, textAlign: 'right' }}>Storico incassi</div>
+            <div style={{ ...s.th, padding: 0, border: 0, textAlign: 'right' }}>Aperto oggi</div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {paymentBehaviour.map(c => {
-              const tone = c.typical === null ? MUTED
-                : c.typical <= 0 ? GREEN : c.typical <= 10 ? GOLD : c.typical <= 30 ? CLAY : ALERT
+            {paymentBehaviour.map((c, idx) => {
+              const tone = c.typical === null ? FAINT
+                : c.typical <= 0 ? SUCCESS : c.typical <= 10 ? BRASS : ALERT
               // Il numero e' l'informazione, il colore serve solo a scorrere
               // la colonna: +3gg e +40gg non devono diventare lo stesso segno.
               // Un trattino in una colonna "storico incassi" si legge come
@@ -553,25 +631,25 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
                     : `${c.count} su ${MIN_INCASSI_PER_GIUDIZIO} per il giudizio`)
                 : `${c.count} ${c.count === 1 ? 'incasso' : 'incassi'}${c.worst > 0 ? ` · max +${c.worst}gg` : ''}${c.suspect > 0 ? ` · ${c.suspect} da controllare` : ''}`
               return (
-                <div key={c.name} style={{ display: 'grid', gridTemplateColumns: '1fr 150px 210px', gap: 16, alignItems: 'center', padding: '12px 0', borderBottom: `1px solid ${LINE}` }}>
+                <div key={c.name} style={{ display: 'grid', gridTemplateColumns: '1fr 150px 210px', gap: 16, alignItems: 'center', padding: '14px 0', borderBottom: idx < paymentBehaviour.length - 1 ? `1px solid ${LINE_SOFT}` : 'none' }}>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
-                    <div style={{ fontSize: 11, color: MUTED, letterSpacing: 1, marginTop: 3 }}>{sotto}</div>
+                    <div style={{ fontWeight: 500, fontSize: 15, color: CREAM, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
+                    <div style={{ fontSize: 12.5, color: FAINT, marginTop: 3, fontVariantNumeric: NUMS }}>{sotto}</div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
-                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: tone, flexShrink: 0, opacity: c.typical === null ? 0.35 : 1 }}/>
-                    <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: tone, opacity: c.typical === null ? 0.6 : 1 }}>{label}</span>
+                    <span style={{ ...legendDot(tone), width: 7, height: 7 }}/>
+                    <span style={{ fontWeight: 500, fontSize: 14, color: c.typical === null ? MUTED : CREAM, fontVariantNumeric: NUMS }}>{label}</span>
                   </div>
 
-                  <div style={{ textAlign: 'right' }}>
+                  <div style={{ textAlign: 'right', fontVariantNumeric: NUMS }}>
                     {c.openAmount > 0 ? (<>
-                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: ALERT }}>
+                      <div style={{ fontWeight: 500, fontSize: 14, color: ALERT }}>
                         € {c.openAmount.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
-                      <div style={{ fontSize: 11, color: ALERT, letterSpacing: 1, marginTop: 2 }}>scaduto da {c.openDays}gg</div>
+                      <div style={{ fontSize: 12.5, color: ALERT, marginTop: 2 }}>scaduto da {c.openDays}gg</div>
                     </>) : (
-                      <span style={{ fontSize: 12, color: MUTED, opacity: 0.4 }}>—</span>
+                      <span style={{ fontSize: 13, color: FAINT }}>—</span>
                     )}
                   </div>
                 </div>
@@ -580,7 +658,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           </div>
 
           {paymentBehaviour.some(c => c.suspect > 0) && (
-            <div style={{ fontSize: 11, color: CLAY_TEXT, letterSpacing: 1, marginTop: 14, lineHeight: 1.6 }}>
+            <div style={{ fontSize: 12.5, color: ALERT, marginTop: 16, lineHeight: 1.6 }}>
               Alcune rate hanno una scadenza incoerente con la data dell'ordine — quasi sempre un anno
               digitato male. Restano fuori dal calcolo finche' non vengono corrette dal pannello
               pagamenti dell'ordine.
@@ -588,7 +666,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
           )}
 
           {paymentBehaviour.some(c => c.unverified > 0) && (
-            <div style={{ fontSize: 11, color: MUTED, letterSpacing: 1, marginTop: 14, lineHeight: 1.6, opacity: 0.8 }}>
+            <div style={{ fontSize: 12.5, color: FAINT, marginTop: 14, lineHeight: 1.6 }}>
               Gli incassi "da verificare" sono registrati, ma la loro data di pagamento vale la scadenza
               copiata dall'archivio precedente, non il giorno in cui i soldi sono arrivati: contarli
               farebbe risultare puntuali tutti i clienti, per costruzione. Si sbloccano recuperando le
@@ -599,164 +677,49 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
         </div>
       )}
 
-      <div style={s.divider}/>
-
-      <MonthlyRevenueChart monthlyByYear={monthlyByYear}/>
-
-      {/* ── Revenue split section ── */}
-      <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CREAM,letterSpacing:2,marginBottom:20}}>Fatturato per Tipo Ordine</div>
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:16,marginBottom:20}}>
-        {[
-          {label:'Fatturato Totale',    value:totalRevenue,  color:CREAM},
-          {label:'Istituzionale',       value:istituzionale, color:CREAM,  pct:pctIst},
-          {label:'Soci / Shop',         value:sociShop,      color:MUTED, pct:pctSoci},
-        ].map(item=>(
-          <div key={item.label} style={{background:SURFACE_2,border:`1px solid ${BORDER}`,borderRadius:8,padding:'16px 20px'}}>
-            <div style={{fontSize:11,letterSpacing:2,color:MUTED,marginBottom:6}}>{item.label}</div>
-            <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:26,color:item.color,lineHeight:1}}>
-              € {item.value.toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}
-            </div>
-            {item.pct!==undefined && <div style={{fontSize:11,color:MUTED,marginTop:4}}>{item.pct}% sul totale</div>}
-          </div>
-        ))}
-      </div>
-      {totalRevenue>0 && (
-        <div style={{marginBottom:8}}>
-          <div style={{display:'flex',justifyContent:'space-between',marginBottom:6}}>
-            <span style={{fontSize:11,letterSpacing:2,color:MUTED}}>SPLIT FATTURATO</span>
-            <span style={{fontSize:11,color:MUTED}}>{pctIst}% Istituzionale · {pctSoci}% Soci/Shop</span>
-          </div>
-          <div style={{height:8,background:SURFACE_2,borderRadius:4,overflow:'hidden',display:'flex',marginBottom:24}}>
-            <div style={{width:`${pctIst}%`,background:GOLD,transition:'width 0.4s'}}/>
-            <div style={{width:`${pctSoci}%`,background:STEEL,opacity:0.7,transition:'width 0.4s'}}/>
-          </div>
-        </div>
-      )}
-      {clientSplitRows.length>0 && (
-        <table style={{...s.table,marginBottom:0}}>
-          <thead>
-            <tr>{['Club','Istituzionale','Soci / Shop','Totale','Mix Soci'].map(h=><th key={h} style={s.th}>{h}</th>)}</tr>
-          </thead>
-          <tbody>
-            {clientSplitRows.map(c=>(
-              <tr key={c.name}>
-                <td style={{...s.td,fontFamily: SANS, fontWeight: 500,fontSize: 15}}>{c.name}</td>
-                <td style={{...s.td,fontSize:13,color:MUTED}}>{c.ist>0?`€ ${c.ist.toLocaleString('it-IT',{maximumFractionDigits:0})}`:'—'}</td>
-                <td style={{...s.td,fontSize:13,color:MUTED}}>{c.soci>0?`€ ${c.soci.toLocaleString('it-IT',{maximumFractionDigits:0})}`:'—'}</td>
-                <td style={{...s.td,fontFamily:"'Cormorant Garamond',serif",fontSize:18,color:CREAM}}>€ {c.total.toLocaleString('it-IT',{maximumFractionDigits:0})}</td>
-                <td style={s.td}>
-                  <div style={{display:'flex',alignItems:'center',gap:8}}>
-                    <div style={{flex:1,height:4,background:SURFACE_2,borderRadius:2,overflow:'hidden',display:'flex'}}>
-                      <div style={{width:`${c.total>0?Math.round(c.ist/c.total*100):0}%`,background:GOLD}}/>
-                      <div style={{width:`${c.total>0?Math.round(c.soci/c.total*100):0}%`,background:STEEL,opacity:0.7}}/>
-                    </div>
-                    <span style={{fontSize:11,color:MUTED,whiteSpace:'nowrap'}}>{c.total>0?Math.round(c.soci/c.total*100):0}% Soci</span>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      <ChannelsAnalytics prospects={prospects} confirmed={confirmed}/>
-
-      <div style={s.divider}/>
-
-      {Object.keys(byCategory).length > 0 && (
-        <>
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,marginBottom:20}}>
-            <DonutChart data={byCategory} title="Pezzi per Categoria"/>
-            <BarChart data={byCategory} title="Distribuzione per Referenza" colorFn={l=>CAT_COLORS[l]||MUTED}/>
-          </div>
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,marginBottom:20}}>
-            <BarChart data={byLine} title="Pezzi per Linea" colorFn={l=>LINE_COLORS[l]||GOLD}/>
-            <BarChart data={byStatus} title="Pezzi per Stato Ordine" colorFn={()=>`linear-gradient(90deg,${GOLD},${RAISED})`}/>
-          </div>
-        </>
-      )}
-
-      {totalOmaggio>0 && <>
-        <div style={s.divider}/>
-        <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CLAY_TEXT,letterSpacing:2,marginBottom:20}}>Articoli in Omaggio</div>
-        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,marginBottom:20}}>
-          <BarChart data={omaggioByCategory} title="Omaggi per Categoria" colorFn={l=>CAT_COLORS[l]||CLAY}/>
-          <div style={{...s.card,marginBottom:0}}>
-            <div style={s.cardTitle}>Dettaglio Omaggi</div>
-            <table style={{width:'100%',borderCollapse:'collapse'}}>
-              <thead>
-                <tr>
-                  {['Categoria','Pz Omaggio','% su prodotti'].map(h=><th key={h} style={{...s.th,textAlign:'left'}}>{h}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(omaggioByCategory).sort((a,b)=>b[1]-a[1]).map(([cat,om])=>(
-                  <tr key={cat}>
-                    <td style={s.td}><span style={{display:'inline-block',padding:'2px 8px',borderRadius:2,fontSize:11,letterSpacing:2,background:`${CAT_COLORS[cat]||CLAY}22`,color:CAT_COLORS[cat]||CLAY,border:`1px solid ${CAT_COLORS[cat]||CLAY}44`}}>{cat}</span></td>
-                    <td style={{...s.td,fontFamily: SANS, fontWeight: 500,fontSize: 15,color:CLAY_TEXT}}>{om}</td>
-                    <td style={s.td}><span style={{fontSize:11,color:MUTED}}>{byCategory[cat]>0?Math.round(om/byCategory[cat]*100):0}%</span></td>
-                  </tr>
-                ))}
-                <tr>
-                  <td style={{...s.td,fontWeight:700,fontSize:11,letterSpacing:2,color:MUTED}}>TOTALE</td>
-                  <td style={{...s.td,fontFamily: SANS, fontWeight: 500,fontSize: 15,color:CLAY_TEXT}}>{totalOmaggio}</td>
-                  <td style={{...s.td,fontSize:11,color:MUTED}}>{totalPieces>0?Math.round(totalOmaggio/totalPieces*100):0}% del totale</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </>}
+      {/* ══ Commerciale ══ */}
+      <SectionTitle title="Commerciale"/>
 
       {totalQuotes > 0 && <>
-        <div style={s.divider}/>
-        <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CLAY_TEXT,letterSpacing:2,marginBottom:20}}>Conversione Preventivi</div>
-        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:16,marginBottom:24}}>
-          {[
-            {label:'Preventivi Totali',    value:totalQuotes,     color:CREAM,     sub:'Convertiti + persi + aperti'},
-            {label:'Convertiti in Ordine', value:convertedCount,  color:GREEN_TEXT,     sub:convertedValue>0?`€ ${convertedValue.toLocaleString('it-IT',{maximumFractionDigits:0})} acquisiti`:'—'},
-            {label:'Persi',                value:lostCount,       color:ALERT, sub:lostValue>0?`€ ${lostValue.toLocaleString('it-IT',{maximumFractionDigits:0})} sfumati`:'—'},
-            {label:'Ancora Aperti',        value:openCount,       color:CLAY_TEXT,      sub:'In attesa di esito'},
-          ].map(item=>(
-            <div key={item.label} style={{background:SURFACE_2,border:`1px solid ${BORDER}`,borderRadius:8,padding:'20px 24px'}}>
-              <div style={{fontSize:12,letterSpacing:1,color:MUTED,marginBottom:10,textTransform:'uppercase'}}>{item.label}</div>
-              <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:40,color:item.color,lineHeight:1}}>{item.value}</div>
-              {item.sub && <div style={{fontSize:12,color:MUTED,marginTop:8}}>{item.sub}</div>}
-            </div>
-          ))}
-        </div>
-        <div style={{display:'grid',gridTemplateColumns:lossReasonRows.length>0?'1fr 1fr':'1fr',gap:20,marginBottom:20}}>
-          <div style={{...s.card,marginBottom:0}}>
-            <div style={s.cardTitle}>Tasso di Conversione</div>
+        <div style={s.cardTitle}>Conversione preventivi</div>
+        <section style={{...band, marginBottom:20}}>
+          <StatCard bare divider label="Preventivi totali" value={totalQuotes} sub="Convertiti + persi + aperti"/>
+          <StatCard bare divider label="Convertiti in ordine" value={convertedCount} sub={convertedValue>0?`€ ${convertedValue.toLocaleString('it-IT',{maximumFractionDigits:0})} acquisiti`:'—'}/>
+          <StatCard bare divider label="Persi" value={lostCount} sub={lostValue>0?`€ ${lostValue.toLocaleString('it-IT',{maximumFractionDigits:0})} sfumati`:'—'}/>
+          <StatCard bare label="Ancora aperti" value={openCount} sub="In attesa di esito"/>
+        </section>
+        <div style={grid2}>
+          <div style={box}>
+            <div style={s.cardTitle}>Tasso di conversione</div>
             {decidedCount > 0 ? (<>
-              <div style={{display:'flex',alignItems:'center',gap:16,marginBottom:12}}>
-                <div style={{flex:1,height:10,background:SURFACE_2,borderRadius:5,overflow:'hidden',display:'flex'}}>
-                  <div style={{width:`${conversionRate}%`,background:GREEN,borderRadius:5,transition:'width 0.5s'}}/>
-                  <div style={{width:`${lostRate}%`,background:ALERT,transition:'width 0.5s'}}/>
+              <div style={{display:'flex',alignItems:'center',gap:16,marginBottom:14}}>
+                <div style={{...track(8),flex:1,display:'flex'}}>
+                  <div style={{width:`${conversionRate}%`,background:BRASS,transition:'width 0.5s'}}/>
+                  <div style={{width:`${lostRate}%`,background:STEEL,transition:'width 0.5s'}}/>
                 </div>
-                <span style={{fontFamily:"'Cormorant Garamond',serif",fontSize:24,color:conversionRate>=50?GREEN:ALERT,minWidth:50}}>{conversionRate}%</span>
+                <span style={{fontFamily:SERIF,fontSize:30,fontWeight:500,color:CREAM,minWidth:56,textAlign:'right',fontVariantNumeric:NUMS}}>{conversionRate}%</span>
               </div>
-              <div style={{display:'flex',gap:24,fontSize:12,color:MUTED,flexWrap:'wrap'}}>
-                <span><span style={{color:GREEN_TEXT}}>■</span> {convertedCount} convertiti</span>
-                <span><span style={{color:ALERT}}>■</span> {lostCount} persi</span>
-                <span><span style={{color:CLAY_TEXT}}>■</span> {openCount} aperti (non conteggiati)</span>
+              <div style={{display:'flex',gap:20,fontSize:12.5,color:MUTED,flexWrap:'wrap',fontVariantNumeric:NUMS}}>
+                <span style={{display:'flex',alignItems:'center',gap:7}}><span style={legendDot(BRASS)}/>{convertedCount} convertiti</span>
+                <span style={{display:'flex',alignItems:'center',gap:7}}><span style={legendDot(STEEL)}/>{lostCount} persi</span>
+                <span style={{display:'flex',alignItems:'center',gap:7}}><span style={legendDot(FAINT, 0.5)}/>{openCount} aperti (non conteggiati)</span>
               </div>
             </>) : (
               <div style={{fontSize:13,color:MUTED,padding:'8px 0',lineHeight:1.8}}>Nessun preventivo ancora deciso.<br/>Il tasso apparirà quando avrai convertito in ordine o segnato come perso qualche preventivo.</div>
             )}
           </div>
           {lossReasonRows.length > 0 && (
-            <div style={{...s.card,marginBottom:0}}>
-              <div style={s.cardTitle}>Motivi di Perdita</div>
-              <div style={{display:'flex',flexDirection:'column',gap:12}}>
+            <div style={box}>
+              <div style={s.cardTitle}>Motivi di perdita</div>
+              <div style={{display:'flex',flexDirection:'column',gap:14}}>
                 {lossReasonRows.map(([reason,count])=>(
                   <div key={reason}>
-                    <div style={{display:'flex',justifyContent:'space-between',marginBottom:6}}>
-                      <span style={{fontSize:13,color:CREAM,letterSpacing:0.5}}>{reason}</span>
-                      <span style={{fontFamily: SANS, fontWeight: 500,fontSize: 15,color:ALERT}}>{count}</span>
+                    <div style={{display:'flex',justifyContent:'space-between',gap:12,marginBottom:6}}>
+                      <span style={{fontSize:13,color:CREAM}}>{reason}</span>
+                      <span style={{fontSize:14,fontWeight:500,color:CREAM,fontVariantNumeric:NUMS}}>{count}</span>
                     </div>
-                    <div style={{height:6,background:SURFACE_2,borderRadius:3,overflow:'hidden'}}>
-                      <div style={{height:'100%',width:`${Math.round((count/maxLossReason)*100)}%`,background:ALERT,borderRadius:3,transition:'width 0.6s'}}/>
+                    <div style={track(6)}>
+                      <div style={{height:'100%',width:`${Math.round((count/maxLossReason)*100)}%`,background:STEEL,borderRadius:3,transition:'width 0.6s'}}/>
                     </div>
                   </div>
                 ))}
@@ -766,49 +729,64 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
         </div>
       </>}
 
-      {cancelledCount > 0 && <>
-        <div style={s.divider}/>
-        <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:FAINT,letterSpacing:2,marginBottom:20}}>Ordini Annullati</div>
-        <div style={{fontSize:11,color:MUTED,marginBottom:20,letterSpacing:0.5}}>Esclusi da fatturato e pezzi prodotti · tracciati qui come promemoria per migliorare</div>
-        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:24}}>
-          {[
-            {label:'Ordini Annullati', value:cancelledCount,  color:FAINT, sub:'Non conteggiati nella produzione'},
-            {label:'Valore Annullato', value:`€ ${cancelledValue.toLocaleString('it-IT',{maximumFractionDigits:0})}`, color:ALERT, sub:'Fatturato non realizzato'},
-          ].map(item=>(
-            <div key={item.label} style={{background:SURFACE_2,border:`1px solid ${BORDER}`,borderRadius:8,padding:'20px 24px'}}>
-              <div style={{fontSize:12,letterSpacing:1,color:MUTED,marginBottom:10,textTransform:'uppercase'}}>{item.label}</div>
-              <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:36,color:item.color,lineHeight:1}}>{item.value}</div>
-              {item.sub && <div style={{fontSize:12,color:MUTED,marginTop:8}}>{item.sub}</div>}
-            </div>
-          ))}
-        </div>
-        <div style={{...s.card,marginBottom:0}}>
-          <div style={s.cardTitle}>Motivi di Annullamento</div>
-          <div style={{display:'flex',flexDirection:'column',gap:2}}>
-            {cancelledOrders.map(o=>(
-              <div key={o.id} style={{display:'flex',alignItems:'flex-start',gap:12,padding:'10px 0',borderBottom:`1px solid ${LINE}`}}>
-                <div style={{minWidth:150}}>
-                  <div style={{fontFamily: SANS, fontWeight: 500,fontSize: 15,color:CREAM}}>{o.client}</div>
-                  <div style={{whiteSpace: 'nowrap', fontSize:11,color:MUTED}}>{o.id}{o.cancelDate?` · ${o.cancelDate}`:''}</div>
-                </div>
-                <div style={{flex:1,fontSize:12,color:(o.cancelReason||'').trim()?CREAM:MUTED,lineHeight:1.5}}>{(o.cancelReason||'').trim()||'Motivo non specificato'}</div>
-                <div style={{fontFamily: SANS, fontWeight: 500,fontSize: 15,color:ALERT,whiteSpace:'nowrap'}}>€ {orderTotal(o).toLocaleString('it-IT',{maximumFractionDigits:0})}</div>
-              </div>
-            ))}
+      <ChannelsAnalytics prospects={prospects} confirmed={confirmed}/>
+
+      {/* ══ Produzione ══ */}
+      <SectionTitle title="Produzione" sub="Pezzi degli ordini confermati, per categoria, linea e referenza"/>
+
+      {Object.keys(byCategory).length > 0 && (
+        <>
+          <div style={{...grid2, marginBottom:20}}>
+            <DonutChart data={byCategory} title="Pezzi per categoria"/>
+            <BarChart data={byCategory} title="Distribuzione per referenza"/>
+          </div>
+          <div style={{...grid2, marginBottom:20}}>
+            <BarChart data={byLine} title="Pezzi per linea"/>
+            <BarChart data={byStatus} title="Pezzi per stato ordine" labelFn={statusLabel} color={STEEL}/>
+          </div>
+        </>
+      )}
+
+      {totalOmaggio>0 && <>
+        <div style={{...s.cardTitle, marginTop:28}}>Articoli in omaggio</div>
+        <div style={{...grid2, marginBottom:20}}>
+          <BarChart data={omaggioByCategory} title="Omaggi per categoria"/>
+          <div style={box}>
+            <div style={s.cardTitle}>Dettaglio omaggi</div>
+            <table style={s.table}>
+              <thead>
+                <tr><th style={{...th, paddingLeft:0}}>Categoria</th><th style={thR}>Pz omaggio</th><th style={{...thR, paddingRight:0}}>% su prodotti</th></tr>
+              </thead>
+              <tbody>
+                {Object.entries(omaggioByCategory).sort((a,b)=>b[1]-a[1]).map(([cat,om])=>(
+                  <tr key={cat}>
+                    <td style={{...td, paddingLeft:0}}><span style={neutralChip}>{cat}</span></td>
+                    <td style={{...tdR, fontWeight:500}}>{om}</td>
+                    <td style={{...tdMutedR, paddingRight:0}}>{byCategory[cat]>0?Math.round(om/byCategory[cat]*100):0}%</td>
+                  </tr>
+                ))}
+                <tr>
+                  <td style={{...td, paddingLeft:0, borderBottom:0, fontSize:12, letterSpacing:'0.1em', textTransform:'uppercase', color:FAINT}}>Totale</td>
+                  <td style={{...tdR, borderBottom:0, fontWeight:500}}>{totalOmaggio}</td>
+                  <td style={{...tdMutedR, borderBottom:0, paddingRight:0}}>{totalPieces>0?Math.round(totalOmaggio/totalPieces*100):0}% del totale</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </>}
 
-      {shipments.length > 0 && <SamplesAnalytics shipments={shipments}/>}
-
-      <div style={s.divider}/>
-      <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:22,color:CREAM,letterSpacing:2,marginBottom:20}}>Breakdown per Referenza</div>
-      <table style={s.table}>
-        <thead>
-          <tr>{['Referenza','Linea','Categoria','Ordini','Pezzi Totali','Omaggio','% sul totale'].map(h=><th key={h} style={s.th}>{h}</th>)}</tr>
-        </thead>
-        <tbody>
-          {(()=>{
+      <div style={{...s.cardTitle, marginTop:28}}>Breakdown per referenza</div>
+      <div style={tableBox}>
+        <table style={{...s.table, minWidth:860}}>
+          <thead>
+            <tr>
+              <th style={{...th, paddingLeft:20}}>Referenza</th><th style={th}>Linea</th><th style={th}>Categoria</th>
+              <th style={thR}>Ordini</th><th style={thR}>Pezzi totali</th><th style={thR}>Omaggio</th><th style={{...th, paddingRight:20, width:180}}>% sul totale</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(()=>{
             const rows={}
             confirmed.forEach(order=>{
               getAllArticles(order).forEach(art=>{
@@ -821,25 +799,51 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
             })
             return Object.values(rows).sort((a,b)=>b.pieces-a.pieces).map(row=>(
               <tr key={row.description}>
-                <td style={{...s.td,fontFamily: SANS, fontWeight: 500,fontSize: 15}}>{row.description}</td>
-                <td style={{...s.td,color:MUTED,fontSize:11}}>{row.line}</td>
-                <td style={s.td}><span style={{display:'inline-block',padding:'2px 8px',borderRadius:2,fontSize:11,letterSpacing:2,background:`${CAT_COLORS[row.category]||GOLD}22`,color:CAT_COLORS[row.category]||FAINT,border:`1px solid ${CAT_COLORS[row.category]||GOLD}44`}}>{row.category}</span></td>
-                <td style={{...s.td,textAlign:'center'}}>{row.orders.size}</td>
-                <td style={{...s.td,fontFamily: SANS, fontWeight: 500,fontSize: 15,color:CREAM}}>{row.pieces}</td>
-                <td style={{...s.td,fontFamily: SANS, fontWeight: 500,fontSize: 15,color:row.omaggio>0?CLAY:MUTED}}>{row.omaggio>0?row.omaggio:'—'}</td>
-                <td style={s.td}>
+                <td style={{...tdName, paddingLeft:20}}>{row.description}</td>
+                <td style={tdMuted}>{row.line}</td>
+                <td style={td}><span style={neutralChip}>{row.category}</span></td>
+                <td style={tdR}>{row.orders.size}</td>
+                <td style={{...tdR, fontWeight:500}}>{row.pieces}</td>
+                <td style={{...tdR, color:row.omaggio>0?CREAM:FAINT}}>{row.omaggio>0?row.omaggio:'—'}</td>
+                <td style={{...td, paddingRight:20}}>
                   <div style={{display:'flex',alignItems:'center',gap:10}}>
-                    <div style={{flex:1,height:4,background:SURFACE_2,borderRadius:2}}>
-                      <div style={{height:'100%',width:`${Math.round(row.pieces/totalPieces*100)}%`,background:CAT_COLORS[row.category]||GOLD,borderRadius:2}}/>
+                    <div style={{...track(4),flex:1}}>
+                      <div style={{height:'100%',width:`${Math.round(row.pieces/totalPieces*100)}%`,background:BRASS,borderRadius:2}}/>
                     </div>
-                    <span style={{fontSize:11,color:MUTED,width:32}}>{Math.round(row.pieces/totalPieces*100)}%</span>
+                    <span style={{fontSize:12.5,color:MUTED,width:36,textAlign:'right'}}>{Math.round(row.pieces/totalPieces*100)}%</span>
                   </div>
                 </td>
               </tr>
             ))
           })()}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
+
+      {shipments.length > 0 && <SamplesAnalytics shipments={shipments}/>}
+
+      {cancelledCount > 0 && <>
+        <SectionTitle title="Ordini annullati" sub="Esclusi da fatturato e pezzi prodotti · tracciati qui come promemoria per migliorare"/>
+        <section style={{...band, marginBottom:20}}>
+          <StatCard bare divider label="Ordini annullati" value={cancelledCount} sub="Non conteggiati nella produzione"/>
+          <StatCard bare label="Valore annullato" value={`€ ${cancelledValue.toLocaleString('it-IT',{maximumFractionDigits:0})}`} sub="Fatturato non realizzato"/>
+        </section>
+        <div style={box}>
+          <div style={s.cardTitle}>Motivi di annullamento</div>
+          <div style={{display:'flex',flexDirection:'column'}}>
+            {cancelledOrders.map((o, idx)=>(
+              <div key={o.id} style={{display:'flex',alignItems:'flex-start',gap:16,padding:'14px 0',borderBottom: idx < cancelledOrders.length - 1 ? `1px solid ${LINE_SOFT}` : 'none'}}>
+                <div style={{minWidth:180}}>
+                  <div style={{fontWeight:500,fontSize:15,color:CREAM}}>{o.client}</div>
+                  <div style={{whiteSpace:'nowrap',fontSize:12.5,color:FAINT,marginTop:3,fontVariantNumeric:NUMS}}>{o.id}{o.cancelDate?` · ${o.cancelDate}`:''}</div>
+                </div>
+                <div style={{flex:1,fontSize:13,color:(o.cancelReason||'').trim()?CREAM:MUTED,lineHeight:1.6}}>{(o.cancelReason||'').trim()||'Motivo non specificato'}</div>
+                <div style={{fontWeight:500,fontSize:14,color:CREAM,whiteSpace:'nowrap',fontVariantNumeric:NUMS}}>€ {orderTotal(o).toLocaleString('it-IT',{maximumFractionDigits:0})}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </>}
     </div>
   )
 }
