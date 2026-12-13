@@ -16,6 +16,8 @@ import { useDraftRecovery } from '../hooks/useDraftRecovery.js'
 import NegotiationModal from '../components/NegotiationModal.jsx'
 import { IssueModal, IssuesNotice, useClientIssues } from '../components/ClientIssues.jsx'
 import { relevantIssues, orderArticles } from '../utils/issues.js'
+import { useKitMargins } from '../lib/kitMarginApi.js'
+import { pct, marginNote } from '../lib/kitMargin.js'
 import { stageOf, normalizeNegotiation, paymentTermsLines } from '../utils/negotiation.js'
 
 const TABS = ['Cliente e note', 'Articoli e prezzi', 'Taglie']
@@ -228,6 +230,8 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
   // Criticità del club che riguardano gli articoli del preventivo.
   const [clientIssues, reloadIssues] = useClientIssues(clientId)
   const relevant = useMemo(() => relevantIssues(clientIssues, orderArticles(kits)), [clientIssues, kits])
+  // Margine calcolato in Kit Builder sui kit collegati a questo preventivo
+  const kitMargin = useKitMargins(editOrder?.id ? [editOrder.id] : [])[editOrder?.id] || null
   const [issueModal, setIssueModal] = useState(false)
 
   const handleSave = async () => {
@@ -702,7 +706,10 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
               {pricingMode === 'kit' && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Quantità totale</span><span style={{ color: CREAM }}>{kitQty || '—'}</span></div>}
               <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Data</span><span style={{ color: CREAM }}>{toItalianDate(orderDate) || '—'}</span></div>
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: `1px solid ${LINE_SOFT}` }}><span>Totale preventivo</span><span style={{ color: CREAM }}>{eur(total)}</span></div>
+              {kitMargin && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Margine</span><span style={{ color: CREAM }}>{pct(kitMargin.margin)}</span></div>}
+              {kitMargin?.cons != null && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Margine a consuntivo</span><span style={{ color: CREAM }}>{pct(kitMargin.cons)}</span></div>}
             </div>
+            {kitMargin && <div style={hint}>{marginNote(kitMargin)}</div>}
           </div>
         </aside>
       </div>
