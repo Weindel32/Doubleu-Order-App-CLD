@@ -598,3 +598,38 @@ export async function generateOrderId(orderDate) {
   }
   throw new Error('numero preventivo non disponibile, riprova')
 }
+
+// ── Criticità cliente ─────────────────────────────────────────────────
+// Note interne: non escono mai nei PDF né nel modulo pubblico del club.
+const ISSUE_FIELDS = ['client_id', 'order_id', 'tag', 'severity', 'occurred_on', 'note', 'resolved', 'resolved_on', 'sp', 'category', 'model_label', 'solution']
+
+export async function fetchClientIssues(clientId) {
+  if (!clientId) return []
+  const { data, error } = await supabase.from('client_issues').select('*').eq('client_id', clientId)
+    .order('resolved').order('occurred_on', { ascending: false })
+  if (error) { console.error('fetchClientIssues:', error); return [] }
+  return data || []
+}
+
+// Tutte, per il pallino nella lista Clienti (la tabella resta piccola).
+export async function fetchAllClientIssues() {
+  const { data, error } = await supabase.from('client_issues').select('id, client_id, tag, severity, resolved')
+  if (error) { console.error('fetchAllClientIssues:', error); return [] }
+  return data || []
+}
+
+export async function saveClientIssue(issue) {
+  const row = Object.fromEntries(ISSUE_FIELDS.map(k => [k, issue[k] === '' ? null : issue[k]]))
+  const q = issue.id
+    ? supabase.from('client_issues').update(row).eq('id', issue.id)
+    : supabase.from('client_issues').insert(row)
+  const { data, error } = await q.select().single()
+  if (error) { console.error('saveClientIssue:', error); return null }
+  return data
+}
+
+export async function deleteClientIssue(id) {
+  const { error } = await supabase.from('client_issues').delete().eq('id', id)
+  if (error) { console.error('deleteClientIssue:', error); return false }
+  return true
+}

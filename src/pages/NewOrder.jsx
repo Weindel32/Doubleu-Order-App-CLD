@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import RowMenu from '../components/RowMenu.jsx'
 import useAnchor from '../components/useAnchor.js'
 import OrderFormModal from '../components/OrderFormModal.jsx'
@@ -23,6 +23,8 @@ import DiscountFields            from '../components/DiscountFields.jsx'
 import DatePicker, { toItalianDate, fromItalianDate } from '../components/DatePicker.jsx'
 import { DraftBanner, SaveStatusBadge } from '../components/DraftStatus.jsx'
 import { useDraftRecovery }      from '../hooks/useDraftRecovery.js'
+import { IssueModal, IssuesNotice, useClientIssues } from '../components/ClientIssues.jsx'
+import { relevantIssues, blockingIssues, orderArticles, tagLabel, scopeLabel } from '../utils/issues.js'
 
 const TABS = ['Cliente e note', 'Articoli e prezzi', 'Taglie', 'Pagamenti', 'Consegne']
 
@@ -232,6 +234,10 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   // Condizioni di pagamento del cliente selezionato, per proporre le rate
   // invece di farle reinserire a mano a ogni ordine.
   const clientTerms = clientId ? (clients.find(c => c.id === clientId) || null) : null
+  // Criticità del club che riguardano gli articoli di questo ordine.
+  const [clientIssues, reloadIssues] = useClientIssues(clientId)
+  const relevant = useMemo(() => relevantIssues(clientIssues, orderArticles(kits)), [clientIssues, kits])
+  const [issueModal, setIssueModal] = useState(false)
   const currentOrder = orderObj()
   const subtotal  = orderSubtotal(currentOrder)
   const shipAmount = orderShipping(currentOrder)
@@ -334,6 +340,16 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   const handleSave = async (confirmOrder=false) => {
     if (!club.trim()) { showAlert({ title: 'Manca il club', body: ['Inserisci il nome del club.'] }); return }
     if (pricingMode==='kit' && kits.some(k => !k.quantity)) { showAlert({ title: 'Manca la quantità', body: ['Inserisci la quantità per ogni kit.'] }); return }
+    // Criticità gravi e aperte sui modelli di questo ordine: alla conferma
+    // serve una verifica esplicita, ogni volta che l'ordine passa a Confermato.
+    const goingConfirmed = (confirmOrder ? 'CONFERMATO' : status) === 'CONFERMATO' && editOrder?.status !== 'CONFERMATO'
+    const blocking = goingConfirmed ? blockingIssues(relevant) : []
+    if (blocking.length && !(await askConfirm({
+      title: 'Criticità grave su questo ordine',
+      body: ['Prima di confermare, verifica con il club i punti segnalati.'],
+      list: blocking.map(r => [tagLabel(r.issue.tag), scopeLabel(r.issue), r.issue.solution ? `soluzione: ${r.issue.solution}` : r.issue.note].filter(Boolean).join(' · ')),
+      confirmLabel: 'Ho verificato, conferma', tone: 'danger',
+    }))) return
     setSaving(true); setSaveError(null)
     try {
       const id = editOrder?.id || await generateOrderId(orderDate)
@@ -602,6 +618,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
           <RowMenu size={40} items={[
             { label:'✓ Conferma ordine', onClick:()=>handleSave(true), title:'Salva con stato Confermato', disabled:saving },
             { label:'Esporta taglie (CSV)', onClick:()=>exportSizesCSV(currentOrder) },
+            { label:'Segnala criticità…', onClick:()=>setIssueModal(true), disabled:!clientId, title:clientId?undefined:'Scegli prima un cliente in anagrafica' },
             { section:' ' },
             { label:'Esci senza salvare', onClick:leave },
           ]}/>
@@ -945,6 +962,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
 
         {/* Colonna laterale fissa */}
         <aside style={{flex:'1 1 300px',minWidth:0,display:'flex',flexDirection:'column',gap:20}}>
+          {relevant.length > 0 && <IssuesNotice relevant={relevant} onReport={()=>setIssueModal(true)}/>}
           <PaymentsPanel variant="summary" payments={payments} setPayments={setPayments} orderTotal={total} order={currentOrder} clientTerms={clientTerms} onInstallmentsGranted={setInstallmentsGranted} negotiation={editOrder?.negotiation} onOpen={step===4?undefined:()=>setStep(4)}/>
           <div style={card}>
             <div style={{fontSize:12,letterSpacing:'0.1em',color:FAINT}}>CONSEGNA</div>
@@ -966,6 +984,9 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
         </aside>
       </div>
     </div>
+    {issueModal && clientId && <IssueModal clientId={clientId} clientName={club}
+      orders={editOrder?.id ? [{ id: editOrder.id, date: editOrder.date, kits }] : []} modelOrders={[{ kits }]}
+      initial={{ order_id: editOrder?.id || null }} onSaved={reloadIssues} onClose={()=>setIssueModal(false)}/>}
     {showBollaModal && <BollaModal order={currentOrder} onClose={() => setShowBollaModal(false)} onOrderUpdate={next => {
       // Solo l'esito della spedizione: le modifiche non salvate del modulo restano
       setKits(prev => applyDeliveryUpdate({ id: next.id, kits: prev }, next).kits)
