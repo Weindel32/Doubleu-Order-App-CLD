@@ -1,5 +1,6 @@
 import { ADULT_SIZES, KIDS_SIZES } from '../tokens.js'
 import { linePieces, formPieces } from './orderForms.js'
+import { loadJsPdf } from './loadJsPdf.js'
 
 // PDF del riepilogo taglie per il cliente, generato nel browser.
 // Non passa dalla stampa del browser: Safari su iPhone aggiunge sempre
@@ -37,7 +38,7 @@ export const sizesPdfName = (form) =>
   ['Riepilogo taglie', form?.order_id, form?.client_name].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '') + '.pdf'
 
 export async function buildSizesPdf({ form, lines, sizes }) {
-  const [{ jsPDF }, fonts] = await Promise.all([import('jspdf'), loadFonts()])
+  const [{ jsPDF }, fonts] = await Promise.all([loadJsPdf(), loadFonts()])
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   for (const f of fonts) {
     doc.addFileToVFS(f.file, f.data)
