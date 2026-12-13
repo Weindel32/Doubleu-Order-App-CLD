@@ -1,9 +1,10 @@
 import { askConfirm } from '../components/ConfirmDialog.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, NAVY, CLAY_TEXT, GREEN_TEXT, LINE_STRONG, RAISED, SUCCESS_LINE, SUCCESS_SOFT, ALERT_LINE, ALERT_SOFT, SURFACE_2, OVERLAY, FAINT, SANS } from '../tokens.js'
-import { s, btnStyle, btnGoldStyle } from '../tokens.js'
+import { MUTED, CREAM, FAINT, LINE, LINE_SOFT, LINE_STRONG, CHIP_BORDER, RAISED, SURFACE, ROW_HOVER, OVERLAY, BRASS, STEEL, ALERT, SUCCESS, SANS, SERIF, NUMS } from '../tokens.js'
+import { s, btnStyle, chipStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
+import RowMenu from '../components/RowMenu.jsx'
 import ProspectActivities, { ActivitySummary } from '../components/ProspectActivities.jsx'
 import { fmtDay } from '../lib/activities.js'
 import SampleTimeline from '../components/SampleTimeline.jsx'
@@ -12,25 +13,19 @@ import WebRequests from '../components/WebRequests.jsx'
 import { shipmentFromProspect } from '../components/SampleModal.jsx'
 import { STANDBY_REASONS, sendToProspectFinder, sendResultMessage } from '../lib/prospectFinder.js'
 import { ChannelOptions, channelLabel } from '../utils/channels.jsx'
+import { formatEuro } from '../utils/helpers.js'
 
 // ─── Config ──────────────────────────────────────────────────────
-const STAGE_CFG = {
-  contatto:     { color: MUTED,     border: LINE_STRONG,  bg: RAISED },
-  sample:       { color: MUTED, border: LINE_STRONG,  bg: RAISED  },
-  negoziazione: { color: MUTED,      border: LINE_STRONG,  bg: RAISED  },
-  won:          { color: GREEN_TEXT,     border: SUCCESS_LINE,  bg: SUCCESS_SOFT  },
-  lost:         { color: CLAY_TEXT,      border: ALERT_LINE,    bg: ALERT_SOFT   },
-}
+// Pallino dello stage (DESIGN §5): stessa grammatica dei chip di stato
+// degli ordini. I valori salvati non cambiano, solo l'etichetta.
+const STAGE_DOT = { contatto: FAINT, sample: STEEL, negoziazione: BRASS, won: SUCCESS, lost: ALERT }
+const STAGE_LABEL = { contatto: 'Contatto', sample: 'Sample', negoziazione: 'Negoziazione', won: 'Won', lost: 'Lost' }
 const STAGES = ['contatto','sample','negoziazione','won','lost']
 
-const CT_CFG = {
-  cliente:     { color: MUTED,     border: LINE_STRONG,  bg: RAISED  },
-  ambassador:  { color: MUTED,border: LINE_STRONG, bg: RAISED  },
-  segnalatore: { color: GREEN_TEXT,    border: SUCCESS_LINE,  bg: SUCCESS_SOFT  },
-}
 const CONTACT_TYPES   = ['cliente','ambassador','segnalatore']
 // Etichette mostrate in UI (il valore 'segnalatore' resta invariato nel database)
 const CT_LABELS       = { cliente:'cliente', ambassador:'ambassador', segnalatore:'referral' }
+const CT_TITLE        = { cliente:'Club', ambassador:'Ambassador', segnalatore:'Referral' }
 const LANGUAGES       = ['it','de','es','en']
 const EMPTY_PROSPECT = () => ({
   name:'', category:'', city:'', province:'', country:'', channel_origin:'',
@@ -40,66 +35,84 @@ const EMPTY_PROSPECT = () => ({
   relazione_pregressa:'',
 })
 
+const eur0 = (n) => formatEuro(n, 0)
+const neutralChip = {
+  display:'inline-flex', alignItems:'center', height:24, padding:'0 10px', borderRadius:12,
+  fontSize:12, fontWeight:500, color:CREAM, border:`1px solid ${CHIP_BORDER}`,
+  whiteSpace:'nowrap', fontFamily:SANS, lineHeight:1,
+}
+const dotChip = (dot) => ({ ...chipStyle(dot), height:24, fontSize:12 })
+
 // ─── Sub-components ───────────────────────────────────────────────
 function StageBadge({ stage }) {
-  const c = STAGE_CFG[stage] || STAGE_CFG.contatto
-  return (
-    <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:11, letterSpacing:2, background:c.bg, color:c.color, border:`1px solid ${c.border}` }}>
-      {stage}
-    </span>
-  )
+  return <span style={dotChip(STAGE_DOT[stage] || FAINT)}>{STAGE_LABEL[stage] || stage}</span>
 }
 
 // Badge sintetico sullo stato del preventivo più rilevante collegato al
-// club (attivo > standby > perso), visibile direttamente nella card senza
+// club (attivo > standby > perso), visibile direttamente nella riga senza
 // dover aprire il dettaglio.
 function QuoteStatusBadge({ orders }) {
   const active  = orders.find(o => o.status === 'PREVENTIVO' && !o.lost && !o.standby)
   const standby = orders.find(o => o.standby && !o.lost)
   const lost    = orders.find(o => o.lost)
-  const cfg = active  ? { label:'Preventivo attivo',        color:MUTED, bg:RAISED, border:LINE_STRONG }
-    :        standby ? { label:'Preventivo in standby',     color:MUTED,      bg:RAISED, border:LINE_STRONG }
-    :        lost    ? { label:'Preventivo perso',          color:CLAY_TEXT,      bg:ALERT_SOFT,  border:ALERT_LINE   }
+  const cfg = active  ? { label:'Preventivo attivo',    dot:BRASS }
+    :        standby ? { label:'Preventivo in standby', dot:FAINT }
+    :        lost    ? { label:'Preventivo perso',      dot:ALERT }
     :        null
   if (!cfg) return null
-  return (
-    <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:11, letterSpacing:1.5, background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.border}` }}>
-      {cfg.label}
-    </span>
-  )
+  return <span style={dotChip(cfg.dot)}>{cfg.label}</span>
 }
 
 function CTChip({ ct }) {
-  const c = CT_CFG[ct] || CT_CFG.cliente
-  return (
-    <span style={{ display:'inline-block', padding:'2px 8px', borderRadius:2, fontSize:11, letterSpacing:1, background:c.bg, color:c.color, border:`1px solid ${c.border}` }}>
-      {CT_LABELS[ct] || ct}
-    </span>
-  )
+  return <span style={neutralChip}>{CT_LABELS[ct] || ct}</span>
 }
 
 function InfoRow({ label, value }) {
   return (
-    <div>
-      <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:3 }}>{label}</div>
-      <div style={{ fontSize:13, color:CREAM }}>{value}</div>
+    <div style={{ minWidth:0 }}>
+      <div style={{ fontSize:12.5, color:FAINT, marginBottom:4 }}>{label}</div>
+      <div style={{ fontSize:14, color:CREAM, overflowWrap:'anywhere' }}>{value}</div>
     </div>
   )
 }
 
+// Sezione della scheda: titolo maiuscolo piccolo e filo sopra, niente
+// card annidate (DESIGN §7).
+function Section({ title, count, action, first, children }) {
+  return (
+    <section style={{ paddingTop: first ? 0 : 28, borderTop: first ? 'none' : `1px solid ${LINE}` }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:16, marginBottom:16 }}>
+        <div style={{ fontSize:12, letterSpacing:'0.1em', color:FAINT, textTransform:'uppercase' }}>
+          {title}{count != null && <span style={{ marginLeft:8, fontVariantNumeric:NUMS }}>{count}</span>}
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
+  )
+}
+
 const inp = { ...s.input }
+const smallBtn = { ...btnStyle(false), minHeight:32, padding:'0 14px' }
+const note = { fontSize:13, color:MUTED, lineHeight:1.6 }
+const segStyle = (active) => ({ height:32, padding:'0 14px', borderRadius:7, border:0, cursor:'pointer', fontFamily:SANS, fontSize:13, fontWeight:500, background:active?RAISED:'transparent', color:active?CREAM:MUTED, whiteSpace:'nowrap', display:'inline-flex', alignItems:'center', gap:7 })
+const Dot = ({ c }) => <span style={{ width:6, height:6, borderRadius:'50%', background:c, flexShrink:0 }}/>
+const rowHover = {
+  onMouseEnter: e => { e.currentTarget.style.background = ROW_HOVER },
+  onMouseLeave: e => { e.currentTarget.style.background = 'transparent' },
+}
 
 // ─── Prospect form (create / edit) ───────────────────────────────
 function ProspectForm({ form, setForm, prospects, onSave, onCancel, saving, title }) {
   const others = prospects.filter(p => p.id !== form.id)
   return (
-    <div>
-      <div style={{ background:SURFACE_2, padding:'20px 28px', borderBottom:`1px solid ${BORDER}`, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-        <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:22, color:CREAM, letterSpacing:2 }}>{title}</div>
-        <button onClick={onCancel} style={{ background:'none', border:'none', color:MUTED, fontSize:24, cursor:'pointer', lineHeight:1 }}>×</button>
+    <div style={{ display:'flex', flexDirection:'column', maxHeight:'calc(100vh - 64px)' }}>
+      <div style={{ padding:'24px 28px 0', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+        <div style={{ fontFamily:SERIF, fontSize:28, fontWeight:500, color:CREAM }}>{title}</div>
+        <button aria-label="Chiudi" onClick={onCancel} style={{ background:'none', border:'none', color:MUTED, fontSize:24, cursor:'pointer', lineHeight:1 }}>×</button>
       </div>
-      <div style={{ padding:'24px 28px', overflowY:'auto', maxHeight:'75vh' }}>
-        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+      <div style={{ padding:'20px 28px 24px', overflowY:'auto' }}>
+        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14 }}>
 
           <div style={{ gridColumn:'span 2' }}>
             <label style={s.label}>Nome / Ragione Sociale *</label>
@@ -177,9 +190,9 @@ function ProspectForm({ form, setForm, prospects, onSave, onCancel, saving, titl
             </select>
           </div>
 
-          <div style={{ gridColumn:'span 2', display:'flex', alignItems:'center', gap:12 }}>
-            <input type="checkbox" id="vincolo" checked={form.vincolo_altro_brand} onChange={e => setForm(f => ({ ...f, vincolo_altro_brand:e.target.checked }))} style={{ cursor:'pointer', width:16, height:16, accentColor:CLAY }}/>
-            <label htmlFor="vincolo" style={{ fontSize:12, color:CREAM, cursor:'pointer' }}>Vincolo con altro brand</label>
+          <div style={{ gridColumn:'span 2', display:'flex', alignItems:'center', gap:10 }}>
+            <input type="checkbox" id="vincolo" checked={form.vincolo_altro_brand} onChange={e => setForm(f => ({ ...f, vincolo_altro_brand:e.target.checked }))} style={{ cursor:'pointer', width:16, height:16, accentColor:BRASS }}/>
+            <label htmlFor="vincolo" style={{ fontSize:13, color:CREAM, cursor:'pointer' }}>Vincolo con altro brand</label>
           </div>
 
           <div style={{ gridColumn:'span 2' }}>
@@ -193,18 +206,17 @@ function ProspectForm({ form, setForm, prospects, onSave, onCancel, saving, titl
           </div>
         </div>
 
-        <div style={{ display:'flex', gap:8, marginTop:20 }}>
-          <button style={{ ...btnGoldStyle, padding:'8px 24px' }} onClick={onSave} disabled={saving || !form.name.trim()}>
+        <div style={{ display:'flex', gap:8, marginTop:22, justifyContent:'flex-end' }}>
+          <button style={btnStyle(false)} onClick={onCancel}>Annulla</button>
+          <button style={btnStyle(true)} onClick={onSave} disabled={saving || !form.name.trim()}>
             {saving ? 'Salvataggio…' : 'Salva'}
           </button>
-          <button style={{ ...btnStyle(false), padding:'8px 20px' }} onClick={onCancel}>Annulla</button>
         </div>
       </div>
     </div>
   )
 }
 
-// ─── Main component ───────────────────────────────────────────────
 export default function Prospects({ prospects, orders = [], onOpenOrder, onUpsert, onAddActivity, onSaveActivity, onDeleteActivity, onDelete, onSetHibernated, onNewQuote, shipments = [], onNewSample, selectedId, setSelectedId }) {
   const [tab,         setTab]         = useState('club')
   const [search,      setSearch]      = useState('')
@@ -326,13 +338,19 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
     if (ok && selectedId === p.id) closeModal()
   }
 
+  const th = { ...s.th, padding:'16px 12px', whiteSpace:'nowrap' }
+  const td = { padding:'16px 12px', borderBottom:`1px solid ${LINE_SOFT}`, verticalAlign:'middle', fontVariantNumeric:NUMS }
+  const switchTab = (k) => { setTab(k); setFilterStage('all'); setFilterCT('all') }
+  const isClub = selected?.contact_type === 'cliente'
+  const openEdit = () => setEditForm({ id:selected.id, ...selected, prospect_activities:undefined, deal_value_est: selected.deal_value_est||'', referred_by: selected.referred_by||'' })
+  const newSample = onNewSample && selected ? () => { const p = selected; closeModal(); onNewSample(shipmentFromProspect(p)) } : undefined
+
   return (
     <div>
       {!selected && (
       <>
-      {/* Top bar */}
       <PageHeader label="Pipeline commerciale e segnalatori" title="Prospects"
-        actions={<button style={btnGoldStyle}
+        actions={<button style={btnStyle(false)}
           onClick={() => setNewForm({ ...EMPTY_PROSPECT(), contact_type: isRete ? 'segnalatore' : 'cliente' })}>
           {isRete ? '+ Nuovo Contatto' : '+ Nuovo Club'}
         </button>}/>
@@ -340,405 +358,354 @@ export default function Prospects({ prospects, orders = [], onOpenOrder, onUpser
       <WebRequests prospects={prospects} onUpsert={onUpsert} onAddActivity={onAddActivity}
         onOpenProspect={id => { setTab('club'); setSelectedId(id) }}/>
 
-      {/* Tabs */}
-      <div style={{ display:'flex', borderBottom:`1px solid ${BORDER}`, marginBottom:24 }}>
-        {[{ k:'club', label:`Pipeline Club (${activeClubs.length})` }, { k:'rete', label:`Ambassador / Referral (${rete.length})` }].map(t => (
-          <button key={t.k} onClick={() => { setTab(t.k); setFilterStage('all'); setFilterCT('all') }}
-            style={{ padding:'12px 24px', background:'transparent', border:'none', borderBottom: tab===t.k ? `2px solid ${GOLD}` : '2px solid transparent', color: tab===t.k ? CREAM : MUTED, fontSize:11, cursor:'pointer', marginBottom:-1 }}>
-            {t.label}
+      {/* Schede sottili con sottolineatura, come l'editor ordine */}
+      <nav aria-label="Vista prospect" style={{ display:'flex', gap:28, borderBottom:`1px solid ${LINE}`, marginBottom:28, overflowX:'auto' }}>
+        {[{ k:'club', label:'Pipeline Club', n:activeClubs.length }, { k:'rete', label:'Ambassador / Referral', n:rete.length }].map(t => (
+          <button key={t.k} onClick={() => switchTab(t.k)} aria-current={tab===t.k ? 'page' : undefined}
+            style={{ padding:'0 0 14px', background:'none', border:0, borderBottom:`2px solid ${tab===t.k ? CREAM : 'transparent'}`, marginBottom:-1, color: tab===t.k ? CREAM : MUTED, fontFamily:SANS, fontSize:14, cursor:'pointer', whiteSpace:'nowrap' }}>
+            {t.label} <span style={{ color:FAINT, fontVariantNumeric:NUMS }}>{t.n}</span>
           </button>
         ))}
-      </div>
+      </nav>
 
-      {/* Stats */}
-      {isRete ? (
-        <div style={s.grid4}>
-          <StatCard label="Contatti"       value={rete.length} sub="Ambassador e referral"/>
-          <StatCard label="Segnalazioni"   value={totalReferrals} sub="Club presentati"/>
-          <StatCard label="Riconoscimenti" value={totalRewards > 0 ? `€ ${totalRewards.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—'} accent
+      {/* ── Fascia KPI ── */}
+      <section style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))', border:`1px solid ${LINE}`, borderRadius:14, background:SURFACE, overflow:'hidden', marginBottom:28 }}>
+        {isRete ? (<>
+          <StatCard bare divider label="Contatti"       value={rete.length} sub="Ambassador e referral"/>
+          <StatCard bare divider label="Segnalazioni"   value={totalReferrals} sub="Club presentati"/>
+          <StatCard bare divider label="Riconoscimenti" value={totalRewards > 0 ? eur0(totalRewards) : '—'}
             sub={totalRewards > 0
-              ? [totalProvv > 0 && `€ ${totalProvv.toLocaleString('it-IT',{maximumFractionDigits:0})} provvigioni`, totalProd > 0 && `€ ${totalProd.toLocaleString('it-IT',{maximumFractionDigits:0})} prodotto`].filter(Boolean).join(' · ')
+              ? [totalProvv > 0 && `${eur0(totalProvv)} provvigioni`, totalProd > 0 && `${eur0(totalProd)} prodotto`].filter(Boolean).join(' · ')
               : 'Provvigioni e prodotto'}/>
-          <StatCard label="Azioni Scadute" value={reteOverdue} sub="Da completare"/>
+          <StatCard bare label="Azioni scadute" value={reteOverdue} sub="Da completare"/>
+        </>) : (<>
+          <StatCard bare divider label="Club"          value={activeClubs.length} sub={hibernatedCount ? `+${hibernatedCount} ibernati` : 'In pipeline'}/>
+          <StatCard bare divider label="Won"           value={activeClubs.filter(p => p.stage==='won').length} sub="Convertiti"/>
+          <StatCard bare divider label="Pipeline est." value={pipeline > 0 ? eur0(pipeline) : '—'} sub="Valore stimato aperto"/>
+          <StatCard bare label="Azioni scadute" value={overdueCount} sub="Da completare"/>
+        </>)}
+      </section>
+
+      {/* ── Segmento filtri + ricerca ── */}
+      <div style={{ display:'flex', flexWrap:'wrap', gap:12, alignItems:'center', justifyContent:'space-between', marginBottom:16 }}>
+        <div role="tablist" aria-label={isRete ? 'Tipo contatto' : 'Stage'} style={{ display:'flex', flexWrap:'wrap', gap:4, padding:4, borderRadius:10, background:SURFACE, border:`1px solid ${LINE}` }}>
+          {isRete
+            ? ['all','ambassador','segnalatore'].map(ct => (
+                <button key={ct} role="tab" aria-selected={filterCT===ct} onClick={() => setFilterCT(ct)} style={segStyle(filterCT===ct)}>
+                  {ct === 'all' ? 'Tutti' : CT_TITLE[ct]}
+                </button>
+              ))
+            : ['all',...STAGES,...(hibernatedCount ? ['ibernati'] : [])].map(st => (
+                <button key={st} role="tab" aria-selected={filterStage===st} onClick={() => setFilterStage(st)} style={segStyle(filterStage===st)}>
+                  {STAGE_DOT[st] && <Dot c={STAGE_DOT[st]}/>}
+                  {st === 'all' ? 'Tutti' : st === 'ibernati' ? <>Ibernati <span style={{ color:FAINT, fontVariantNumeric:NUMS }}>{hibernatedCount}</span></> : STAGE_LABEL[st]}
+                </button>
+              ))}
         </div>
-      ) : (
-        <div style={s.grid4}>
-          <StatCard label="Club"           value={activeClubs.length} sub={hibernatedCount ? `+${hibernatedCount} ibernati` : undefined}/>
-          <StatCard label="Won"            value={activeClubs.filter(p => p.stage==='won').length} sub="Convertiti"/>
-          <StatCard label="Pipeline Est."  value={pipeline > 0 ? `€ ${pipeline.toLocaleString('it-IT',{maximumFractionDigits:0})}` : '—'} accent/>
-          <StatCard label="Azioni Scadute" value={overdueCount} sub="Da completare"/>
+        <div style={{ display:'flex', alignItems:'center', gap:14, flex:'1 1 240px', minWidth:0, justifyContent:'flex-end' }}>
+          <span style={{ fontSize:12.5, color:FAINT, whiteSpace:'nowrap', fontVariantNumeric:NUMS }}>{filtered.length} risultati</span>
+          <label className="du-field" style={{ flex:'0 1 300px', minWidth:160, display:'flex', alignItems:'center', gap:10, height:40, padding:'0 14px', boxSizing:'border-box', borderRadius:10, background:s.input.background, border:`1px solid ${LINE}`, color:FAINT }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" style={{ flexShrink:0 }}><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input className="du-bare" aria-label="Cerca prospect" placeholder="Cerca per nome o email…" value={search} onChange={e => setSearch(e.target.value)}
+              style={{ flex:1, minWidth:0, background:'none', border:0, outline:0, color:CREAM, font:'inherit', fontSize:13, padding:0 }}/>
+          </label>
         </div>
-      )}
-
-      <div style={s.divider}/>
-
-      {/* Search + filtri */}
-      <div style={{ display:'flex', gap:10, marginBottom:16, flexWrap:'wrap', alignItems:'center' }}>
-        <input style={{ ...inp, maxWidth:260, flex:'1 1 180px' }}
-          placeholder="Cerca per nome o email…"
-          value={search} onChange={e => setSearch(e.target.value)}/>
-
-        {isRete ? (
-          <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
-            {['all','ambassador','segnalatore'].map(ct => (
-              <button key={ct} onClick={() => setFilterCT(ct)}
-                style={{ padding:'5px 12px', borderRadius:3, fontSize:11, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterCT===ct ? (CT_CFG[ct]?.border||GOLD) : BORDER}`, background: filterCT===ct ? (CT_CFG[ct]?.bg||RAISED) : 'transparent', color: filterCT===ct ? (CT_CFG[ct]?.color||FAINT) : MUTED }}>
-                {ct === 'all' ? 'Tutti' : (CT_LABELS[ct] || ct)}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
-            {['all',...STAGES,...(hibernatedCount ? ['ibernati'] : [])].map(st => (
-              <button key={st} onClick={() => setFilterStage(st)}
-                style={{ padding:'5px 12px', borderRadius:3, fontSize:11, letterSpacing:1.5, cursor:'pointer', border:`1px solid ${filterStage===st ? (STAGE_CFG[st]?.border||GOLD) : BORDER}`, background: filterStage===st ? (STAGE_CFG[st]?.bg||RAISED) : 'transparent', color: filterStage===st ? (STAGE_CFG[st]?.color||FAINT) : MUTED }}>
-                {st === 'all' ? 'Tutti' : st === 'ibernati' ? `ibernati (${hibernatedCount})` : st}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
 
-      {/* Table */}
+      {/* ── Tabella ── */}
       {filtered.length === 0 ? (
         <div style={{ textAlign:'center', padding:'60px 0', color:MUTED }}>
-          <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:24 }}>
+          <div style={{ fontFamily:SERIF, fontSize:24, color:CREAM }}>
             {(isRete ? rete : clubs).length === 0
               ? (isRete ? 'Nessun contatto ancora' : 'Nessun club in pipeline')
               : 'Nessun risultato per i filtri attivi'}
           </div>
         </div>
       ) : (
-        <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
-          {filtered.map(p => {
-            const zona    = [p.city, p.province, p.country].filter(Boolean).join(', ')
-            const sub     = [p.contact_name, channelLabel(p.channel_origin), zona].filter(Boolean).join('  ·  ')
-            const nRef     = isRete ? referredBy(p.id).length : 0
-            const rewProvv = isRete ? rewardsOf(p,'provvigione') : 0
-            const rewProd  = isRete ? rewardsOf(p,'prodotto') : 0
-            return (
-              <div key={p.id} className="du-card" onClick={() => setSelectedId(p.id)}
-                style={{ display:'flex', alignItems:'center', gap:20, padding:'16px 22px', background:SURFACE_2, border:`1px solid ${BORDER}`, borderRadius:10, cursor:'pointer', flexWrap:'wrap' }}>
-
-                {/* Nome + badge + dettagli */}
-                <div style={{ flex:'1 1 260px', minWidth:0 }}>
-                  <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
-                    <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM }}>{p.name}</span>
-                    {isRete ? <CTChip ct={p.contact_type}/> : <StageBadge stage={p.stage}/>}
-                    {!isRete && <QuoteStatusBadge orders={ordersOf(p)}/>}
-                    {p.hibernated_at && (
-                      <span style={{ display:'inline-block', padding:'3px 10px', borderRadius:2, fontSize:11, letterSpacing:2, background:RAISED, color:FAINT, border:`1px solid ${LINE_STRONG}` }}>
-                        ibernato
-                      </span>
-                    )}
-                  </div>
-                  {sub && (
-                    <div style={{ fontSize:11, color:MUTED, marginTop:5, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-                      {sub}
-                    </div>
-                  )}
-                  {/* Ultima attività ed eventuale prossimo passo con scadenza */}
-                  <ActivitySummary prospect={p}/>
-                </div>
-
-                {isRete ? (
-                  <>
-                    {/* Segnalazioni */}
-                    <div style={{ textAlign:'right', flexShrink:0, minWidth:80 }}>
-                      <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>SEGNALAZIONI</div>
-                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: nRef > 0 ? GREEN : MUTED }}>{nRef}</div>
-                    </div>
-                    {/* Riconoscimenti — solo se presenti, distinti per tipo */}
-                    {rewProvv > 0 && (
-                      <div style={{ textAlign:'right', flexShrink:0, minWidth:90 }}>
-                        <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>PROVVIGIONI</div>
-                        <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM }}>
-                          € {rewProvv.toLocaleString('it-IT',{maximumFractionDigits:0})}
-                        </div>
+        <div style={{ overflowX:'auto', border:`1px solid ${LINE}`, borderRadius:14, background:SURFACE }}>
+          <table style={{ ...s.table, tableLayout:'fixed', minWidth:860 }}>
+            <colgroup>
+              <col style={{ width:'30%' }}/>
+              <col style={{ width:isRete ? 130 : 190 }}/>
+              <col/>
+              <col style={{ width:isRete ? 190 : 120 }}/>
+              <col style={{ width:56 }}/>
+            </colgroup>
+            <thead>
+              <tr>
+                <th style={{ ...th, paddingLeft:20 }}>{isRete ? 'Contatto' : 'Club'}</th>
+                <th style={th}>{isRete ? 'Tipo' : 'Stage'}</th>
+                <th style={th}>Attività</th>
+                <th style={{ ...th, textAlign:'right' }}>{isRete ? 'Segnalazioni' : 'Valore est.'}</th>
+                <th style={th}/>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(p => {
+                const zona    = [p.city, p.province, p.country].filter(Boolean).join(', ')
+                const sub     = [p.contact_name, channelLabel(p.channel_origin), zona].filter(Boolean).join(' · ')
+                const nRef     = isRete ? referredBy(p.id).length : 0
+                const rewProvv = isRete ? rewardsOf(p,'provvigione') : 0
+                const rewProd  = isRete ? rewardsOf(p,'prodotto') : 0
+                return (
+                  <tr key={p.id} onClick={() => setSelectedId(p.id)} style={{ cursor:'pointer', transition:'background 0.15s' }} {...rowHover}>
+                    <td style={{ ...td, paddingLeft:20 }}>
+                      <div style={{ fontSize:15, fontWeight:500, color:CREAM, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{p.name}</div>
+                      {sub && <div style={{ fontSize:12.5, color:FAINT, marginTop:3, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{sub}</div>}
+                    </td>
+                    <td style={td}>
+                      <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+                        {isRete ? <CTChip ct={p.contact_type}/> : <StageBadge stage={p.stage}/>}
+                        {!isRete && <QuoteStatusBadge orders={ordersOf(p)}/>}
+                        {p.hibernated_at && <span style={{ ...neutralChip, color:FAINT }}>ibernato</span>}
                       </div>
-                    )}
-                    {rewProd > 0 && (
-                      <div style={{ textAlign:'right', flexShrink:0, minWidth:90 }}>
-                        <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>PRODOTTO</div>
-                        <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:MUTED }}>
-                          € {rewProd.toLocaleString('it-IT',{maximumFractionDigits:0})}
-                        </div>
+                    </td>
+                    <td style={{ ...td, minWidth:0 }}>
+                      {/* Ultima attività ed eventuale prossimo passo con scadenza */}
+                      <div style={{ marginTop:-7 }}><ActivitySummary prospect={p}/></div>
+                    </td>
+                    <td style={{ ...td, textAlign:'right', whiteSpace:'nowrap' }}>
+                      {isRete ? (<>
+                        <div style={{ fontSize:14, fontWeight:500, color: nRef > 0 ? CREAM : FAINT }}>{nRef}</div>
+                        {/* Riconoscimenti — solo se presenti, distinti per tipo */}
+                        {(rewProvv > 0 || rewProd > 0) && (
+                          <div style={{ fontSize:12.5, color:FAINT, marginTop:3 }}>
+                            {[rewProvv > 0 && `${eur0(rewProvv)} provv.`, rewProd > 0 && `${eur0(rewProd)} prodotto`].filter(Boolean).join(' · ')}
+                          </div>
+                        )}
+                      </>) : (
+                        <span style={{ fontSize:14, fontWeight:500, color: p.deal_value_est ? CREAM : FAINT }}>
+                          {p.deal_value_est ? eur0(parseFloat(p.deal_value_est)) : '—'}
+                        </span>
+                      )}
+                    </td>
+                    <td style={{ ...td, textAlign:'center' }} onClick={e => e.stopPropagation()}>
+                      <div style={{ display:'inline-block' }}>
+                        <RowMenu label={`Azioni ${p.name}`} items={[
+                          { label:'Apri', onClick:() => setSelectedId(p.id) },
+                          { section:' ' },
+                          { label:'Elimina…', danger:true, disabled:deleting, onClick:() => handleDelete(p) },
+                        ]}/>
                       </div>
-                    )}
-                  </>
-                ) : (
-                  /* Valore stimato — solo se presente */
-                  p.deal_value_est && (
-                    <div style={{ textAlign:'right', flexShrink:0, minWidth:80 }}>
-                      <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:2 }}>VALORE EST.</div>
-                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM }}>
-                        € {parseFloat(p.deal_value_est).toLocaleString('it-IT',{maximumFractionDigits:0})}
-                      </div>
-                    </div>
-                  )
-                )}
-
-                {/* Azioni */}
-                <div onClick={e => e.stopPropagation()} style={{ display:'flex', gap:6, flexShrink:0, marginLeft:'auto' }}>
-                  <button style={{ ...btnGoldStyle, padding:'6px 16px', fontSize:11 }} onClick={() => setSelectedId(p.id)}>Apri</button>
-                  <button disabled={deleting}
-                    style={{ padding:'6px 16px', fontSize:11, letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:`1px solid ${ALERT_LINE}`, color:CLAY_TEXT }}
-                    onClick={() => handleDelete(p)}>
-                    Elimina
-                  </button>
-                </div>
-              </div>
-            )
-          })}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
         </div>
       )}
       </>
       )}
 
       {/* ── Scheda prospect a pagina intera ── */}
-      {selected && !editForm && (
-        <div>
-          <button onClick={closeModal}
-            style={{ background:'none', border:'none', color:GOLD, fontSize:11, letterSpacing:1.5, cursor:'pointer', padding:0, marginBottom:16, display:'inline-flex', alignItems:'center', gap:6 }}>
-            ← Torna ai Prospect
-          </button>
-          <div style={{ background:RAISED, border:`1px solid ${BORDER}`, borderRadius:14, overflow:'hidden' }}>
+      {selected && (
+        <div style={{ display:'flex', flexDirection:'column', gap:28 }}>
+          {/* Barra azioni */}
+          <div style={{ display:'flex', flexWrap:'wrap', gap:12, alignItems:'center', justifyContent:'space-between' }}>
+            <button onClick={closeModal} style={{ background:'none', border:0, padding:0, cursor:'pointer', fontFamily:SANS, fontSize:13, color:MUTED }}>← Prospect</button>
+            <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
+              {newSample && <button style={btnStyle(false)} onClick={newSample}>+ Campioni</button>}
+              <button style={btnStyle(false)} onClick={openEdit}>Modifica</button>
+              <RowMenu size={40} label="Altre azioni" items={[
+                { label: deleting ? 'Eliminazione…' : 'Elimina…', danger:true, disabled:deleting, onClick:() => handleDelete(selected) },
+              ]}/>
+              {isClub && onNewQuote && (
+                <button style={btnStyle(true)} onClick={() => { onNewQuote(selected); closeModal() }}>+ Preventivo</button>
+              )}
+            </div>
+          </div>
 
-            {/* Header */}
-            <div style={{ background:SURFACE_2, padding:'22px 32px', borderBottom:`1px solid ${BORDER}`, display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
-              <div>
-                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:28, color:CREAM, letterSpacing:2 }}>{selected.name}</div>
-                <div style={{ display:'flex', gap:10, marginTop:8, flexWrap:'wrap', alignItems:'center' }}>
-                  {selected.contact_type === 'cliente' && <StageBadge stage={selected.stage}/>}
-                  <CTChip ct={selected.contact_type}/>
-                  {selected.channel_origin && <span style={{ fontSize:11, color:MUTED }}>{channelLabel(selected.channel_origin)}</span>}
-                  {selected.vincolo_altro_brand && (
-                    <span style={{ fontSize:11, letterSpacing:1, color:CLAY_TEXT, background:ALERT_SOFT, border:`1px solid ${ALERT_LINE}`, padding:'2px 8px', borderRadius:2 }}>VINCOLO BRAND</span>
+          {/* Testata, come l'editor ordine */}
+          <header style={{ display:'flex', flexWrap:'wrap', alignItems:'flex-end', justifyContent:'space-between', gap:20, paddingBottom:24, borderBottom:`1px solid ${LINE}` }}>
+            <div style={{ minWidth:0 }}>
+              <div style={{ fontSize:12, letterSpacing:'0.12em', color:FAINT }}>
+                {(isClub ? 'PROSPECT' : CT_TITLE[selected.contact_type]?.toUpperCase() || 'CONTATTO')}{selected.channel_origin ? ` · ${channelLabel(selected.channel_origin).toUpperCase()}` : ''}
+              </div>
+              <h1 style={{ margin:'6px 0 10px', fontFamily:SERIF, fontWeight:500, fontSize:48, lineHeight:1.05, color:CREAM }}>{selected.name}</h1>
+              <div style={{ display:'flex', flexWrap:'wrap', alignItems:'center', gap:8, fontSize:13, color:MUTED }}>
+                {isClub && <StageBadge stage={selected.stage}/>}
+                <CTChip ct={selected.contact_type}/>
+                {selected.hibernated_at && <span style={{ ...neutralChip, color:FAINT }}>ibernato</span>}
+                {selected.vincolo_altro_brand && <span style={dotChip(ALERT)}>Vincolo brand</span>}
+                {(selected.contact_name || selected.city) && <span style={{ marginLeft:4 }}>{[selected.contact_name, selected.city].filter(Boolean).join(' · ')}</span>}
+              </div>
+            </div>
+            <div style={{ display:'flex', gap:36 }}>
+              {isClub ? (
+                <div><div style={{ fontSize:12, letterSpacing:'0.1em', color:FAINT }}>VALORE EST.</div><div style={{ fontFamily:SERIF, fontSize:36, color:CREAM, fontVariantNumeric:NUMS, whiteSpace:'nowrap' }}>{selected.deal_value_est ? eur0(parseFloat(selected.deal_value_est)) : '—'}</div></div>
+              ) : (
+                <div><div style={{ fontSize:12, letterSpacing:'0.1em', color:FAINT }}>SEGNALAZIONI</div><div style={{ fontFamily:SERIF, fontSize:36, color:CREAM, fontVariantNumeric:NUMS }}>{referredBy(selected.id).length}</div></div>
+              )}
+              {selected.next_action_date && (
+                <div><div style={{ fontSize:12, letterSpacing:'0.1em', color:FAINT }}>PROSSIMA AZIONE</div><div style={{ fontFamily:SERIF, fontSize:36, color: selected.next_action_date <= today ? ALERT : CREAM, fontVariantNumeric:NUMS, whiteSpace:'nowrap' }}>{fmtDay(selected.next_action_date)}</div></div>
+              )}
+            </div>
+          </header>
+
+          <div style={{ display:'flex', flexWrap:'wrap', gap:32, alignItems:'flex-start' }}>
+            {/* ── Sinistra: dati del contatto ── */}
+            <div style={{ flex:'999 1 460px', minWidth:0, display:'flex', flexDirection:'column', gap:28 }}>
+              {/* Stage selector — solo per i club */}
+              {isClub && (
+                <Section first title="Avanza stage">
+                  <div role="radiogroup" aria-label="Stage" style={{ display:'inline-flex', flexWrap:'wrap', gap:4, padding:4, borderRadius:10, background:SURFACE, border:`1px solid ${LINE}` }}>
+                    {STAGES.map(st => (
+                      <button key={st} role="radio" aria-checked={selected.stage === st} onClick={() => handleStageClick(st)} style={segStyle(selected.stage === st)}>
+                        <Dot c={STAGE_DOT[st]}/>{STAGE_LABEL[st]}
+                      </button>
+                    ))}
+                  </div>
+                </Section>
+              )}
+
+              {/* Club segnalati — solo per la rete */}
+              {!isClub && (
+                <Section first title="Club segnalati" count={referredBy(selected.id).length}>
+                  {referredBy(selected.id).length === 0 ? (
+                    <div style={{ ...note, color:FAINT }}>Nessuna segnalazione ancora</div>
+                  ) : (
+                    <div style={{ borderTop:`1px solid ${LINE}` }}>
+                      {referredBy(selected.id).map(c => (
+                        <div key={c.id} role="button" tabIndex={0} onClick={() => setSelectedId(c.id)} onKeyDown={e => { if (e.key === 'Enter') setSelectedId(c.id) }} {...rowHover}
+                          style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, padding:'14px 4px', borderBottom:`1px solid ${LINE_SOFT}`, cursor:'pointer' }}>
+                          <span style={{ fontSize:15, fontWeight:500, color:CREAM, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.name}</span>
+                          <StageBadge stage={c.stage}/>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Section>
+              )}
+
+              {/* Contatto */}
+              <Section title="Contatto">
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(180px, 1fr))', gap:'18px 24px' }}>
+                  {selected.contact_name  && <InfoRow label="Referente" value={selected.contact_name}/>}
+                  {selected.contact_email && <InfoRow label="Email"     value={selected.contact_email}/>}
+                  {selected.contact_phone && <InfoRow label="Telefono"  value={selected.contact_phone}/>}
+                  {selected.language      && <InfoRow label="Lingua"    value={selected.language}/>}
+                  {selected.city     && <InfoRow label="Città"     value={selected.city}/>}
+                  {selected.province && <InfoRow label="Provincia" value={selected.province}/>}
+                  {selected.country  && <InfoRow label="Paese"     value={selected.country}/>}
+                  {selected.deal_value_est && <InfoRow label="Valore est." value={formatEuro(parseFloat(selected.deal_value_est))}/>}
+                  {selected.next_action_date && (
+                    <InfoRow label="Prossima azione"
+                      value={<span style={{ color: selected.next_action_date <= today ? ALERT : CREAM }}>{fmtDay(selected.next_action_date)}</span>}/>
                   )}
                 </div>
-              </div>
-              <div style={{ display:'flex', gap:10, alignItems:'center' }}>
-                {onNewSample && (
-                  <button style={{ ...btnStyle(false), padding:'7px 18px', fontSize:11 }}
-                    onClick={() => { const p = selected; closeModal(); onNewSample(shipmentFromProspect(p)) }}>
-                    + Campioni
-                  </button>
-                )}
-                {selected.contact_type === 'cliente' && onNewQuote && (
-                  <button style={{ ...btnGoldStyle, padding:'7px 18px', fontSize:11 }}
-                    onClick={() => { onNewQuote(selected); closeModal() }}>
-                    + Preventivo
-                  </button>
-                )}
-                <button style={{ ...btnStyle(false), padding:'7px 18px', fontSize:11 }}
-                  onClick={() => setEditForm({ id:selected.id, ...selected, prospect_activities:undefined, deal_value_est: selected.deal_value_est||'', referred_by: selected.referred_by||'' })}>
-                  Modifica
-                </button>
-                <button disabled={deleting}
-                  style={{ padding:'7px 18px', fontSize:11, letterSpacing:1.5, cursor:'pointer', borderRadius:3, background:'transparent', border:`1px solid ${ALERT_LINE}`, color:CLAY_TEXT }}
-                  onClick={() => handleDelete(selected)}>
-                  {deleting ? 'Eliminazione…' : 'Elimina'}
-                </button>
-                <button onClick={closeModal} style={{ background:'none', border:'none', color:MUTED, fontSize:24, cursor:'pointer', lineHeight:1 }}>×</button>
-              </div>
-            </div>
+              </Section>
 
-            <div style={{ padding:'24px 32px', display:'grid', gridTemplateColumns:'1fr 1fr', gap:24 }}>
-
-              {/* ── Left: info ── */}
-              <div>
-                {/* Stage selector — solo per i club */}
-                {selected.contact_type === 'cliente' && (
-                  <div style={{ ...s.card, marginBottom:16 }}>
-                    <div style={s.cardTitle}>Avanza Stage</div>
-                    <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
-                      {STAGES.map(st => {
-                        const c = STAGE_CFG[st]
-                        const active = selected.stage === st
-                        return (
-                          <button key={st} onClick={() => handleStageClick(st)}
-                            style={{ padding:'6px 14px', borderRadius:3, border:`1px solid ${active ? c.border : BORDER}`, background: active ? c.bg : 'transparent', color: active ? c.color : MUTED, cursor:'pointer', fontSize:11, letterSpacing:1.5, fontWeight: active ? 700 : 400 }}>
-                            {st}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Club segnalati — solo per la rete */}
-                {selected.contact_type !== 'cliente' && (
-                  <div style={{ ...s.card, marginBottom:16 }}>
-                    <div style={s.cardTitle}>Club Segnalati ({referredBy(selected.id).length})</div>
-                    {referredBy(selected.id).length === 0 ? (
-                      <div style={{ fontSize:12, color:MUTED, fontStyle:'italic' }}>Nessuna segnalazione ancora</div>
-                    ) : (
-                      <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
-                        {referredBy(selected.id).map(c => (
-                          <div key={c.id} onClick={() => setSelectedId(c.id)}
-                            style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, padding:'10px 14px', background:SURFACE_2, borderRadius:6, border:`1px solid ${BORDER}`, cursor:'pointer' }}>
-                            <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color:CREAM, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.name}</span>
-                            <StageBadge stage={c.stage}/>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Contatto */}
-                <div style={{ ...s.card, marginBottom:16 }}>
-                  <div style={s.cardTitle}>Contatto</div>
-                  <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
-                    {selected.contact_name  && <InfoRow label="REFERENTE"     value={selected.contact_name}/>}
-                    {selected.contact_email && <InfoRow label="EMAIL"         value={selected.contact_email}/>}
-                    {selected.contact_phone && <InfoRow label="TELEFONO"      value={selected.contact_phone}/>}
-                    {selected.language      && <InfoRow label="LINGUA"        value={selected.language}/>}
-                    {selected.city     && <InfoRow label="CITTÀ"    value={selected.city}/>}
-                    {selected.province && <InfoRow label="PROVINCIA" value={selected.province}/>}
-                    {selected.country  && <InfoRow label="PAESE"     value={selected.country}/>}
-                    {selected.deal_value_est && <InfoRow label="VALORE EST."  value={`€ ${parseFloat(selected.deal_value_est).toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2})}`}/>}
-                    {selected.next_action_date && (
-                      <InfoRow label="PROSSIMA AZIONE"
-                        value={<span style={{ color: selected.next_action_date <= today ? CLAY : CREAM }}>{fmtDay(selected.next_action_date)}</span>}/>
-                    )}
-                  </div>
-                </div>
-
-                {/* Storico Commerciale — preventivi e ordini collegati a
-                    questo club via client_id, indipendentemente dallo stage. */}
-                {selected.contact_type === 'cliente' && (
-                  <div style={{ ...s.card, marginBottom:16 }}>
-                    <div style={s.cardTitle}>Storico Commerciale</div>
-                    <CommercialHistory orders={ordersOf(selected)} emptyText="Nessun preventivo o ordine collegato ancora"
-                      onOpen={onOpenOrder ? (o) => { closeModal(); onOpenOrder(o) } : undefined}/>
-                  </div>
-                )}
-
-                {/* Prospect Finder — solo per i club: se non lo segui più
-                    per ora, lo invii come ibernato a Prospect Finder così
-                    non lo ricontatta in automatico mentre lo gestisci tu. */}
-                {selected.contact_type === 'cliente' && (
-                  <div style={{ ...s.card, marginBottom:16, border:`1px solid ${GOLD}`, background:RAISED }}>
-                    <div style={s.cardTitle}>Prospect Finder</div>
-                    {selected.hibernated_at ? (
-                      <>
-                        <div style={{ fontSize:12, color:MUTED, lineHeight:1.6, marginBottom:12 }}>
-                          Ibernato il {selected.hibernated_at.slice(0,10).split('-').reverse().join('/')} — lo segue Prospect Finder,
-                          è fuori dalla pipeline attiva. Riattivalo quando torna in gioco.
-                        </div>
-                        <button style={{ ...btnGoldStyle, padding:'6px 16px', fontSize:11 }}
-                          disabled={hibSending} onClick={handleReactivate}>
-                          {hibSending ? 'Attendi…' : 'Riattiva in pipeline'}
-                        </button>
-                      </>
-                    ) : !hibForm ? (
-                      <>
-                        <div style={{ fontSize:12, color:MUTED, lineHeight:1.6, marginBottom:12 }}>
-                          Se questo club si ferma (non ora, magari tra qualche mese) puoi inviarlo a Prospect Finder come ibernato, così non lo ricontatta in automatico mentre lo segui tu.
-                        </div>
-                        <button style={{ padding:'8px 18px', fontSize:11, fontWeight:600, border:'none', borderRadius:6, cursor:'pointer', background:GOLD, color:NAVY }}
-                          onClick={() => setHibForm({ motivo:'pausa' })}>
-                          Invia a Prospect Finder come ibernato
-                        </button>
-                      </>
-                    ) : (
-                      <div>
-                        <label style={s.label}>Motivo</label>
-                        <select style={{ ...inp, cursor:'pointer', marginBottom:12 }} value={hibForm.motivo}
-                          onChange={e => setHibForm(f => ({ ...f, motivo:e.target.value }))}>
-                          {STANDBY_REASONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
-                        </select>
-                        <div style={{ display:'flex', gap:8 }}>
-                          <button style={{ ...btnGoldStyle, padding:'6px 16px', fontSize:11 }}
-                            disabled={hibSending} onClick={handleSendToProspectFinder}>
-                            {hibSending ? 'Invio…' : 'Conferma invio'}
-                          </button>
-                          <button style={{ ...btnStyle(false), padding:'6px 14px', fontSize:11 }}
-                            disabled={hibSending} onClick={() => setHibForm(null)}>
-                            Annulla
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                    {hibResult && (
-                      <div style={{ marginTop:12, fontSize:11, color: hibResult.ok ? GREEN : CLAY }}>
-                        {hibResult.ok ? '✓ ' : '⚠ '}{hibResult.message}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Relazione */}
-                {(selected.referred_by || selected.relazione_pregressa || selected.vincolo_altro_brand) && (
-                  <div style={{ ...s.card, marginBottom:16 }}>
-                    <div style={s.cardTitle}>Relazione</div>
+              {/* Relazione */}
+              {(selected.referred_by || selected.relazione_pregressa || selected.vincolo_altro_brand) && (
+                <Section title="Relazione">
+                  <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
                     {selected.referred_by && (
-                      <InfoRow label="SEGNALATO DA" value={prospects.find(p => p.id === selected.referred_by)?.name || '—'}/>
+                      <InfoRow label="Segnalato da" value={prospects.find(p => p.id === selected.referred_by)?.name || '—'}/>
                     )}
                     {selected.vincolo_altro_brand && (
-                      <div style={{ fontSize:12, color:CLAY_TEXT, marginTop:8 }}>⚠ Vincolo con altro brand attivo</div>
+                      <div style={{ display:'flex', alignItems:'center', gap:8, fontSize:13, color:ALERT }}><Dot c={ALERT}/>Vincolo con altro brand attivo</div>
                     )}
                     {selected.relazione_pregressa && (
-                      <div style={{ marginTop:10 }}>
-                        <div style={{ fontSize:11, color:MUTED, letterSpacing:2, marginBottom:3 }}>RELAZIONE PREGRESSA</div>
-                        <div style={{ fontSize:12, color:CREAM, lineHeight:1.7 }}>{selected.relazione_pregressa}</div>
-                      </div>
+                      <InfoRow label="Relazione pregressa" value={<span style={{ lineHeight:1.7 }}>{selected.relazione_pregressa}</span>}/>
                     )}
                   </div>
-                )}
+                </Section>
+              )}
 
-                {selected.notes && (
-                  <div style={{ ...s.card, marginBottom:16 }}>
-                    <div style={s.cardTitle}>Note</div>
-                    <div style={{ fontSize:12, color:CREAM, lineHeight:1.7 }}>{selected.notes}</div>
-                  </div>
-                )}
+              {selected.notes && (
+                <Section title="Note">
+                  <div style={{ fontSize:14, color:CREAM, lineHeight:1.7, whiteSpace:'pre-line' }}>{selected.notes}</div>
+                </Section>
+              )}
 
-                {/* Campionature */}
-                <SampleTimeline
-                  shipments={samplesOf(selected.id)}
-                  compact
-                  onNew={onNewSample ? () => { const p = selected; closeModal(); onNewSample(shipmentFromProspect(p)) } : undefined}
-                  emptyText="Nessun campione inviato a questo contatto"/>
-              </div>
+              {/* Storico Commerciale — preventivi e ordini collegati a
+                  questo club via client_id, indipendentemente dallo stage. */}
+              {isClub && (
+                <Section title="Storico commerciale" count={ordersOf(selected).length || null}>
+                  <CommercialHistory orders={ordersOf(selected)} emptyText="Nessun preventivo o ordine collegato ancora"
+                    onOpen={onOpenOrder ? (o) => { closeModal(); onOpenOrder(o) } : undefined}/>
+                </Section>
+              )}
 
-              {/* ── Right: activities ── */}
-              <div>
-                <div style={s.card}>
-                  <ProspectActivities prospect={selected}
-                    showReward={selected.contact_type === 'ambassador' || selected.contact_type === 'segnalatore'}
-                    onSave={payload => onSaveActivity(selected.id, payload)}
-                    onDelete={act => onDeleteActivity(selected.id, act)}
-                    onAdvanceStage={handleStageClick}/>
-                </div>
-              </div>
+              {/* Campionature */}
+              <SampleTimeline
+                shipments={samplesOf(selected.id)}
+                compact
+                onNew={newSample}
+                emptyText="Nessun campione inviato a questo contatto"/>
 
+              {/* Prospect Finder — solo per i club: se non lo segui più
+                  per ora, lo invii come ibernato a Prospect Finder così
+                  non lo ricontatta in automatico mentre lo gestisci tu. */}
+              {isClub && (
+                <Section title="Prospect Finder">
+                  {selected.hibernated_at ? (
+                    <>
+                      <div style={{ ...note, marginBottom:14 }}>
+                        Ibernato il {selected.hibernated_at.slice(0,10).split('-').reverse().join('/')} — lo segue Prospect Finder,
+                        è fuori dalla pipeline attiva. Riattivalo quando torna in gioco.
+                      </div>
+                      <button style={btnStyle(false)} disabled={hibSending} onClick={handleReactivate}>
+                        {hibSending ? 'Attendi…' : 'Riattiva in pipeline'}
+                      </button>
+                    </>
+                  ) : !hibForm ? (
+                    <>
+                      <div style={{ ...note, marginBottom:14 }}>
+                        Se questo club si ferma (non ora, magari tra qualche mese) puoi inviarlo a Prospect Finder come ibernato, così non lo ricontatta in automatico mentre lo segui tu.
+                      </div>
+                      <button style={btnStyle(false)} onClick={() => setHibForm({ motivo:'pausa' })}>
+                        Invia a Prospect Finder come ibernato
+                      </button>
+                    </>
+                  ) : (
+                    <div style={{ maxWidth:420 }}>
+                      <label style={s.label}>Motivo</label>
+                      <select style={{ ...inp, cursor:'pointer', marginBottom:14 }} value={hibForm.motivo}
+                        onChange={e => setHibForm(f => ({ ...f, motivo:e.target.value }))}>
+                        {STANDBY_REASONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                      </select>
+                      <div style={{ display:'flex', gap:8 }}>
+                        <button style={btnStyle(false)} disabled={hibSending} onClick={() => setHibForm(null)}>Annulla</button>
+                        <button style={btnStyle(false)} disabled={hibSending} onClick={handleSendToProspectFinder}>
+                          {hibSending ? 'Invio…' : 'Conferma invio'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {hibResult && (
+                    <div style={{ marginTop:12, fontSize:13, color: hibResult.ok ? SUCCESS : ALERT }}>
+                      {hibResult.ok ? '✓ ' : '⚠ '}{hibResult.message}
+                    </div>
+                  )}
+                </Section>
+              )}
             </div>
+
+            {/* ── Destra: attività ── */}
+            <aside style={{ flex:'1 1 380px', minWidth:0, background:SURFACE, border:`1px solid ${LINE}`, borderRadius:14, padding:'22px 24px' }}>
+              <ProspectActivities prospect={selected}
+                showReward={selected.contact_type === 'ambassador' || selected.contact_type === 'segnalatore'}
+                onSave={payload => onSaveActivity(selected.id, payload)}
+                onDelete={act => onDeleteActivity(selected.id, act)}
+                onAdvanceStage={handleStageClick}/>
+            </aside>
           </div>
         </div>
       )}
 
-      {/* ── Edit modal ── */}
-      {editForm && (
+      {/* ── Finestre Nuovo / Modifica ── */}
+      {(editForm || newForm) && (
         <div style={{ position:'fixed', top:0, left:0, right:0, bottom:0, background:OVERLAY, zIndex:600, display:'flex', alignItems:'center', justifyContent:'center', padding:'32px 20px' }}
-          onClick={() => setEditForm(null)}>
-          <div style={{ background:RAISED, border:`1px solid ${BORDER}`, borderRadius:14, width:'100%', maxWidth:600 }}
+          onClick={() => editForm ? setEditForm(null) : setNewForm(null)}>
+          <div role="dialog" aria-label={editForm ? 'Modifica prospect' : 'Nuovo prospect'} style={{ background:SURFACE, border:`1px solid ${LINE_STRONG}`, borderRadius:16, width:'100%', maxWidth:600, overflow:'hidden' }}
             onClick={e => e.stopPropagation()}>
-            <ProspectForm form={editForm} setForm={setEditForm} prospects={prospects}
-              onSave={handleSaveEdit} onCancel={() => setEditForm(null)} saving={saving} title="Modifica Prospect"/>
-          </div>
-        </div>
-      )}
-
-      {/* ── New prospect modal ── */}
-      {newForm && (
-        <div style={{ position:'fixed', top:0, left:0, right:0, bottom:0, background:OVERLAY, zIndex:600, display:'flex', alignItems:'center', justifyContent:'center', padding:'32px 20px' }}
-          onClick={() => setNewForm(null)}>
-          <div style={{ background:RAISED, border:`1px solid ${BORDER}`, borderRadius:14, width:'100%', maxWidth:600 }}
-            onClick={e => e.stopPropagation()}>
-            <ProspectForm form={newForm} setForm={setNewForm} prospects={prospects}
-              onSave={handleCreate} onCancel={() => setNewForm(null)} saving={saving} title="Nuovo Prospect"/>
+            {editForm
+              ? <ProspectForm form={editForm} setForm={setEditForm} prospects={prospects}
+                  onSave={handleSaveEdit} onCancel={() => setEditForm(null)} saving={saving} title="Modifica Prospect"/>
+              : <ProspectForm form={newForm} setForm={setNewForm} prospects={prospects}
+                  onSave={handleCreate} onCancel={() => setNewForm(null)} saving={saving} title="Nuovo Prospect"/>}
           </div>
         </div>
       )}
