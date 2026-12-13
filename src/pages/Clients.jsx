@@ -697,12 +697,10 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
               )}
 
               {/* Campionature */}
-              <section>
-                <SampleTimeline
-                  shipments={selected.samples}
-                  onNew={newSample}
-                  emptyText="Nessun campione inviato a questo cliente"/>
-              </section>
+              <SampleTimeline
+                shipments={selected.samples}
+                onNew={newSample}
+                emptyText="Nessun campione inviato a questo cliente"/>
 
               {/* Attività — lo storico pre-vendita registrato quando questo
                   club era ancora un prospect, se il collegamento esiste.

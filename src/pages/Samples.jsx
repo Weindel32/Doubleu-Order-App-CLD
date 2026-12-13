@@ -1,9 +1,10 @@
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { useState, useEffect } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, GREEN, CLAY_TEXT, GREEN_TEXT, RAISED, SURFACE_2, BRASS, ALERT_LINE, OVERLAY, FAINT, SANS } from '../tokens.js'
-import { s, btnStyle, btnGoldStyle } from '../tokens.js'
+import { MUTED, CREAM, FAINT, LINE, LINE_SOFT, LINE_STRONG, CHIP_BORDER, RAISED, SURFACE, ROW_HOVER, OVERLAY, SANS, SERIF, NUMS } from '../tokens.js'
+import { s, btnStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
+import RowMenu from '../components/RowMenu.jsx'
 import SampleModal, { emptyShipment, shipmentToForm } from '../components/SampleModal.jsx'
 import { exportSamplesCSV } from '../utils/exportCSV.js'
 import { buildSamplePdf, samplePdfName, documentLanguage } from '../utils/pdfSample.js'
@@ -13,9 +14,16 @@ import {
   sampleStats, recipientLabel, needsFollowUp, returnPending,
   shipmentNeedsRevision, shipmentOutcomeSummary, OUTCOMES, isGift, foreignCountryLabel, todayISO,
 } from '../utils/samples.js'
-import { PurposeBadge, OutcomeBadge, FollowUpBadge, GiftBadge, ReturnBadge } from '../components/SampleTimeline.jsx'
+import { PurposeBadge, OutcomeBadge, FollowUpBadge, GiftBadge, ReturnBadge, RevisionBadge } from '../components/SampleTimeline.jsx'
 
-const inp = { ...s.input, fontSize: 13 }
+const th = { ...s.th, padding: '16px 12px' }
+const td = { padding: '16px 12px', borderBottom: `1px solid ${LINE_SOFT}`, verticalAlign: 'middle' }
+const segStyle = (active) => ({ height: 32, padding: '0 14px', borderRadius: 7, border: 0, cursor: 'pointer', fontFamily: SANS, fontSize: 13, fontWeight: 500, background: active ? RAISED : 'transparent', color: active ? CREAM : MUTED, whiteSpace: 'nowrap' })
+const neutralChip = { display: 'inline-flex', alignItems: 'center', height: 22, padding: '0 9px', borderRadius: 11, fontSize: 12, fontWeight: 500, color: MUTED, border: `1px solid ${CHIP_BORDER}` }
+const rowHover = {
+  onMouseEnter: e => { e.currentTarget.style.background = ROW_HOVER },
+  onMouseLeave: e => { e.currentTarget.style.background = 'transparent' },
+}
 
 const VIEW_FILTERS = [
   { k: 'all',       label: 'Tutti' },
@@ -97,180 +105,150 @@ export default function Samples({
       <PageHeader label="Registro invii campioni · clienti e prospect" title="Campionature"
         actions={<>
           {filtered.length > 0 && (
-            <button style={{ ...btnStyle(false) }}
+            <button style={btnStyle(false)}
               onClick={() => exportSamplesCSV(filtered, clients, prospects)}>
               Esporta CSV
             </button>
           )}
-          <button style={btnGoldStyle} onClick={() => setForm(emptyShipment())}>+ Registra Invio</button>
+          <button style={btnStyle(true)} onClick={() => setForm(emptyShipment())}>+ Registra invio</button>
         </>}/>
 
-      {/* Cinque riquadri: a larghezze fisse si schiacciavano, così
-          vanno a capo da soli quando la finestra si stringe. */}
-      <div style={{ ...s.grid4, gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
-        <StatCard label="Invii Registrati" value={stats.count} sub={`${stats.pieces} pezzi`}/>
-        <StatCard label="Investito"        value={euro(stats.invested)} accent
+      {/* ── Fascia KPI: segue il filtro anno ── */}
+      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', border: `1px solid ${LINE}`, borderRadius: 14, background: SURFACE, overflow: 'hidden', marginBottom: 28 }}>
+        <StatCard bare divider label="Invii registrati" value={stats.count} sub={`${stats.pieces} pezzi`}/>
+        <StatCard bare divider label="Investito" value={euro(stats.invested)}
           sub={stats.outstanding > 0 ? `${euro(stats.outstanding)} da rientrare` : 'Costo merce non rientrata + spedizioni'}/>
-        <StatCard label="Regalato" value={euro(stats.gifted)}
+        <StatCard bare divider label="Regalato" value={euro(stats.gifted)}
           sub={stats.giftCount > 0 ? `${stats.giftCount} invii in omaggio` : 'Nessun omaggio registrato'}/>
-        <StatCard label="Conversione"
+        <StatCard bare divider label="Conversione"
           value={stats.conversion === null ? '—' : `${stats.conversion.toFixed(0)}%`}
           sub={stats.conversion === null ? 'Nessun esito ancora' : `${stats.converted} articoli convertiti`}/>
-        <StatCard label="Da Seguire" value={stats.toFollowUp + stats.overdue}
+        <StatCard bare label="Da seguire" value={stats.toFollowUp + stats.overdue}
           sub={`${stats.toFollowUp} solleciti · ${stats.overdue} resi scaduti`}/>
-      </div>
+      </section>
 
-      <div style={s.divider}/>
-
-      {/* Filtri */}
-      <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-        <input style={{ ...inp, maxWidth: 280, flex: '1 1 200px' }}
-          placeholder="Cerca per cliente, codice DUSP, corriere…"
-          value={search} onChange={e => setSearch(e.target.value)}/>
-
-        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+      {/* ── Segmento filtri + anno + ricerca ── */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+        <div role="tablist" aria-label="Filtro invii" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: 4, borderRadius: 10, background: SURFACE, border: `1px solid ${LINE}` }}>
           {VIEW_FILTERS.map(f => (
-            <button key={f.k} onClick={() => setFilter(f.k)}
-              style={{ padding: '6px 13px', borderRadius: 3, fontSize: 11, letterSpacing: 1.5, cursor: 'pointer',
-                border: `1px solid ${filter === f.k ? GOLD : BORDER}`,
-                background: filter === f.k ? RAISED : 'transparent',
-                color: filter === f.k ? CREAM : MUTED }}>
+            <button key={f.k} role="tab" aria-selected={filter === f.k} onClick={() => setFilter(f.k)} style={segStyle(filter === f.k)}>
               {f.label}
             </button>
           ))}
         </div>
-
-        {years.length > 1 && (
-          <select style={{ ...inp, width: 'auto', cursor: 'pointer' }} value={year} onChange={e => setYear(e.target.value)}>
-            <option value="all">Tutti gli anni</option>
-            {years.map(y => <option key={y} value={y}>{y}</option>)}
-          </select>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: '1 1 240px', minWidth: 0, justifyContent: 'flex-end' }}>
+          <span style={{ fontSize: 12.5, color: FAINT, whiteSpace: 'nowrap', fontVariantNumeric: NUMS }}>{filtered.length} risultati</span>
+          {years.length > 1 && (
+            <select aria-label="Anno" style={{ ...s.input, width: 'auto', height: 40, fontSize: 13, cursor: 'pointer' }} value={year} onChange={e => setYear(e.target.value)}>
+              <option value="all">Tutti gli anni</option>
+              {years.map(y => <option key={y} value={y}>{y}</option>)}
+            </select>
+          )}
+          <label className="du-field" style={{ flex: '0 1 300px', minWidth: 160, display: 'flex', alignItems: 'center', gap: 10, height: 40, padding: '0 14px', boxSizing: 'border-box', borderRadius: 10, background: s.input.background, border: `1px solid ${LINE}`, color: FAINT }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" style={{ flexShrink: 0 }}><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input className="du-bare" aria-label="Cerca campionature" placeholder="Cerca per cliente, codice DUSP, corriere…"
+              value={search} onChange={e => setSearch(e.target.value)}
+              style={{ flex: 1, minWidth: 0, background: 'none', border: 0, outline: 0, color: CREAM, font: 'inherit', fontSize: 13, padding: 0 }}/>
+          </label>
+        </div>
       </div>
 
-      {/* Elenco */}
+      {/* ── Tabella ── */}
       {filtered.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '60px 0', color: MUTED }}>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24 }}>
+          <div style={{ fontFamily: SERIF, fontSize: 24, color: CREAM }}>
             {list.length === 0 ? 'Nessuna campionatura registrata' : 'Nessun risultato per i filtri attivi'}
           </div>
           {list.length === 0 && (
-            <div style={{ fontSize: 12, marginTop: 10 }}>
+            <div style={{ fontSize: 13, marginTop: 10 }}>
               Registra qui ogni invio di campioni: data, articoli e destinatario restano tracciati.
             </div>
           )}
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {filtered.map(sh => {
-            const summary = shipmentOutcomeSummary(sh)
-            const outcomeEntries = OUTCOMES.filter(o => summary.counts[o]).map(o => [o, summary.counts[o]])
-            const followUp = needsFollowUp(sh)
-            return (
-            <div key={sh.id} className="du-card"
-              style={{ padding: '24px 30px', background: SURFACE_2,
-                border: `1px solid ${BORDER}`, borderLeft: `3px solid ${GOLD}`, borderRadius: 10,
-                display: 'flex', alignItems: 'center', gap: 36, flexWrap: 'wrap' }}>
-
-              {/* Destinatario, motivo, esito e follow-up: tutto lo stato
-                  rilevante si vede già dalla lista, senza aprire l'invio. */}
-              <div style={{ flex: '1 1 300px', minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>
-                    {recipientLabel(sh, clients, prospects)}
-                  </span>
-                  {sh.prospect_id && (
-                    <span style={{ fontSize: 11, letterSpacing: 1.5, color: MUTED }}>PROSPECT</span>
-                  )}
-                  {shipmentNeedsRevision(sh) && (
-                    <span style={{ fontSize: 11, letterSpacing: 1, color: FAINT }}>✎ DA RIVEDERE</span>
-                  )}
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 9 }}>
-                  <PurposeBadge purpose={sh.purpose}/>
-                  {isGift(sh) && <GiftBadge/>}
-                  {outcomeEntries.map(([outcome, count]) => (
-                    <OutcomeBadge key={outcome} outcome={outcome} count={count}/>
-                  ))}
-                  <ReturnBadge sh={sh}/>
-                  {followUp && <FollowUpBadge/>}
-                </div>
-
-                <div style={{ fontSize: 13, color: MUTED, marginTop: 9 }}>
-                  {[
-                    sh.delivery_date ? `Inviato ${fmtDate(sh.shipped_date)} → consegnato ${fmtDate(sh.delivery_date)}` : `Inviato ${fmtDate(sh.shipped_date)}`,
-                    sh.contact_name, sh.carrier,
-                  ].filter(Boolean).join('  ·  ')}
-                  {foreignCountryLabel(sh, clients, prospects) && (
-                    <span style={{ color: MUTED }}>
-                      {'  ·  '}{foreignCountryLabel(sh, clients, prospects)}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Pezzi */}
-              <div style={{ textAlign: 'right', flexShrink: 0, width: 80 }}>
-                <div style={{ fontSize: 11, color: MUTED, letterSpacing: 2, marginBottom: 3 }}>PEZZI</div>
-                <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{samplePieces(sh)}</div>
-              </div>
-
-              {/* Valore */}
-              <div style={{ textAlign: 'right', flexShrink: 0, width: 120 }}>
-                <div style={{ fontSize: 11, color: MUTED, letterSpacing: 2, marginBottom: 3 }}>COSTO</div>
-                <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>
-                  {euro(sampleCostValue(sh), 2)}
-                </div>
-              </div>
-
-              {/* Azioni */}
-              <div style={{ display: 'flex', gap: 10, flexShrink: 0, marginLeft: 'auto' }}>
-                {/* La lingua predefinita segue il paese del destinatario;
-                    l'altra resta a un clic per i casi fuori anagrafica. */}
-                <div style={{ display: 'flex' }}>
-                  <button style={{ ...btnStyle(false), padding: '7px 16px', fontSize: 11, borderRadius: '3px 0 0 3px' }}
-                    onClick={() => openSamplePDF(sh)}>
-                    Bolla Campioni
-                  </button>
-                  <button title={docLang(sh) === 'it' ? 'Stampa in inglese' : 'Stampa in italiano'}
-                    style={{ ...btnStyle(false), padding: '7px 10px', fontSize: 11, borderRadius: '0 3px 3px 0',
-                      marginLeft: 1, letterSpacing: 1, color: MUTED }}
-                    onClick={() => openSamplePDF(sh, docLang(sh) === 'it' ? 'en' : 'it')}>
-                    {docLang(sh) === 'it' ? 'EN' : 'IT'}
-                  </button>
-                </div>
-                {/* Rientro completo in un clic; i rientri parziali si segnano
-                    articolo per articolo dentro l'invio. */}
-                {onMarkReturned && returnPending(sh) && (
-                  <button style={{ padding: '7px 14px', fontSize: 11, cursor: 'pointer', borderRadius: 3,
-                    background: 'transparent', border: `1px solid ${GREEN}`, color: GREEN_TEXT }}
-                    onClick={async () => {
-                      const n = (sh.items || []).length
-                      const ok = await askConfirm({
-                        title: 'Campioni rientrati?',
-                        body: [`${recipientLabel(sh, clients, prospects)}: segno come rientrat${n === 1 ? 'o l\'articolo' : `i tutti gli ${n} articoli`}, con data di oggi.`,
-                          'Se è rientrata solo una parte, apri l\'invio e spunta i singoli articoli.'],
-                        confirmLabel: 'Segna rientrato', tone: 'green',
-                      })
-                      if (ok) onMarkReturned(sh.id, todayISO())
-                    }}>
-                    Segna rientrato
-                  </button>
-                )}
-                <button style={{ ...btnGoldStyle, padding: '7px 18px', fontSize: 11 }}
-                  onClick={() => setForm(shipmentToForm(sh))}>
-                  Apri
-                </button>
-                <button disabled={deleting}
-                  style={{ padding: '7px 16px', fontSize: 11, letterSpacing: 1.5, cursor: 'pointer', borderRadius: 3,
-                    background: 'transparent', border: `1px solid ${ALERT_LINE}`, color: CLAY_TEXT }}
-                  onClick={() => handleDelete(sh)}>
-                  Elimina
-                </button>
-              </div>
-            </div>
-          )})}
+        <div style={{ overflowX: 'auto', border: `1px solid ${LINE}`, borderRadius: 14, background: SURFACE }}>
+          <table style={{ ...s.table, tableLayout: 'fixed', minWidth: 940 }}>
+            <colgroup>
+              <col style={{ width: '32%' }}/>
+              <col/>
+              <col style={{ width: 70 }}/>
+              <col style={{ width: 120 }}/>
+              <col style={{ width: 56 }}/>
+            </colgroup>
+            <thead>
+              <tr>
+                <th style={{ ...th, paddingLeft: 20 }}>Destinatario</th>
+                <th style={th}>Stato</th>
+                <th style={{ ...th, textAlign: 'right' }}>Pezzi</th>
+                <th style={{ ...th, textAlign: 'right' }}>Costo</th>
+                <th style={th}/>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(sh => {
+                const summary = shipmentOutcomeSummary(sh)
+                const outcomeEntries = OUTCOMES.filter(o => summary.counts[o]).map(o => [o, summary.counts[o]])
+                const followUp = needsFollowUp(sh)
+                const name = recipientLabel(sh, clients, prospects)
+                const country = foreignCountryLabel(sh, clients, prospects)
+                // La lingua predefinita della bolla segue il paese del
+                // destinatario; l'altra resta a un clic.
+                const other = docLang(sh) === 'it' ? 'en' : 'it'
+                const meta = [
+                  sh.delivery_date ? `Inviato ${fmtDate(sh.shipped_date)} → consegnato ${fmtDate(sh.delivery_date)}` : `Inviato ${fmtDate(sh.shipped_date)}`,
+                  sh.contact_name, sh.carrier, country,
+                ].filter(Boolean).join(' · ')
+                return (
+                  <tr key={sh.id} onClick={() => setForm(shipmentToForm(sh))} style={{ cursor: 'pointer', transition: 'background 0.15s' }} {...rowHover}>
+                    <td style={{ ...td, paddingLeft: 20 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                        <span style={{ fontSize: 15, fontWeight: 500, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
+                        {sh.prospect_id && <span style={{ ...neutralChip, flexShrink: 0 }}>prospect</span>}
+                      </div>
+                      <div style={{ fontSize: 12.5, color: FAINT, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontVariantNumeric: NUMS }} title={meta}>{meta}</div>
+                    </td>
+                    <td style={td}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        <PurposeBadge purpose={sh.purpose}/>
+                        {isGift(sh) && <GiftBadge/>}
+                        {outcomeEntries.map(([outcome, count]) => (
+                          <OutcomeBadge key={outcome} outcome={outcome} count={count}/>
+                        ))}
+                        <ReturnBadge sh={sh}/>
+                        {followUp && <FollowUpBadge/>}
+                        {shipmentNeedsRevision(sh) && <RevisionBadge/>}
+                      </div>
+                    </td>
+                    <td style={{ ...td, textAlign: 'right', fontSize: 14, color: CREAM, fontVariantNumeric: NUMS }}>{samplePieces(sh)}</td>
+                    <td style={{ ...td, textAlign: 'right', fontSize: 14, fontWeight: 500, color: CREAM, whiteSpace: 'nowrap', fontVariantNumeric: NUMS }}>{euro(sampleCostValue(sh), 2)}</td>
+                    <td style={{ ...td, textAlign: 'center' }} onClick={e => e.stopPropagation()}>
+                      <div style={{ display: 'inline-block' }}>
+                        <RowMenu label={`Azioni ${name}`} items={[
+                          { label: 'Apri', onClick: () => setForm(shipmentToForm(sh)) },
+                          { label: 'Bolla campioni', onClick: () => openSamplePDF(sh) },
+                          { label: other === 'en' ? 'Bolla in inglese' : 'Bolla in italiano', onClick: () => openSamplePDF(sh, other) },
+                          // Rientro completo in un clic; i rientri parziali si
+                          // segnano articolo per articolo dentro l'invio.
+                          ...(onMarkReturned && returnPending(sh) ? [{ label: 'Segna rientrato', onClick: async () => {
+                            const n = (sh.items || []).length
+                            const ok = await askConfirm({
+                              title: 'Campioni rientrati?',
+                              body: [`${name}: segno come rientrat${n === 1 ? 'o l\'articolo' : `i tutti gli ${n} articoli`}, con data di oggi.`,
+                                'Se è rientrata solo una parte, apri l\'invio e spunta i singoli articoli.'],
+                              confirmLabel: 'Segna rientrato', tone: 'green',
+                            })
+                            if (ok) onMarkReturned(sh.id, todayISO())
+                          } }] : []),
+                          { section: ' ' },
+                          { label: 'Elimina…', danger: true, disabled: deleting, onClick: () => handleDelete(sh) },
+                        ]}/>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 
@@ -279,11 +257,12 @@ export default function Samples({
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: OVERLAY, zIndex: 600,
           display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '32px 20px', overflowY: 'auto' }}
           onClick={() => setForm(null)}>
-          <div style={{ background: RAISED, border: `1px solid ${BORDER}`, borderRadius: 14, width: '100%', maxWidth: 900 }}
+          <div role="dialog" aria-label={form.id ? 'Modifica campionatura' : 'Registra invio campioni'}
+            style={{ background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 14, width: '100%', maxWidth: 900 }}
             onClick={e => e.stopPropagation()}>
             <SampleModal form={form} setForm={setForm} clients={clients} prospects={prospects} orders={orders}
               onSave={handleSave} onCancel={() => setForm(null)} saving={saving}
-              title={form.id ? 'Modifica Campionatura' : 'Registra Invio Campioni'}/>
+              title={form.id ? 'Modifica campionatura' : 'Registra invio campioni'}/>
           </div>
         </div>
       )}

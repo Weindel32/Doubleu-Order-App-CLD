@@ -1,92 +1,70 @@
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT, SUCCESS_SOFT, SUCCESS_LINE, ALERT_SOFT, ALERT_LINE, RAISED, LINE_STRONG, BRASS, SURFACE_2, ALERT, SANS } from '../tokens.js'
-import { s, btnGoldStyle } from '../tokens.js'
+import { MUTED, CREAM, FAINT, LINE, LINE_SOFT, BRASS, STEEL, ALERT, SUCCESS, NUMS } from '../tokens.js'
+import { btnStyle, chipStyle } from '../tokens.js'
 import {
-  PURPOSE_LABELS, PURPOSE_CFG, GIFT_CFG, isGift, OUTCOME_LABELS, OUTCOME_CFG, fmtDate, euro,
+  PURPOSE_LABELS, isGift, OUTCOME_LABELS, fmtDate, euro,
   samplePieces, sampleCostValue, sampleInvested, sampleOutstanding,
   needsFollowUp, returnOverdue, returnPending, daysSince, itemOutcome, followUpBaseDate, todayISO,
 } from '../utils/samples.js'
 import { pfs } from '../lib/viewport.js'
 
+// Badge degli invii (DESIGN §5): chip neutri con pallino, testo normale,
+// niente maiuscolo. Il colore sta solo nel pallino.
+const chip = (dot) => ({ ...chipStyle(dot), height: 24, fontSize: pfs(12) })
+const OUTCOME_DOT = { in_attesa: FAINT, positivo: SUCCESS, negativo: ALERT, preventivo: STEEL, ordine: BRASS }
+
 export function OutcomeBadge({ outcome, count }) {
-  const cfg = OUTCOME_CFG[outcome] || OUTCOME_CFG.in_attesa
-  const label = (OUTCOME_LABELS[outcome] || outcome || 'In attesa').toUpperCase()
-  return (
-    <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 2, fontSize: pfs(11),
-      letterSpacing: 1.5, fontWeight: 600, background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}` }}>
-      {label}{count > 1 ? ` ×${count}` : ''}
-    </span>
-  )
+  const label = OUTCOME_LABELS[outcome] || outcome || 'In attesa'
+  return <span style={chip(OUTCOME_DOT[outcome] || FAINT)}>{label}{count > 1 ? ` ×${count}` : ''}</span>
 }
 
-// Motivo dell'invio (valutazione, omaggio, ecc.), stesso stile del badge esito.
+// Motivo dell'invio (valutazione, set misure, ecc.).
 export function PurposeBadge({ purpose }) {
-  const cfg = PURPOSE_CFG[purpose] || PURPOSE_CFG.valutazione
-  return (
-    <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 2, fontSize: pfs(11),
-      letterSpacing: 1.5, fontWeight: 600, background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}` }}>
-      {(PURPOSE_LABELS[purpose] || purpose || '—').toUpperCase()}
-    </span>
-  )
+  return <span style={chip(STEEL)}>{PURPOSE_LABELS[purpose] || purpose || '—'}</span>
 }
 
 // Merce regalata: affianca il motivo, non lo sostituisce.
 export function GiftBadge() {
-  return (
-    <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 2, fontSize: pfs(11),
-      letterSpacing: 1.5, fontWeight: 600, background: GIFT_CFG.bg, color: GIFT_CFG.color,
-      border: `1px solid ${GIFT_CFG.border}` }}>
-      OMAGGIO
-    </span>
-  )
+  return <span style={chip(BRASS)}>Omaggio</span>
 }
 
-// Follow-up da sollecitare o reso scaduto: stesso allarme, due testi.
-// Stato del reso, sempre visibile sulla card: da rientrare (con la data
-// prevista), scaduto, parziale o rientrato. Niente per i campioni a fondo
-// perduto: non devono tornare.
+// Stato del reso, sempre visibile: da rientrare (con la data prevista),
+// scaduto, parziale o rientrato. Niente per i campioni a fondo perduto:
+// non devono tornare.
 export function ReturnBadge({ sh }) {
   if (!sh.return_required) return null
   const items = sh.items || []
   const back = items.filter(it => it.returned).length
   const done = !!sh.returned_date || (items.length > 0 && back === items.length)
   const look = done
-    ? { c: GREEN, bg: SUCCESS_SOFT, bd: SUCCESS_LINE,
-        t: `✓ RIENTRATO${sh.returned_date ? ` IL ${fmtDate(sh.returned_date)}` : ''}` }
+    ? { dot: SUCCESS, t: `Rientrato${sh.returned_date ? ` il ${fmtDate(sh.returned_date)}` : ''}` }
     : sh.return_due_date && sh.return_due_date < todayISO()
-      ? { c: CLAY, bg: ALERT_SOFT, bd: ALERT_LINE, t: `⚠ RESO SCADUTO IL ${fmtDate(sh.return_due_date)}` }
-      : { c: GOLD, bg: RAISED, bd: LINE_STRONG,
-          t: `↩ DA RIENTRARE${sh.return_due_date ? ` ENTRO IL ${fmtDate(sh.return_due_date)}` : ''}` }
-  const partial = !done && back > 0 ? ` · ${back}/${items.length} RIENTRATI` : ''
-  return (
-    <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 2, fontSize: pfs(11),
-      letterSpacing: 1, fontWeight: 600, color: look.c, background: look.bg, border: `1px solid ${look.bd}` }}>
-      {look.t}{partial}
-    </span>
-  )
+      ? { dot: ALERT, t: `Reso scaduto il ${fmtDate(sh.return_due_date)}` }
+      : { dot: STEEL, t: `Da rientrare${sh.return_due_date ? ` entro il ${fmtDate(sh.return_due_date)}` : ''}` }
+  const partial = !done && back > 0 ? ` · ${back}/${items.length} rientrati` : ''
+  return <span style={chip(look.dot)}>{look.t}{partial}</span>
 }
 
+// Follow-up da sollecitare o reso scaduto: stesso allarme, due testi.
 export function FollowUpBadge({ overdue }) {
-  return (
-    <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 2, fontSize: pfs(11),
-      letterSpacing: 1, fontWeight: 600, color: CLAY_TEXT,
-      background: ALERT_SOFT, border: `1px solid ${ALERT_LINE}` }}>
-      {overdue ? '⚠ RESO SCADUTO' : '⚠ DA SOLLECITARE'}
-    </span>
-  )
+  return <span style={chip(ALERT)}>{overdue ? 'Reso scaduto' : 'Da sollecitare'}</span>
+}
+
+// Capo con richiesta di modifiche, indipendente dall'esito.
+export function RevisionBadge() {
+  return <span style={chip(FAINT)} title="Richiede modifiche prima di riproporlo">Da rivedere</span>
 }
 
 // Riepilogo esiti di un invio: articoli diversi possono avere feedback
 // diversi, quindi non collassiamo tutto a un badge unico.
 function ItemOutcomeRow({ it }) {
   const outcome = itemOutcome(it)
-  const cfg = OUTCOME_CFG[outcome]
   const label = [it.sp, it.description, it.color, it.size, it.quantity > 1 ? `×${it.quantity}` : null]
     .filter(Boolean).join(' ')
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '4px 0' }}>
-      <span style={{ fontSize: pfs(13), color: MUTED }}>{label || '—'}</span>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '5px 0' }}>
+      <span style={{ fontSize: pfs(13), color: MUTED, minWidth: 0 }}>{label || '—'}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-        {it.revision_requested && <span style={{ fontSize: pfs(11), color: ALERT }} title="Richiede modifiche">✎</span>}
+        {it.revision_requested && <RevisionBadge/>}
         <OutcomeBadge outcome={outcome}/>
       </div>
     </div>
@@ -100,50 +78,52 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
 
   const invested    = list.reduce((v, sh) => v + sampleInvested(sh), 0)
   const outstanding = list.reduce((v, sh) => v + sampleOutstanding(sh), 0)
+  const meta = { fontSize: pfs(12.5), color: FAINT }
 
+  // Sezione della scheda cliente / prospect: titolo e filo sopra, righe
+  // separate da linee, niente riquadri annidati (DESIGN §7).
   return (
-    <div style={s.card}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <div style={{ ...s.cardTitle, marginBottom: 0 }}>Campionature ({list.length})</div>
+    <section style={{ paddingTop: 28, borderTop: `1px solid ${LINE}` }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+        <div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT, textTransform: 'uppercase' }}>
+          Campionature<span style={{ marginLeft: 8, fontVariantNumeric: NUMS }}>{list.length}</span>
+        </div>
         {onNew && (
-          <button style={{ ...btnGoldStyle, padding: '4px 14px', fontSize: pfs(9) }} onClick={onNew}>+ Registra invio</button>
+          <button style={{ ...btnStyle(false), minHeight: 32, padding: '0 14px' }} onClick={onNew}>+ Registra invio</button>
         )}
       </div>
 
       {list.length === 0 ? (
-        <div style={{ fontSize: pfs(12), color: MUTED, fontStyle: 'italic', textAlign: 'center', padding: '20px 0' }}>
-          {emptyText}
-        </div>
+        <div style={{ fontSize: pfs(13), color: FAINT, padding: '4px 0' }}>{emptyText}</div>
       ) : (
         <>
           {!compact && (
-            <div style={{ display: 'flex', gap: 24, marginBottom: 14, paddingBottom: 12, borderBottom: `1px solid ${BORDER}` }}>
+            <div style={{ display: 'flex', gap: 32, marginBottom: 16, flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontSize: pfs(9), letterSpacing: 2, color: MUTED }}>INVESTITO IN CAMPIONI</div>
-                <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color: CREAM }}>{euro(invested, 2)}</div>
+                <div style={meta}>Investito in campioni</div>
+                <div style={{ fontSize: pfs(15), fontWeight: 500, color: CREAM, fontVariantNumeric: NUMS, marginTop: 3 }}>{euro(invested, 2)}</div>
               </div>
               {outstanding > 0 && (
                 <div>
-                  <div style={{ fontSize: pfs(9), letterSpacing: 2, color: MUTED }}>DA RIENTRARE</div>
-                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color: CLAY_TEXT }}>{euro(outstanding, 2)}</div>
+                  <div style={meta}>Da rientrare</div>
+                  <div style={{ fontSize: pfs(15), fontWeight: 500, color: ALERT, fontVariantNumeric: NUMS, marginTop: 3 }}>{euro(outstanding, 2)}</div>
                 </div>
               )}
             </div>
           )}
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {list.map(sh => {
+          <div style={{ borderTop: `1px solid ${LINE}` }}>
+            {list.map((sh, idx) => {
               const overdue  = returnOverdue(sh)
               const followUp = needsFollowUp(sh)
               const days     = daysSince(followUpBaseDate(sh))
               return (
                 <div key={sh.id} onClick={onOpen ? () => onOpen(sh) : undefined}
-                  style={{ padding: '12px 14px', background: SURFACE_2, borderRadius: 6,
-                    borderLeft: `3px solid ${GOLD}`, cursor: onOpen ? 'pointer' : 'default' }}>
+                  style={{ padding: '16px 4px', borderBottom: idx < list.length - 1 ? `1px solid ${LINE_SOFT}` : 'none', cursor: onOpen ? 'pointer' : 'default' }}>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: pfs(13), color: CREAM, letterSpacing: 0.5 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: pfs(14), fontWeight: 500, color: CREAM, fontVariantNumeric: NUMS, marginRight: 4 }}>
                         {fmtDate(sh.shipped_date)}{sh.delivery_date ? ` → ${fmtDate(sh.delivery_date)}` : ''}
                       </span>
                       <PurposeBadge purpose={sh.purpose}/>
@@ -151,11 +131,9 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
                       {overdue && <FollowUpBadge overdue/>}
                       {!overdue && followUp && <FollowUpBadge/>}
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-                      <span style={{ fontSize: pfs(13), color: MUTED }}>{samplePieces(sh)} pz</span>
-                      <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: pfs(15), color: CREAM }}>
-                        {euro(sampleCostValue(sh), 2)}
-                      </span>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, fontVariantNumeric: NUMS }}>
+                      <span style={{ fontSize: pfs(13), color: FAINT }}>{samplePieces(sh)} pz</span>
+                      <span style={{ fontSize: pfs(14), fontWeight: 500, color: CREAM }}>{euro(sampleCostValue(sh), 2)}</span>
                     </div>
                   </div>
 
@@ -164,7 +142,7 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
                   </div>
 
                   {(sh.carrier || sh.tracking) && (
-                    <div style={{ fontSize: pfs(12), color: MUTED, marginTop: 5 }}>
+                    <div style={{ ...meta, marginTop: 6 }}>
                       Spedito con {sh.carrier || '—'}{sh.tracking ? ` · ${sh.tracking}` : ''}
                     </div>
                   )}
@@ -173,20 +151,18 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
                     <div style={{ fontSize: pfs(13), color: CREAM, marginTop: 6, lineHeight: 1.6 }}>{sh.notes}</div>
                   )}
 
-                  <div style={{ display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 12, marginTop: 6, flexWrap: 'wrap' }}>
                     {returnPending(sh) && !overdue && (
-                      <span style={{ fontSize: pfs(12), color: MUTED }}>
-                        Da rientrare{sh.return_due_date ? ` entro il ${fmtDate(sh.return_due_date)}` : ''}
-                      </span>
+                      <span style={meta}>Da rientrare{sh.return_due_date ? ` entro il ${fmtDate(sh.return_due_date)}` : ''}</span>
                     )}
                     {overdue && (
-                      <span style={{ fontSize: pfs(12), color: CLAY_TEXT }}>Scaduto il {fmtDate(sh.return_due_date)}</span>
+                      <span style={{ ...meta, color: ALERT }}>Scaduto il {fmtDate(sh.return_due_date)}</span>
                     )}
                     {sh.returned_date && (
-                      <span style={{ fontSize: pfs(12), color: GREEN_TEXT }}>Rientrato il {fmtDate(sh.returned_date)}</span>
+                      <span style={{ ...meta, color: SUCCESS }}>Rientrato il {fmtDate(sh.returned_date)}</span>
                     )}
                     {followUp && (
-                      <span style={{ fontSize: pfs(12), color: MUTED }}>Nessun esito da {days} giorni</span>
+                      <span style={meta}>Nessun esito da {days} giorni</span>
                     )}
                   </div>
                 </div>
@@ -195,6 +171,6 @@ export default function SampleTimeline({ shipments, onOpen, onNew, emptyText = '
           </div>
         </>
       )}
-    </div>
+    </section>
   )
 }

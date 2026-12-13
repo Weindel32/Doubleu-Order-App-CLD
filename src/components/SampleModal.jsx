@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, ADULT_SIZES, KIDS_SIZES, CATEGORIES, CLAY_TEXT, RAISED, SURFACE_2, BRASS, LINE_STRONG, ALERT_LINE, ALERT, FAINT, SANS } from '../tokens.js'
-import { s, btnStyle, btnGoldStyle } from '../tokens.js'
+import { MUTED, CREAM, LINE, LINE_SOFT, ADULT_SIZES, KIDS_SIZES, CATEGORIES, RAISED, SURFACE, SURFACE_2, BRASS, STEEL, SUCCESS, ALERT, FAINT, SANS, SERIF, NUMS } from '../tokens.js'
+import { s, btnStyle } from '../tokens.js'
 import SpAutocomplete from './SpAutocomplete.jsx'
 import DatePicker from './DatePicker.jsx'
-import { OutcomeBadge } from './SampleTimeline.jsx'
+import { OutcomeBadge, RevisionBadge } from './SampleTimeline.jsx'
 import {
-  PURPOSES, PURPOSE_LABELS, alwaysReturned, OUTCOMES, OUTCOME_LABELS, OUTCOME_CFG,
+  PURPOSES, PURPOSE_LABELS, alwaysReturned, OUTCOMES, OUTCOME_LABELS,
   todayISO, addDaysISO, itemCostValue, itemPriceValue, euro, FOLLOW_UP_DAYS,
 } from '../utils/samples.js'
 import { buildSamplePdf, samplePdfName } from '../utils/pdfSample.js'
@@ -13,6 +13,37 @@ import { shareOrDownload } from '../lib/sizesPdf.js'
 import { showAlert } from './ConfirmDialog.jsx'
 
 const inp = { ...s.input, fontSize: 14 }
+const hint = { fontSize: 12, color: FAINT, marginTop: 5, lineHeight: 1.5 }
+const totLabel = { fontSize: 12, color: FAINT, marginBottom: 4 }
+const totValue = { fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, fontVariantNumeric: NUMS }
+const segStyle = (active) => ({ height: 32, padding: '0 14px', borderRadius: 7, border: 0, cursor: 'pointer', fontFamily: SANS, fontSize: 13, fontWeight: 500, background: active ? RAISED : 'transparent', color: active ? CREAM : MUTED, whiteSpace: 'nowrap' })
+// Pallino dell'esito sulla riga articolo (al posto della barra laterale).
+const OUTCOME_DOT = { in_attesa: FAINT, positivo: SUCCESS, negativo: ALERT, preventivo: STEEL, ordine: BRASS }
+
+// Sezione del form: titolo e filo sopra, niente card annidate (DESIGN §7).
+function Section({ title, action, first, children }) {
+  return (
+    <section style={{ paddingTop: first ? 0 : 24, marginTop: first ? 0 : 24, borderTop: first ? 'none' : `1px solid ${LINE}` }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+        <div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT, textTransform: 'uppercase' }}>{title}</div>
+        {action}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+// Interruttore on/off: stesso disegno dei toggle delle schede.
+function Switch({ on, onClick, disabled, label }) {
+  return (
+    <button type="button" role="switch" aria-checked={!!on} aria-label={label} onClick={onClick} disabled={disabled}
+      style={{ width: 40, height: 22, borderRadius: 11, position: 'relative', flexShrink: 0, border: 0, padding: 0,
+        cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1,
+        background: on ? BRASS : RAISED, transition: 'background 0.2s' }}>
+      <span style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
+    </button>
+  )
+}
 
 // _key identifica la riga lato client (per lo stato "espansa/chiusa"),
 // indipendente dalla posizione nell'array e dall'id del db — non viene
@@ -172,25 +203,21 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
 
   return (
     <div style={{ padding: 32, maxHeight: '86vh', overflowY: 'auto' }}>
-      <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: CREAM, letterSpacing: 2, marginBottom: 22 }}>
-        {title || 'Registra Invio Campioni'}
+      <div style={{ fontFamily: SERIF, fontSize: 32, fontWeight: 400, color: CREAM, lineHeight: 1.1, marginBottom: 28 }}>
+        {title || 'Registra invio campioni'}
       </div>
 
       {/* ── Destinatario ── */}
-      <div style={{ ...s.card, marginBottom: 16 }}>
-        <div style={s.cardTitle}>Destinatario</div>
+      <Section title="Destinatario" first>
 
-        <div style={{ display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' }}>
+        <div role="radiogroup" aria-label="Tipo destinatario" style={{ display: 'inline-flex', gap: 4, padding: 4, marginBottom: 16, flexWrap: 'wrap', borderRadius: 10, background: SURFACE, border: `1px solid ${LINE}` }}>
           {[
             { k: 'cliente',  label: 'Cliente acquisito' },
             { k: 'prospect', label: 'Prospect' },
             { k: 'altro',    label: 'Altro / non in archivio' },
           ].map(t => (
-            <button key={t.k} onClick={() => chooseTarget(t.k)}
-              style={{ padding: '6px 14px', borderRadius: 3, cursor: 'pointer', fontSize: 11,
-                border: `1px solid ${target === t.k ? GOLD : BORDER}`,
-                background: target === t.k ? RAISED : 'transparent',
-                color: target === t.k ? CREAM : MUTED }}>
+            <button key={t.k} role="radio" aria-checked={target === t.k} onClick={() => chooseTarget(t.k)}
+              style={segStyle(target === t.k)}>
               {t.label}
             </button>
           ))}
@@ -224,11 +251,10 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
               onChange={e => set('contact_name', e.target.value)}/>
           </div>
         </div>
-      </div>
+      </Section>
 
       {/* ── Invio ── */}
-      <div style={{ ...s.card, marginBottom: 16 }}>
-        <div style={s.cardTitle}>Invio</div>
+      <Section title="Invio">
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 12, marginBottom: 14 }}>
           <div>
@@ -236,7 +262,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
           </div>
           <div>
             <DatePicker label="Consegna" value={form.delivery_date} onChange={v => set('delivery_date', v)}/>
-            <div style={{ fontSize: 11, color: MUTED, marginTop: 4 }}>
+            <div style={hint}>
               Quando il cliente riceve il pacco
             </div>
           </div>
@@ -248,7 +274,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
           </div>
           <div>
             <DatePicker label="Follow-up" value={form.follow_up_date} onChange={v => set('follow_up_date', v)}/>
-            <div style={{ fontSize: 11, color: MUTED, marginTop: 4 }}>
+            <div style={hint}>
               {form.delivery_date
                 ? `Vuoto = sollecito ${FOLLOW_UP_DAYS}gg dopo la consegna`
                 : `Vuoto = sollecito ${FOLLOW_UP_DAYS}gg dopo l'invio`}
@@ -258,17 +284,13 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
 
         {/* L'omaggio non è un motivo alternativo: un invio in valutazione
             può essere anche regalato, e va contato nello storico. */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-          <div onClick={toggleGift}
-            style={{ width: 40, height: 22, borderRadius: 11, position: 'relative', flexShrink: 0, cursor: 'pointer',
-              background: form.omaggio ? BRASS : RAISED, transition: 'background 0.2s' }}>
-            <div style={{ position: 'absolute', top: 3, left: form.omaggio ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
-          </div>
-          <span style={{ fontSize: 13, color: form.omaggio ? CLAY : MUTED }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
+          <Switch on={form.omaggio} onClick={toggleGift} label="Omaggio"/>
+          <span style={{ fontSize: 13, color: form.omaggio ? CREAM : MUTED }}>
             {form.omaggio ? 'Regalati al cliente' : 'Non regalati'}
           </span>
-          <span style={{ fontSize: 11, color: MUTED, fontStyle: 'italic' }}>
-            — la merce resta al destinatario e non verrà fatturata
+          <span style={{ fontSize: 12, color: FAINT }}>
+            La merce resta al destinatario e non verrà fatturata
           </span>
         </div>
 
@@ -288,24 +310,19 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
               onChange={e => set('shipping_cost', e.target.value)}/>
           </div>
         </div>
-      </div>
+      </Section>
 
       {/* ── Reso ── */}
-      <div style={{ ...s.card, marginBottom: 16 }}>
-        <div style={s.cardTitle}>Reso</div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: mustReturn ? 14 : 0 }}>
-          <div onClick={() => { if (!forcedReturn) set('return_required', !form.return_required) }}
-            style={{ width: 40, height: 22, borderRadius: 11, position: 'relative', flexShrink: 0,
-              cursor: forcedReturn ? 'not-allowed' : 'pointer', opacity: forcedReturn ? 0.6 : 1,
-              background: mustReturn ? GREEN : RAISED, transition: 'background 0.2s' }}>
-            <div style={{ position: 'absolute', top: 3, left: mustReturn ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: CREAM, transition: 'left 0.2s' }}/>
-          </div>
-          <span style={{ fontSize: 12, color: mustReturn ? GREEN : MUTED }}>
+      <Section title="Reso">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: mustReturn ? 16 : 0, flexWrap: 'wrap' }}>
+          <Switch on={mustReturn} disabled={forcedReturn} label="Reso"
+            onClick={() => { if (!forcedReturn) set('return_required', !form.return_required) }}/>
+          <span style={{ fontSize: 13, color: mustReturn ? CREAM : MUTED }}>
             {mustReturn ? 'I campioni devono rientrare' : 'Campioni a fondo perduto'}
           </span>
           {forcedReturn && (
-            <span style={{ fontSize: 11, color: MUTED, fontStyle: 'italic' }}>
-              — i set misure rientrano sempre
+            <span style={{ fontSize: 12, color: FAINT }}>
+              I set misure rientrano sempre
             </span>
           )}
         </div>
@@ -320,52 +337,43 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
             </div>
           </div>
         )}
-      </div>
+      </Section>
 
       {/* ── Articoli ── */}
-      <div style={{ ...s.card, marginBottom: 20 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <div style={{ ...s.cardTitle, marginBottom: 0 }}>Campioni Inviati</div>
-          <button style={{ ...btnGoldStyle, padding: '4px 14px', fontSize: 11 }} onClick={addItem}>+ Riga</button>
-        </div>
+      <Section title="Campioni inviati"
+        action={<button style={{ ...btnStyle(false), minHeight: 32, padding: '0 14px' }} onClick={addItem}>+ Riga</button>}>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {/* Righe separate da filo: niente riquadri dentro la sezione. */}
+        <div style={{ display: 'flex', flexDirection: 'column', borderTop: `1px solid ${LINE}` }}>
           {form.items.map((it, i) => {
-            const outCfg = OUTCOME_CFG[it.outcome || 'in_attesa']
             const isOpen = expanded.has(it._key)
             const label = [it.sp, it.description, it.color, it.size, it.quantity > 1 ? `×${it.quantity}` : null]
               .filter(Boolean).join(' ')
             return (
-            <div key={it._key} style={{ background: SURFACE_2, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${outCfg.color}`, borderRadius: 8, overflow: 'hidden' }}>
+            <div key={it._key} style={{ borderBottom: `1px solid ${LINE_SOFT}`, background: isOpen ? SURFACE_2 : 'transparent', borderRadius: isOpen ? 10 : 0 }}>
 
               {/* Intestazione riga: sempre visibile, click per espandere */}
               <div onClick={() => toggleExpanded(it._key)}
-                style={{ padding: '15px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, cursor: 'pointer' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
-                  <span style={{ color: MUTED, fontSize: 16, flexShrink: 0, padding: '4px 2px' }}>{isOpen ? '▾' : '▸'}</span>
+                style={{ padding: '14px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, cursor: 'pointer' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <span style={{ color: MUTED, fontSize: 14, flexShrink: 0, width: 12 }}>{isOpen ? '▾' : '▸'}</span>
+                  <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', flexShrink: 0, background: OUTCOME_DOT[it.outcome || 'in_attesa'] || FAINT }}/>
                   <span style={{ fontSize: 13, color: CREAM, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {label || 'Nuovo articolo'}
                   </span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
-                  {it.revision_requested && (
-                    <span title="Richiede modifiche" style={{ fontSize: 11, letterSpacing: 1, padding: '2px 8px', borderRadius: 2,
-                      color: FAINT, background: RAISED, border: `1px solid ${LINE_STRONG}` }}>
-                      ✎ DA RIVEDERE
-                    </span>
-                  )}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                  {it.revision_requested && <RevisionBadge/>}
                   <OutcomeBadge outcome={it.outcome || 'in_attesa'}/>
                   <button onClick={e => { e.stopPropagation(); removeItem(i) }} disabled={form.items.length === 1}
-                    title="Rimuovi riga"
-                    style={{ padding: '7px 13px', borderRadius: 4, fontSize: 16, lineHeight: 1, marginLeft: 4,
-                      cursor: form.items.length === 1 ? 'not-allowed' : 'pointer',
-                      background: 'transparent', border: `1px solid ${ALERT_LINE}`,
-                      color: CLAY_TEXT, opacity: form.items.length === 1 ? 0.35 : 1 }}>×</button>
+                    title="Rimuovi riga" aria-label="Rimuovi riga"
+                    style={{ ...btnStyle(false), minHeight: 32, width: 32, padding: 0, marginLeft: 4, fontSize: 16, lineHeight: 1, color: MUTED,
+                      cursor: form.items.length === 1 ? 'not-allowed' : 'pointer', opacity: form.items.length === 1 ? 0.35 : 1 }}>×</button>
                 </div>
               </div>
 
               {isOpen && (
-                <div style={{ padding: '0 18px 18px' }}>
+                <div style={{ padding: '4px 14px 18px' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.4fr 1fr', gap: 10, marginBottom: 10 }}>
                     <SpAutocomplete
                       value={it.sp}
@@ -419,16 +427,16 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
                   </div>
 
                   {mustReturn && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, cursor: 'pointer', width: 'fit-content' }}>
                       <input type="checkbox" checked={!!it.returned} onChange={e => setItem(i, 'returned', e.target.checked)}
-                        style={{ cursor: 'pointer', accentColor: GREEN }}/>
-                      <span style={{ fontSize: 11, color: it.returned ? GREEN : MUTED }}>Rientrato</span>
-                    </div>
+                        style={{ cursor: 'pointer', accentColor: BRASS }}/>
+                      <span style={{ fontSize: 13, color: it.returned ? CREAM : MUTED }}>Rientrato</span>
+                    </label>
                   )}
 
                   {/* Esito di questa riga: articoli diversi nello stesso invio
                       possono avere feedback diversi */}
-                  <div style={{ paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
+                  <div style={{ paddingTop: 12, borderTop: `1px solid ${LINE}` }}>
                     <div style={{ display: 'grid', gridTemplateColumns: it.outcome === 'ordine' ? '1fr 1fr' : '1fr', gap: 10, marginBottom: 8 }}>
                       <div>
                         <label style={s.label}>Esito articolo</label>
@@ -456,7 +464,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
                           <input type="checkbox" checked={!!it.revision_requested}
                             onChange={e => setItem(i, 'revision_requested', e.target.checked)}
                             style={{ cursor: 'pointer', accentColor: BRASS }}/>
-                          <span style={{ fontSize: 11, color: it.revision_requested ? ALERT : MUTED }}>
+                          <span style={{ fontSize: 13, color: it.revision_requested ? CREAM : MUTED }}>
                             Richiede modifiche prima di riproporlo — a prescindere dall'esito
                           </span>
                         </label>
@@ -473,48 +481,47 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
           {SIZE_HINTS.map(sz => <option key={sz} value={sz}/>)}
         </datalist>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 24, marginTop: 16, paddingTop: 14, borderTop: `1px solid ${BORDER}`, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 32, marginTop: 18, flexWrap: 'wrap' }}>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>PEZZI</div>
-            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{pieces}</div>
+            <div style={totLabel}>Pezzi</div>
+            <div style={totValue}>{pieces}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>VALORE A COSTO</div>
-            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{euro(costValue, 2)}</div>
+            <div style={totLabel}>Valore a costo</div>
+            <div style={totValue}>{euro(costValue, 2)}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>VALORE AL CLUB</div>
-            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: MUTED }}>{euro(priceValue, 2)}</div>
+            <div style={totLabel}>Valore al club</div>
+            <div style={{ ...totValue, color: MUTED }}>{euro(priceValue, 2)}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 11, letterSpacing: 2, color: MUTED }}>COSTO CON SPEDIZIONE</div>
-            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{euro(totalCost, 2)}</div>
+            <div style={totLabel}>Costo con spedizione</div>
+            <div style={totValue}>{euro(totalCost, 2)}</div>
           </div>
         </div>
-      </div>
+      </Section>
 
       {/* ── Note generali sull'invio ── */}
-      <div style={{ ...s.card, marginBottom: 20 }}>
-        <div style={s.cardTitle}>Note Invio</div>
+      <Section title="Note invio">
         <textarea style={{ ...inp, minHeight: 60, resize: 'vertical' }} value={form.notes}
           placeholder="Dettagli sulla spedizione, contesto dell'invio…"
           onChange={e => set('notes', e.target.value)}/>
-      </div>
+      </Section>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button style={{ ...btnGoldStyle, padding: '9px 26px' }} onClick={onSave} disabled={saving || !canSave}>
-          {saving ? 'Salvataggio…' : 'Salva Invio'}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 28, paddingTop: 20, borderTop: `1px solid ${LINE}` }}>
+        <button style={btnStyle(true)} onClick={onSave} disabled={saving || !canSave}>
+          {saving ? 'Salvataggio…' : 'Salva invio'}
         </button>
-        <button style={{ ...btnStyle(false), padding: '9px 20px' }} onClick={onCancel}>Annulla</button>
+        <button style={btnStyle(false)} onClick={onCancel}>Annulla</button>
         {form.id && (
-          <button style={{ ...btnStyle(false), padding: '9px 20px' }}
+          <button style={btnStyle(false)}
             onClick={() => buildSamplePdf(form, clients, prospects)
               .then(b => shareOrDownload(b, samplePdfName(form, clients, prospects))).catch(e => { console.error('Bolla campioni:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })}>
-            Bolla Campioni
+            Bolla campioni
           </button>
         )}
         {!canSave && (
-          <span style={{ fontSize: 12, color: MUTED, alignSelf: 'center' }}>
+          <span style={{ fontSize: 12.5, color: FAINT }}>
             Servono destinatario, data e almeno un articolo
           </span>
         )}
