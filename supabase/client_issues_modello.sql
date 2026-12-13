@@ -10,7 +10,7 @@
 --
 -- Additiva: nessuna colonna rimossa. L'unico valore rinominato è
 -- 'contestazioni_qualita' -> 'qualita' (al 13/12/2026 la tabella è vuota).
--- Si può rieseguire.
+-- Si può rieseguire. Applicata in produzione il 13/12/2026.
 begin;
 
 alter table public.client_issues
