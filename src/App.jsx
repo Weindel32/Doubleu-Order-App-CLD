@@ -17,6 +17,7 @@ import GlobalSearch from './components/GlobalSearch.jsx'
 import NewOrder  from './pages/NewOrder.jsx'
 import NewQuote  from './pages/NewQuote.jsx'
 import Analytics from './pages/Analytics.jsx'
+import Settings  from './pages/Settings.jsx'
 import Login     from './pages/Login.jsx'
 import { fetchOrders, deleteOrder, fetchClients, upsertClient, resolveClientId, updateClient, createClient, linkOrderToClient, fetchProspects, upsertProspect, addProspectActivity, deleteProspect, setProspectHibernated, markQuoteLost, restoreQuote, markQuoteStandby, restoreFromStandby, saveNegotiation, fetchSampleShipments, upsertSampleShipment, deleteSampleShipment, updateSampleItemOutcome, markSampleReturned } from './lib/dataService.js'
 import { needsAlert, isConfirmed, applyDeliveryUpdate } from './utils/helpers.js'
@@ -80,7 +81,7 @@ function MenuButton({ icon, label, onClick, tone }) {
   )
 }
 
-function AccountMenu({ narrow, onLogout, onChangePassword }) {
+function AccountMenu({ narrow, onLogout, onChangePassword, onSettings }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {
@@ -97,6 +98,7 @@ function AccountMenu({ narrow, onLogout, onChangePassword }) {
       {open && (
         <div role="menu" style={{ position: 'absolute', bottom: 'calc(100% + 8px)', left: 0, width: 216, padding: 6, boxSizing: 'border-box',
           background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 12, boxShadow: '0 12px 32px rgba(0,0,0,0.45)', zIndex: 400 }}>
+          <MenuButton icon={<NavIcon name="settings" size={16}/>} label="Impostazioni e guida" onClick={pick(onSettings)}/>
           <MenuButton icon={<NavIcon name="key" size={16}/>} label="Cambia password" onClick={pick(onChangePassword)}/>
           <MenuButton icon={<NavIcon name="logout" size={16}/>} label="Esci" onClick={pick(onLogout)} tone={ALERT}/>
         </div>
@@ -163,6 +165,9 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
     { label: 'Analisi', items: [
       { key: 'analytics',  label: 'Analytics',    icon: 'analytics' },
     ] },
+    { label: 'Sistema', items: [
+      { key: 'settings',   label: 'Impostazioni', icon: 'settings' },
+    ] },
   ]
 
   return (
@@ -184,7 +189,7 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
         ))}
       </nav>
       <VersionBar narrow={narrow}/>
-      <AccountMenu narrow={narrow} onLogout={onLogout} onChangePassword={onChangePassword}/>
+      <AccountMenu narrow={narrow} onLogout={onLogout} onChangePassword={onChangePassword} onSettings={() => setView('settings')}/>
     </aside>
   )
 }
@@ -600,6 +605,7 @@ export default function App() {
         {view === 'prospects'  && <Prospects prospects={prospects} orders={orders} onOpenOrder={openOrderOrQuote} onUpsert={handleUpsertProspect} onAddActivity={handleAddActivity} onSaveActivity={handleSaveActivity} onDeleteActivity={handleDeleteActivity} onDelete={handleDeleteProspect} onSetHibernated={handleSetHibernated} onNewQuote={handleNewQuoteFromProspect} shipments={shipments} onNewSample={handleNewSample} selectedId={selectedProspectId} setSelectedId={setSelectedProspectId}/>}
         {view === 'samples'    && <Samples   shipments={shipments} clients={clients} prospects={prospects} orders={orders} onUpsert={handleUpsertShipment} onDelete={handleDeleteShipment} onMarkReturned={handleMarkSampleReturned} initialDraft={sampleDraft} onDraftConsumed={() => setSampleDraft(null)}/>}
         {view === 'analytics'  && <Analytics orders={orders} shipments={shipments} prospects={prospects}/>}
+        {view === 'settings'   && <Settings onChangePassword={handleChangePassword} onLogout={handleLogout}/>}
         {view === 'new'        && <NewOrder  editOrder={editOrder} prefillClient={prefillClient} reorderFrom={reorderFrom} clients={clients} setView={navigate} onSaved={handleSavedOrder} onResolveClientId={handleResolveClientId} onDeliveryUpdate={handleDeliveryUpdate}/>}
         {view === 'newQuote'   && <NewQuote  editOrder={editOrder} prefillClient={prefillClient} clients={clients} setView={navigate} onSaved={handleSavedQuote} onResolveClientId={handleResolveClientId} onSaveNegotiation={handleSaveNegotiation}/>}
        </div>

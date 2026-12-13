@@ -12,6 +12,7 @@ import MobileProspects   from './MobileProspects.jsx'
 import MobileSamples     from './MobileSamples.jsx'
 import NavIcon           from '../components/NavIcon.jsx'
 import { reloadApp }     from '../components/ReloadApp.jsx'
+import Settings          from '../pages/Settings.jsx'
 
 // Cinque schede in basso, come vuole iOS. Statistiche, Prospect, Campioni
 // e account stanno in "Altro".
@@ -26,10 +27,11 @@ const MORE_TABS = [
   { key: 'analytics', label: 'Statistiche', icon: 'analytics' },
   { key: 'prospects', label: 'Prospect',    icon: 'prospects' },
   { key: 'samples',   label: 'Campioni',    icon: 'samples' },
+  { key: 'settings',  label: 'Impostazioni e guida', icon: 'settings' },
 ]
 
 // Titolo della pagina nella testata (in Home il marchio).
-const TITLES = { orders: 'Ordini', quotes: 'Preventivi', clients: 'Clienti', analytics: 'Statistiche', prospects: 'Prospect', samples: 'Campionature' }
+const TITLES = { orders: 'Ordini', quotes: 'Preventivi', clients: 'Clienti', analytics: 'Statistiche', prospects: 'Prospect', samples: 'Campionature', settings: 'Impostazioni' }
 
 export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, clients, prospects, onLogout, onChangePassword, onUpsertClient, onUpsertProspect, onAddActivity, onSaveActivity, onDeleteActivity, onDeleteProspect, onSetHibernated, shipments = [], onUpsertShipment, onDeleteShipment, onSampleItemOutcome, onMarkSampleReturned }) {
   const [tab, setTab]                   = useState('home')
@@ -115,6 +117,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
                                   onUpsert={onUpsertShipment} onDelete={onDeleteShipment}
                                   onItemOutcome={onSampleItemOutcome} onMarkReturned={onMarkSampleReturned} />}
         {tab === 'analytics' && <MobileAnalytics orders={orders} />}
+        {tab === 'settings'  && <Settings phone onChangePassword={onChangePassword} onLogout={onLogout} />}
       </div>
 
       {/* "Altro" bottom sheet */}
