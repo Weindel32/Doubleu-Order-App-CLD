@@ -149,15 +149,21 @@ export function grossUnitPrice(order, net) {
   return Math.round(n * (1 + (parseFloat(order.ivaRate) || 22) / 100) * 100) / 100
 }
 
+// Al centesimo: un totale e' un importo da fatturare. Senza arrotondamento
+// l'IVA lasciava frazioni di centesimo (1.319,7228 €) e la virgola mobile
+// residui come 0,0000000000002 €, abbastanza per far risultare "da
+// incassare" un ordine pagato per intero.
+const cents = (n) => Math.round((Number(n) || 0) * 100) / 100
+
 export function orderTotal(order) {
-  return orderTaxable(order) + orderIVA(order) + orderShipping(order)
+  return cents(orderTaxable(order) + orderIVA(order) + orderShipping(order))
 }
 
 export function paymentSummary(order) {
   const total   = orderTotal(order)
-  const paid    = (order.payments || []).filter(p => p.paid).reduce((s, p)  => s + (parseFloat(p.amount) || 0), 0)
-  const pending = (order.payments || []).filter(p => !p.paid).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0)
-  return { total, paid, pending, residual: Math.max(0, total - paid - pending) }
+  const paid    = cents((order.payments || []).filter(p => p.paid).reduce((s, p)  => s + (parseFloat(p.amount) || 0), 0))
+  const pending = cents((order.payments || []).filter(p => !p.paid).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0))
+  return { total, paid, pending, residual: Math.max(0, cents(total - paid - pending)) }
 }
 
 export function parseDate(str) {

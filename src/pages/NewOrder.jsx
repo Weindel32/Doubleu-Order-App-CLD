@@ -259,7 +259,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   const total     = calcOrderTotal(currentOrder)
   const totalPaid = payments.filter(p=>p.paid).reduce((s,p)=>s+(parseFloat(p.amount)||0),0)
   const totalPend = payments.filter(p=>!p.paid).reduce((s,p)=>s+(parseFloat(p.amount)||0),0)
-  const residual  = Math.max(0,total-totalPaid-totalPend)
+  const residual  = Math.max(0,Math.round((total-totalPaid-totalPend)*100)/100)
 
   // ── Kit / article helpers ─────────────────────────────────────
   const updateKit  =(ki,f,v)=> setKits(kits.map((k,i)=>i===ki?{...k,[f]:v}:k))

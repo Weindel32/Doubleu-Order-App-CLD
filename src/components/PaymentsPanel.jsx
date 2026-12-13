@@ -45,7 +45,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
 
   const totalPaid    = payments.filter(p => p.paid).reduce((s, p)  => s + (parseFloat(p.amount) || 0), 0)
   const totalPending = payments.filter(p => !p.paid).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0)
-  const residual     = Math.max(0, orderTotal - totalPaid - totalPending)
+  const residual     = Math.max(0, Math.round((orderTotal - totalPaid - totalPending) * 100) / 100)
 
   const handleTypeChange = (type) => {
     const updates = { type }
