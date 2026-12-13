@@ -1,4 +1,5 @@
 import { loadFonts } from './sizesPdf.js'
+import { loadJsPdf } from './loadJsPdf.js'
 
 // Base comune dei PDF veri (jsPDF) dell'app: caratteri del marchio, intestazione blu, fascia dati,
 // salto pagina e piede. Non passano dalla stampa del browser: niente link e data aggiunti da
@@ -15,7 +16,7 @@ export const eur = (n) => '€ ' + (Number(n) || 0).toLocaleString('it-IT', { mi
 export const pdfName = (...parts) => parts.filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '') + '.pdf'
 
 export async function newPdf(title) {
-  const [{ jsPDF }, fonts] = await Promise.all([import('jspdf'), loadFonts()])
+  const [{ jsPDF }, fonts] = await Promise.all([loadJsPdf(), loadFonts()])
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   for (const f of fonts) { doc.addFileToVFS(f.file, f.data); doc.addFont(f.file, f.family, f.style) }
   doc.setProperties({ title, author: 'DOUBLEU' })

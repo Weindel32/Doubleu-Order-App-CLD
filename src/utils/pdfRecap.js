@@ -2,6 +2,7 @@ import { ADULT_SIZES, KIDS_SIZES } from '../tokens.js'
 import { getAllArticles, artPieceCount } from '../utils/helpers.js'
 import { italianDay } from '../lib/production.js'
 import { loadFonts } from '../lib/sizesPdf.js'
+import { loadJsPdf } from '../lib/loadJsPdf.js'
 
 // Riepilogo per il club: articoli, colori, taglie e quantita' da verificare e confermare prima
 // della produzione. Niente prezzi, niente codici interni. PDF vero generato nel browser (jsPDF):
@@ -22,7 +23,7 @@ const usedSizes = (sizes, values) => sizes.filter(sz => (parseInt(values?.[sz]) 
 // La data dell'ordine per il club e' quella in cui ci ha mandato le taglie (submitted_at del modulo);
 // senza modulo resta la data dell'ordine.
 export async function buildRecapPdf(order, sizesSubmittedAt = null) {
-  const [{ jsPDF }, fonts] = await Promise.all([import('jspdf'), loadFonts()])
+  const [{ jsPDF }, fonts] = await Promise.all([loadJsPdf(), loadFonts()])
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   for (const f of fonts) { doc.addFileToVFS(f.file, f.data); doc.addFont(f.file, f.family, f.style) }
   doc.setProperties({ title: recapPdfName(order).replace(/\.pdf$/, ''), author: 'DOUBLEU' })

@@ -11,6 +11,22 @@ const ReloadNotice    = lazy(() => import('./components/ReloadApp.jsx').then(m =
 const ClientOrderForm = lazy(() => import('./pages/ClientOrderForm.jsx'))
 const Courtesy        = lazy(() => import('./pages/Courtesy.jsx'))
 
+// Dopo un deploy i file a caricamento differito della versione precedente
+// non esistono più: una scheda aperta da prima fallisce l'import (schermata
+// nera, PDF che non parte). Vite lo segnala con 'vite:preloadError':
+// ricarichiamo una volta per prendere la versione nuova. La guardia in
+// sessionStorage evita i cicli se il file manca anche dopo la ricarica;
+// scade dopo un minuto, così un deploy successivo nella stessa scheda
+// viene ancora gestito.
+const RELOAD_KEY = 'du-preload-reload'
+window.addEventListener('vite:preloadError', () => {
+  let last = 0
+  try { last = Number(sessionStorage.getItem(RELOAD_KEY)) || 0 } catch { /* privata */ }
+  if (Date.now() - last < 60_000) return   // già ricaricato: lascia passare l'errore
+  try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())) } catch { return }
+  window.location.reload()
+})
+
 const formToken = window.location.pathname.match(/^\/(?:taglie|m)\/([A-Za-z0-9]{20,64})\/?$/)?.[1]
 
 // Chi apre l'indirizzo nudo senza essere collegato vede la pagina di
