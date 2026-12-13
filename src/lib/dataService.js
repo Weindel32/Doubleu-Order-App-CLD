@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js'
 import { todayISO } from '../utils/samples.js'
-import { assembleOrders, assembleShipments } from './orderModel.js'
+import { assembleOrders, assembleShipments, fillClientContacts } from './orderModel.js'
 
 export async function fetchClients() {
   const { data, error } = await supabase.from('clients').select('*').order('name')
@@ -112,10 +112,12 @@ export async function fetchOrders() {
   if (!orders.length) return []
 
   const orderIds = orders.map(o => o.id)
-  const [{ data: allKits, error: kitsErr }, { data: allPayments, error: paymentsErr }] = await Promise.all([
+  const [{ data: allKits, error: kitsErr }, { data: allPayments, error: paymentsErr }, { data: clientRows, error: clientsErr }] = await Promise.all([
     supabase.from('kits').select('*').in('order_id', orderIds).order('position'),
     supabase.from('payments').select('*').in('order_id', orderIds),
+    supabase.from('clients').select('id,email,phone,address,city,contact'),
   ])
+  if (clientsErr) console.error('fetchOrders (clients):', clientsErr)
   if (kitsErr) console.error('fetchOrders (kits):', kitsErr)
   if (paymentsErr) console.error('fetchOrders (payments):', paymentsErr)
 
@@ -127,7 +129,7 @@ export async function fetchOrders() {
     allArticles = data || []
   }
 
-  return assembleOrders(orders, allKits || [], allPayments || [], allArticles)
+  return fillClientContacts(assembleOrders(orders, allKits || [], allPayments || [], allArticles), clientRows || [])
 }
 
 function buildOrderPayload(order) {
