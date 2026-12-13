@@ -90,6 +90,9 @@ export const GUIDE = [
         "Per spedito e consegnato l'app chiede le date reali, proponendo oggi: spesso si aggiorna a posteriori, e le date contano per scadenze e statistiche. Annullando si indica il motivo.",
         "Se il club ha una criticità di gravità Alta ancora aperta, alla conferma compare un avviso prima di procedere.",
       ] },
+      { q: 'Quali filtri ci sono in Ordini?', a: [
+        "Attivi (predefinito): gli ordini ancora da consegnare del tutto, cioè confermati, in produzione e consegnati in parte. Poi un filtro per ogni stato, Da incassare e Tutti. Accanto a ogni filtro c'è quanti ordini contiene.",
+      ] },
       { q: 'Quali documenti posso generare?', a: [
         "Dal menu Documenti o dal menu della riga:",
         "- PDF cliente: l'ordine con i prezzi, per il club.",

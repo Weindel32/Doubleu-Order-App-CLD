@@ -253,40 +253,20 @@ function FormButton({ form, onClick }) {
   )
 }
 
-// «Altri ▾» nel segmento: stati meno frequenti (Consegna parziale, Annullati)
-function OtherFilters({ options, active, onPick, style }) {
-  const [open, setOpen] = useState(false)
-  const [anchorRef, pos] = useAnchor(open, { height: 120 })
-  useEffect(() => {
-    if (!open) return
-    const close = (e) => { if (!anchorRef.current?.contains(e.target)) setOpen(false) }
-    const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
-    document.addEventListener('mousedown', close)
-    document.addEventListener('keydown', esc)
-    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
-  }, [open])
-  return (
-    <div ref={anchorRef}>
-      <button role="tab" aria-selected={!!active} aria-haspopup="menu" aria-expanded={open} style={style} onClick={() => setOpen(!open)}>
-        {active ? active[1] : 'Altri'} <span style={{ color: FAINT, fontSize: 10 }}>▾</span>
-      </button>
-      {open && pos && (
-        <div role="menu" style={{ ...pos, zIndex: 500, background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 12, padding: 6, minWidth: 190, boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
-          {options.map(([v, label]) => (
-            <button key={v} role="menuitem" onClick={() => { setOpen(false); onPick(v) }} style={{
-              display: 'block', width: '100%', textAlign: 'left', padding: '9px 12px', borderRadius: 8, border: 0, fontFamily: SANS, fontSize: 13,
-              color: CREAM, background: active?.[0] === v ? SIDEBAR_ACTIVE : 'transparent',
-            }}
-              onMouseEnter={e => { if (active?.[0] !== v) e.currentTarget.style.background = SIDEBAR_HOVER }}
-              onMouseLeave={e => { e.currentTarget.style.background = active?.[0] === v ? SIDEBAR_ACTIVE : 'transparent' }}>{label}</button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
+// Filtri a segmento (DESIGN §5). I valori restano quelli usati dalla
+// Dashboard ('In Produzione', 'Da Incassare'): cambia solo l'etichetta.
+// Attivi = ordini ancora da consegnare: confermati, in produzione e
+// consegnati in parte (come in mobile).
+const ACTIVE_STATUSES = ['CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE']
+const ORDER_FILTERS = [['Attivi','Attivi'],['Confermato','Confermati'],['In Produzione','In produzione'],['Consegna Parziale','Consegna parziale'],['Consegnato','Consegnati'],['Da Incassare','Da incassare'],['Annullato','Annullati'],['Tutti','Tutti']]
+function matchesFilter(o, filter) {
+  if (filter === 'Tutti') return true
+  if (filter === 'Attivi') return ACTIVE_STATUSES.includes(o.status)
+  if (filter === 'Da Incassare') { const ps = paymentSummary(o); return ps.pending > 0 || ps.residual > 0 }
+  return o.status === filter.toUpperCase()
 }
 
-export default function Orders({ orders, setView, setEditOrder, onReorder, onDelete, onOrdersChange, initialFilter = 'Tutti' }) {
+export default function Orders({ orders, setView, setEditOrder, onReorder, onDelete, onOrdersChange, initialFilter = 'Attivi' }) {
   const [filter, setFilter]   = useState(initialFilter)
   const [search, setSearch]   = useState('')
   const [sortBy, setSortBy]   = useState('date')
@@ -308,7 +288,6 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
   useEffect(() => { loadForms() }, [])
   const openForm = async (orderId) => { await loadForms(); setFormOrderId(orderId) }
   const formOrder = formOrderId ? orders.find(o => o.id === formOrderId) : null
-  const filters = ['Tutti','Confermato','In Produzione','Consegna Parziale','Consegnato','Annullato','Da Incassare']
 
   const handleSort = (col) => {
     if (sortBy === col) setSortDir(d => d==='asc'?'desc':'asc')
@@ -322,12 +301,7 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
   const filtered = orders
     .filter(o => {
       if (o.status === 'PREVENTIVO') return false
-      let matchFilter
-      if (filter === 'Tutti') matchFilter = true
-      else if (filter === 'Da Incassare') {
-        const ps = paymentSummary(o)
-        matchFilter = ps.pending > 0 || ps.residual > 0
-      } else matchFilter = o.status === filter.toUpperCase()
+      const matchFilter = matchesFilter(o, filter)
       const matchSearch = !search || o.client.toLowerCase().includes(search.toLowerCase()) || o.id.toLowerCase().includes(search.toLowerCase())
       return matchFilter && matchSearch
     })
@@ -359,12 +333,8 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
   // Ogni cella al massimo due righe: le righe della tabella restano della stessa altezza
   const meta = { fontSize:12, lineHeight:'17px', marginTop:3, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }
 
-  // Filtri a segmento (DESIGN §5). I valori del filtro restano quelli di
-  // oggi (li usa anche la Dashboard): cambia solo l'etichetta mostrata.
-  const MAIN_FILTERS = [['Tutti','Tutti'],['Confermato','Confermati'],['In Produzione','In produzione'],['Consegnato','Consegnati'],['Da Incassare','Da incassare']]
-  const OTHER_FILTERS = [['Consegna Parziale','Consegna parziale'],['Annullato','Annullati']]
   const archived = orders.filter(o => o.status !== 'PREVENTIVO').length
-  const otherActive = OTHER_FILTERS.find(([v]) => v === filter)
+  const countOf = (v) => orders.filter(o => o.status !== 'PREVENTIVO' && matchesFilter(o, v)).length
   const segStyle = (active) => ({ height:32, padding:'0 14px', borderRadius:7, border:0, fontFamily:SANS, fontSize:13, fontWeight:500, background:active?RAISED:'transparent', color:active?CREAM:MUTED, whiteSpace:'nowrap' })
 
   const deliveryLabel = (days) => days<0 ? `in ritardo di ${Math.abs(days)} gg` : days===0 ? 'oggi' : days===1 ? 'domani' : `tra ${days} giorni`
@@ -376,12 +346,11 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
 
       <div style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
         <div role="tablist" aria-label="Stato ordine" style={{display:'flex',flexWrap:'wrap',gap:4,padding:4,borderRadius:10,background:SURFACE,border:`1px solid ${LINE}`}}>
-          {MAIN_FILTERS.map(([v,label])=>(
+          {ORDER_FILTERS.map(([v,label])=>(
             <button key={v} role="tab" aria-selected={filter===v} style={segStyle(filter===v)} onClick={()=>setFilter(v)}>
-              {label}{v==='Tutti'&&<span style={{color:FAINT,fontVariantNumeric:NUMS}}> {archived}</span>}
+              {label}<span style={{color:FAINT,fontVariantNumeric:NUMS}}> {countOf(v)}</span>
             </button>
           ))}
-          <OtherFilters options={OTHER_FILTERS} active={otherActive} onPick={setFilter} style={segStyle(!!otherActive)}/>
         </div>
         <div style={{display:'flex',alignItems:'center',gap:14,flex:'1 1 260px',minWidth:0,justifyContent:'flex-end'}}>
           <span style={{fontSize:12.5,color:FAINT,whiteSpace:'nowrap',fontVariantNumeric:NUMS}}>{filtered.length} risultati</span>
