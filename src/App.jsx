@@ -93,16 +93,12 @@ function AccountMenu({ narrow, onLogout, onChangePassword }) {
   }, [open])
   const pick = (fn) => () => { setOpen(false); fn() }
   return (
-    <div ref={ref} style={{ marginTop: 'auto', position: 'relative', alignSelf: 'stretch' }}>
+    <div ref={ref} style={{ position: 'relative', alignSelf: 'stretch' }}>
       {open && (
         <div role="menu" style={{ position: 'absolute', bottom: 'calc(100% + 8px)', left: 0, width: 216, padding: 6, boxSizing: 'border-box',
           background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 12, boxShadow: '0 12px 32px rgba(0,0,0,0.45)', zIndex: 400 }}>
-          <MenuButton icon={<RefreshIcon size={16}/>} label="Aggiorna" onClick={pick(reloadApp)}/>
           <MenuButton icon={<NavIcon name="key" size={16}/>} label="Cambia password" onClick={pick(onChangePassword)}/>
           <MenuButton icon={<NavIcon name="logout" size={16}/>} label="Esci" onClick={pick(onLogout)} tone={ALERT}/>
-          <div style={{ borderTop: `1px solid ${LINE_SOFT}`, margin: '6px 0 0', padding: '10px 12px 4px', fontSize: 12, color: NAV_LABEL, fontVariantNumeric: 'tabular-nums' }}>
-            Order App · v{__APP_VERSION__}
-          </div>
         </div>
       )}
       <button onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} title={narrow ? 'Account e impostazioni' : undefined}
@@ -115,6 +111,30 @@ function AccountMenu({ narrow, onLogout, onChangePassword }) {
             <span style={{ display: 'block', fontSize: 12, color: NAV_LABEL }}>Account e impostazioni</span>
           </span>
         )}
+      </button>
+    </div>
+  )
+}
+
+// Versione e «Aggiorna» sempre in fondo alla sidebar: nelle app installate
+// (Dock del Mac) non c'è la barra del browser, e chiudere e riaprire l'app
+// per prendere l'ultima versione era l'unico modo.
+function VersionBar({ narrow }) {
+  const [hover, setHover] = useState(false)
+  const btn = {
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 32,
+    padding: narrow ? 0 : '0 12px', width: narrow ? 40 : undefined, borderRadius: 8, border: `1px solid ${LINE_SOFT}`,
+    background: hover ? SIDEBAR_HOVER : 'transparent', color: CREAM, fontSize: 12.5, fontFamily: SANS, cursor: 'pointer',
+  }
+  return (
+    <div style={{ marginTop: 'auto', alignSelf: 'stretch', display: 'flex', flexDirection: narrow ? 'column' : 'row', alignItems: 'center',
+      justifyContent: 'space-between', gap: narrow ? 6 : 10, padding: narrow ? '12px 0 10px' : '12px 0 12px 12px', boxSizing: 'border-box' }}>
+      <span style={{ fontSize: narrow ? 11 : 12, color: NAV_LABEL, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+        v{__APP_VERSION__}
+      </span>
+      <button type="button" onClick={reloadApp} style={btn} title="Aggiorna all'ultima versione" aria-label="Aggiorna l'app"
+        onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+        <RefreshIcon size={14}/>{!narrow && 'Aggiorna'}
       </button>
     </div>
   )
@@ -163,6 +183,7 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
           </div>
         ))}
       </nav>
+      <VersionBar narrow={narrow}/>
       <AccountMenu narrow={narrow} onLogout={onLogout} onChangePassword={onChangePassword}/>
     </aside>
   )
