@@ -7,13 +7,21 @@ import { getPublicForm, savePublicForm, reopenPublicForm, requestPublicChange, l
 // taglie: nessun prezzo, nessun dato interno. Fondo chiaro e non il navy
 // dell'app: si compila spesso in piedi, al circolo, anche in pieno sole.
 
+// Variante chiara di DESIGN §2: è l'unica pagina dell'app su fondo chiaro,
+// per questo i colori stanno qui e non in tokens.js.
 const C = {
-  bg: '#f6f2ea', card: '#ffffff', ink: '#111d38', muted: '#5f6a80', faint: '#9aa3b5',
-  line: '#e4dccd', gold: '#8c6d3a', goldSoft: 'rgba(184,150,90,0.2)',
-  clay: '#b4532c', green: '#2f7a51', greenSoft: 'rgba(47,122,81,0.1)',
+  bg: '#F6F2EA', card: '#FFFFFF', ink: '#111D38', muted: '#5F6A80',
+  line: '#E4DCCD', track: '#EEE6DA', field: '#FBF9F5',
+  gold: '#7A5F30', filledLine: '#C9B28A', filledBg: '#FBF6EC',
+  green: '#2F7A51', greenSoft: 'rgba(47,122,81,0.08)', greenLine: 'rgba(47,122,81,0.3)',
+  clay: '#B4532C', claySoft: 'rgba(180,83,44,0.07)', clayLine: 'rgba(180,83,44,0.3)',
+  disabled: '#C9C2B5',
 }
 const serif = "'Cormorant Garamond', serif"
 const sans  = "'Inter', sans-serif"
+const NUM   = 'tabular-nums lining-nums'
+// Etichetta di sezione: piccola, spaziata, in maiuscolo (come nell'app).
+const smallCaps = { fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: C.muted }
 
 const fmtDateTime = (iso) => iso ? new Date(iso).toLocaleString('it-IT', {
   timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -34,13 +42,13 @@ function sizesSummary(line, s) {
 
 function PreviewBanner({ onClose }) {
   return (
-    <div style={{ position: 'sticky', top: 0, zIndex: 5, padding: '10px 16px', background: C.ink, color: '#fff',
-      display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, lineHeight: 1.4 }}>
+    <div style={{ position: 'sticky', top: 0, zIndex: 5, padding: '10px 16px', background: C.ink, color: C.bg,
+      display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, lineHeight: 1.45, fontFamily: sans }}>
       <div style={{ flex: 1 }}>
-        <b style={{ letterSpacing: 2 }}>ANTEPRIMA</b> · così il cliente vedrà il modulo. I campi sono bloccati: qui non si salva nulla.
+        <b style={{ letterSpacing: '0.12em', fontWeight: 600 }}>ANTEPRIMA</b> · così il cliente vedrà il modulo. I campi sono bloccati: qui non si salva nulla.
       </div>
-      <button onClick={onClose} style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.5)', color: '#fff', borderRadius: 4,
-        padding: '6px 12px', fontSize: 11, letterSpacing: 1, textTransform: 'uppercase', cursor: 'pointer', fontFamily: sans, flexShrink: 0 }}>Chiudi</button>
+      <button onClick={onClose} style={{ background: 'transparent', border: `1px solid ${C.muted}`, color: C.bg, borderRadius: 10,
+        height: 36, padding: '0 14px', fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: sans, flexShrink: 0 }}>Chiudi</button>
     </div>
   )
 }
@@ -48,12 +56,12 @@ function PreviewBanner({ onClose }) {
 function Shell({ children, clientName }) {
   return (
     <div style={{ minHeight: '100vh', background: C.bg, color: C.ink, fontFamily: sans }}>
-      <div style={{ maxWidth: 640, margin: '0 auto', padding: '28px 16px 140px' }}>
-        <div style={{ textAlign: 'center', marginBottom: 26 }}>
-          <div style={{ fontFamily: serif, fontSize: 30, fontWeight: 600, letterSpacing: 6, color: C.ink }}>DOUBLEU</div>
-          <div style={{ fontSize: 11, letterSpacing: 3, color: C.gold, textTransform: 'uppercase', marginTop: 4 }}>Modulo taglie</div>
-          {clientName && <div style={{ fontFamily: serif, fontSize: 22, marginTop: 18, color: C.ink }}>{clientName}</div>}
-        </div>
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: '28px 20px 140px', boxSizing: 'border-box' }}>
+        <header style={{ textAlign: 'center', marginBottom: 24 }}>
+          <div style={{ fontFamily: serif, fontSize: 26, fontWeight: 500, letterSpacing: '0.3em', paddingLeft: '0.3em', color: C.ink }}>DOUBLEU</div>
+          <div style={{ fontSize: 11, letterSpacing: '0.16em', color: C.gold, textTransform: 'uppercase', marginTop: 4 }}>Modulo taglie</div>
+          {clientName && <h1 style={{ fontFamily: serif, fontSize: 30, fontWeight: 500, lineHeight: 1.1, margin: '18px 0 0', color: C.ink, overflowWrap: 'anywhere' }}>{clientName}</h1>}
+        </header>
         {children}
       </div>
     </div>
@@ -63,8 +71,8 @@ function Shell({ children, clientName }) {
 function Message({ title, text, clientName }) {
   return (
     <Shell clientName={clientName}>
-      <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 12, padding: '28px 22px', textAlign: 'center' }}>
-        <div style={{ fontFamily: serif, fontSize: 24, marginBottom: 10 }}>{title}</div>
+      <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: '28px 22px', textAlign: 'center' }}>
+        <div style={{ fontFamily: serif, fontSize: 26, fontWeight: 500, marginBottom: 10 }}>{title}</div>
         <div style={{ fontSize: 14, color: C.muted, lineHeight: 1.6 }}>{text}</div>
       </div>
     </Shell>
@@ -74,8 +82,8 @@ function Message({ title, text, clientName }) {
 function SizeCell({ label, value, onChange, disabled }) {
   const on = value > 0
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
-      <span style={{ fontSize: 12, letterSpacing: 1, fontWeight: 600, color: on ? C.ink : C.faint }}>{label}</span>
+    <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, minWidth: 0 }}>
+      <span style={{ fontSize: 12, fontWeight: on ? 600 : 500, color: on ? C.ink : C.muted, fontVariantNumeric: NUM }}>{label}</span>
       <input
         type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" disabled={disabled}
         value={value > 0 ? String(value) : ''} placeholder="0"
@@ -83,10 +91,10 @@ function SizeCell({ label, value, onChange, disabled }) {
         onChange={e => onChange(Math.min(9999, parseInt(e.target.value.replace(/\D/g, ''), 10) || 0))}
         aria-label={label === 'Quantità' ? label : `Taglia ${label}`}
         style={{
-          width: '100%', height: 46, textAlign: 'center', fontSize: 18, fontFamily: sans,
-          color: C.ink, background: on ? C.goldSoft : '#fbf9f5',
-          border: `1px solid ${on ? C.gold : C.line}`, borderRadius: 8, outline: 'none',
-          WebkitAppearance: 'none', padding: 0,
+          width: '100%', boxSizing: 'border-box', height: 46, textAlign: 'center', fontSize: 16, fontWeight: on ? 600 : 500, fontFamily: sans,
+          fontVariantNumeric: NUM, color: C.ink, background: on ? C.filledBg : C.card,
+          border: `1px solid ${on ? C.filledLine : C.line}`, borderRadius: 10,
+          WebkitAppearance: 'none', padding: 0, minWidth: 0,
         }}
       />
     </label>
@@ -102,27 +110,31 @@ function LineCard({ line, sizes, setLineSizes, readOnly }) {
     ? { ...s, uni: v }
     : { ...s, [grid]: { ...(s[grid] || {}), [sz]: v } })
 
+  // Stato "N di M": verde quando torna, terracotta se si va oltre il
+  // previsto (lo stesso caso che il riepilogo segnala), ottone altrimenti.
+  const over = exp && n > exp
+  const tone = matches ? C.green : over ? C.clay : C.gold
   return (
-    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 12, padding: '18px 16px', marginBottom: 14 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', marginBottom: 14 }}>
+    <section style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: '18px 16px', marginBottom: 14 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontFamily: serif, fontSize: 21, lineHeight: 1.15 }}>{line.description || line.category || 'Articolo'}</div>
-          <div style={{ fontSize: 12, color: C.muted, marginTop: 4, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {line.color && <span style={{ color: C.clay, fontWeight: 600 }}>{line.color}</span>}
-          </div>
+          <div style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}>{line.description || line.category || 'Articolo'}</div>
+          {line.color && <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>{line.color}</div>}
         </div>
-        <div style={{ textAlign: 'right', flexShrink: 0 }}>
-          <div style={{ fontFamily: serif, fontSize: 30, lineHeight: 1, color: matches ? C.green : C.ink }}>{n}</div>
-          <div style={{ fontSize: 11, letterSpacing: 1, color: C.muted, marginTop: 3 }}>
-            {exp ? <>di {exp} previsti</> : 'pezzi'}
-          </div>
+        <div style={{ textAlign: 'right', flexShrink: 0, fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', fontVariantNumeric: NUM, color: exp ? tone : C.muted }}>
+          {exp ? <>{n} di {exp} previsti{matches ? ' ✓' : ''}</> : <>{n} pezzi</>}
         </div>
       </div>
+      {exp ? (
+        <div style={{ height: 3, borderRadius: 2, background: C.track, margin: '14px 0 16px', overflow: 'hidden' }}>
+          <div style={{ height: '100%', width: `${Math.min(100, Math.round(n / exp * 100))}%`, background: tone, transition: 'width 0.3s' }}/>
+        </div>
+      ) : <div style={{ height: 14 }}/>}
 
       {orderedGrids(line.grids).map(grid => (
         <div key={grid} style={{ marginTop: 10 }}>
           {line.grids.length > 1 && grid !== 'uni' && (
-            <div style={{ fontSize: 11, letterSpacing: 2, color: C.muted, textTransform: 'uppercase', marginBottom: 8 }}>
+            <div style={{ ...smallCaps, marginBottom: 8 }}>
               {GRID_LABEL[grid]}{grid === 'kids' ? ' · anni' : ''}
             </div>
           )}
@@ -132,7 +144,7 @@ function LineCard({ line, sizes, setLineSizes, readOnly }) {
               <div style={{ width: 120 }}>
                 <SizeCell label="Quantità" value={s.uni || 0} onChange={v => set('uni', null, v)} disabled={readOnly}/>
               </div>
-              <div style={{ fontSize: 12, color: C.muted, paddingBottom: 14 }}>taglia unica</div>
+              <div style={{ fontSize: 13, color: C.muted, paddingBottom: 14 }}>taglia unica</div>
             </div>
           ) : (
             // Solo le taglie disponibili: quelle escluse non si mostrano.
@@ -146,27 +158,27 @@ function LineCard({ line, sizes, setLineSizes, readOnly }) {
           )}
         </div>
       ))}
-    </div>
+    </section>
   )
 }
 
 function KitHeader({ name }) {
-  return <div style={{ fontSize: 11, letterSpacing: 2.5, color: C.gold, textTransform: 'uppercase', margin: '22px 2px 10px' }}>{name}</div>
+  return <div style={{ ...smallCaps, color: C.gold, margin: '22px 2px 10px' }}>{name}</div>
 }
 
 function Summary({ lines, sizes }) {
   return (
-    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 12, padding: '6px 16px' }}>
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: '6px 16px' }}>
       {lines.map((l, i) => {
         const n = linePieces(l, sizes)
         const off = l.expected && n !== l.expected
         return (
           <div key={l.key} style={{ padding: '12px 0', borderTop: i ? `1px solid ${C.line}` : 'none' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-              <div style={{ fontSize: 14 }}>{l.description || l.category} <span style={{ color: C.clay }}>{l.color}</span></div>
-              <div style={{ fontSize: 14, fontWeight: 600, color: n === 0 || off ? C.clay : C.ink, whiteSpace: 'nowrap' }}>{n} pz</div>
+              <div style={{ fontSize: 14, fontWeight: 500, minWidth: 0 }}>{l.description || l.category} <span style={{ color: C.muted, fontWeight: 400 }}>{l.color}</span></div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: n === 0 || off ? C.clay : C.ink, whiteSpace: 'nowrap', fontVariantNumeric: NUM }}>{n} pz</div>
             </div>
-            <div style={{ fontSize: 12, color: C.muted, marginTop: 4 }}>
+            <div style={{ fontSize: 13, color: C.muted, marginTop: 4, lineHeight: 1.5, fontVariantNumeric: NUM }}>
               {n === 0 ? 'Nessuna taglia inserita' : sizesSummary(l, sizes[l.key])}
               {off ? <span style={{ color: C.clay }}>{` · previsti ${l.expected}`}</span> : null}
             </div>
@@ -177,18 +189,20 @@ function Summary({ lines, sizes }) {
   )
 }
 
+// Bottoni alti 48: principale navy (#111D38) su fondo chiaro, secondario bianco.
 const btn = (primary, disabled) => ({
-  padding: '15px 20px', borderRadius: 8, fontSize: 12, letterSpacing: 2, textTransform: 'uppercase',
-  fontWeight: 600, fontFamily: sans, cursor: disabled ? 'default' : 'pointer', width: '100%',
+  height: 48, padding: '0 22px', borderRadius: 12, fontSize: 15, fontWeight: 600, fontFamily: sans,
+  cursor: disabled ? 'default' : 'pointer', width: '100%', boxSizing: 'border-box',
   border: primary ? 'none' : `1px solid ${C.line}`,
-  background: primary ? (disabled ? '#c9c2b5' : C.ink) : C.card,
-  color: primary ? '#ffffff' : C.ink,
+  background: primary ? (disabled ? C.disabled : C.ink) : C.card,
+  color: primary ? C.bg : (disabled ? C.muted : C.ink),
 })
 
 const inputStyle = {
-  width: '100%', padding: '13px 14px', fontSize: 16, fontFamily: sans, color: C.ink,
-  background: C.card, border: `1px solid ${C.line}`, borderRadius: 8, outline: 'none',
+  width: '100%', boxSizing: 'border-box', minHeight: 46, padding: '12px 14px', fontSize: 16, fontFamily: sans, color: C.ink,
+  background: C.field, border: `1px solid ${C.line}`, borderRadius: 10,
 }
+const fieldLabel = { display: 'block', fontSize: 13, fontWeight: 500, color: C.ink, marginBottom: 8 }
 
 // Richiesta a testo libero: per l'ordine gia' in produzione, o per cio' che
 // il modulo non copre (un articolo in piu', un colore diverso). Non cambia
@@ -206,16 +220,16 @@ function ChangeRequest({ token, form, setForm, locked }) {
     setForm(r.form); setText('')
   }
   return (
-    <div style={{ marginTop: 30, borderTop: `1px solid ${C.line}`, paddingTop: 22 }}>
-      <div style={{ fontFamily: serif, fontSize: 20, marginBottom: 6 }}>{locked ? 'Serve una modifica?' : 'Altre richieste'}</div>
+    <div style={{ marginTop: 30, borderTop: `1px solid ${C.line}`, paddingTop: 24 }}>
+      <div style={{ fontFamily: serif, fontSize: 24, fontWeight: 500, marginBottom: 6 }}>{locked ? 'Serve una modifica?' : 'Altre richieste'}</div>
       <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.6, marginBottom: 12 }}>
         {locked
           ? 'Scrivici cosa va cambiato: verifichiamo se è ancora possibile e ti rispondiamo.'
           : 'Per aggiungere articoli o cambiare qualcosa che qui non trovi, scrivici: ti rispondiamo noi.'}
       </div>
       {form.change_request && (
-        <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 10, padding: '12px 14px', fontSize: 13, color: C.muted, marginBottom: 12, lineHeight: 1.5 }}>
-          <div style={{ fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', color: C.gold, marginBottom: 4 }}>
+        <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 12, padding: '12px 14px', fontSize: 13, color: C.muted, marginBottom: 12, lineHeight: 1.5 }}>
+          <div style={{ ...smallCaps, color: C.gold, marginBottom: 4 }}>
             Richiesta inviata{form.change_requested_at ? ` il ${fmtDateTime(form.change_requested_at)}` : ''}
           </div>
           <div style={{ whiteSpace: 'pre-wrap', color: C.ink }}>{form.change_request}</div>
@@ -346,16 +360,16 @@ export default function ClientOrderForm({ token, preview, onClosePreview }) {
     return (
       <Shell clientName={form.client_name}>
         {form.locked ? (
-          <div style={{ background: C.goldSoft, border: `1px solid rgba(140,109,58,0.35)`, borderRadius: 12, padding: '18px 18px', marginBottom: 20 }}>
-            <div style={{ fontFamily: serif, fontSize: 22, color: C.ink }}>Ordine in produzione</div>
+          <div style={{ background: C.filledBg, border: `1px solid ${C.filledLine}`, borderRadius: 16, padding: '18px 18px', marginBottom: 20 }}>
+            <div style={{ fontFamily: serif, fontSize: 24, fontWeight: 500, color: C.ink }}>Ordine in produzione</div>
             <div style={{ fontSize: 13, color: C.muted, marginTop: 6, lineHeight: 1.6 }}>
               Le taglie qui sotto sono quelle in lavorazione e non si possono più modificare da qui.
               Se serve un cambiamento, scrivici con il modulo in fondo alla pagina.
             </div>
           </div>
         ) : (
-          <div style={{ background: C.greenSoft, border: `1px solid rgba(47,122,81,0.3)`, borderRadius: 12, padding: '18px 18px', marginBottom: 20 }}>
-            <div style={{ fontFamily: serif, fontSize: 22, color: C.green }}>Taglie inviate</div>
+          <div style={{ background: C.greenSoft, border: `1px solid ${C.greenLine}`, borderRadius: 16, padding: '18px 18px', marginBottom: 20 }}>
+            <div style={{ fontFamily: serif, fontSize: 24, fontWeight: 500, color: C.green }}>Taglie inviate</div>
             <div style={{ fontSize: 13, color: C.muted, marginTop: 6, lineHeight: 1.6 }}>
               {form.submitted_at ? `Ricevute il ${fmtDateTime(form.submitted_at)}` : 'Ricevute'}{form.contact_name ? ` da ${form.contact_name}` : ''}.
               {' '}{canEdit ? 'Finché l\'ordine non entra in produzione puoi ancora correggerle da questo link.' : 'Le verifichiamo e ti confermiamo l\'ordine.'}
@@ -369,7 +383,7 @@ export default function ClientOrderForm({ token, preview, onClosePreview }) {
           </div>
         )}
         <Summary lines={lines} sizes={sizes}/>
-        <div style={{ textAlign: 'center', fontSize: 13, color: C.muted, marginTop: 16 }}>Totale {total} pezzi</div>
+        <div style={{ textAlign: 'center', fontSize: 14, color: C.muted, marginTop: 16, fontVariantNumeric: NUM }}>Totale <b style={{ color: C.ink }}>{total}</b> pezzi</div>
         {form.client_note && <div style={{ fontSize: 13, color: C.muted, marginTop: 14, whiteSpace: 'pre-wrap' }}>Note: {form.client_note}</div>}
         <div style={{ marginTop: 18 }}>
           <button style={btn(false, !pdf.blob)} disabled={!pdf.blob} onClick={() => shareOrDownload(pdf.blob, sizesPdfName(form))}>
@@ -387,23 +401,25 @@ export default function ClientOrderForm({ token, preview, onClosePreview }) {
     const off  = lines.filter(l => l.expected && linePieces(l, sizes) !== l.expected && linePieces(l, sizes) > 0).length
     return (
       <Shell clientName={form.client_name}>
-        <div style={{ fontFamily: serif, fontSize: 24, marginBottom: 6 }}>Controlla e invia</div>
+        <h2 style={{ fontFamily: serif, fontSize: 26, fontWeight: 500, margin: '0 0 6px' }}>Controlla e invia</h2>
         <div style={{ fontSize: 13, color: C.muted, marginBottom: 16, lineHeight: 1.6 }}>
           Potrai correggerle dallo stesso link finché l'ordine non entra in produzione.
         </div>
         {(zero > 0 || off > 0) && (
-          <div style={{ background: 'rgba(180,83,44,0.08)', border: `1px solid rgba(180,83,44,0.3)`, borderRadius: 10, padding: '12px 14px', fontSize: 13, color: C.clay, marginBottom: 14, lineHeight: 1.5 }}>
+          <div style={{ background: C.claySoft, border: `1px solid ${C.clayLine}`, borderRadius: 12, padding: '12px 14px', fontSize: 13, color: C.clay, marginBottom: 14, lineHeight: 1.5 }}>
             {zero > 0 && <div>{zero === 1 ? '1 articolo senza taglie.' : `${zero} articoli senza taglie.`}</div>}
             {off > 0 && <div>{off === 1 ? '1 articolo ha' : `${off} articoli hanno`} un numero di pezzi diverso da quello previsto.</div>}
           </div>
         )}
         <Summary lines={lines} sizes={sizes}/>
-        <div style={{ textAlign: 'right', fontSize: 14, margin: '12px 4px 22px' }}>Totale <b>{total}</b> pezzi</div>
+        <div style={{ textAlign: 'right', fontSize: 14, margin: '12px 4px 22px', fontVariantNumeric: NUM }}>Totale <b>{total}</b> pezzi</div>
 
-        <label style={{ display: 'block', fontSize: 11, letterSpacing: 2, color: C.muted, textTransform: 'uppercase', marginBottom: 8 }}>Compilato da *</label>
-        <input style={inputStyle} value={contact} onChange={e => { setContact(e.target.value); touch() }} placeholder="Nome e cognome" autoComplete="name" maxLength={120}/>
-        <label style={{ display: 'block', fontSize: 11, letterSpacing: 2, color: C.muted, textTransform: 'uppercase', margin: '18px 0 8px' }}>Note (facoltative)</label>
-        <textarea style={{ ...inputStyle, minHeight: 90, resize: 'vertical' }} value={note} onChange={e => { setNote(e.target.value); touch() }} placeholder="Indicazioni per noi" maxLength={2000}/>
+        <section style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: 16 }}>
+        <label htmlFor="du-contact" style={fieldLabel}>Compilato da *</label>
+        <input id="du-contact" style={inputStyle} value={contact} onChange={e => { setContact(e.target.value); touch() }} placeholder="Nome e cognome" autoComplete="name" maxLength={120}/>
+        <label htmlFor="du-note" style={{ ...fieldLabel, marginTop: 18 }}>Note (facoltative)</label>
+        <textarea id="du-note" style={{ ...inputStyle, minHeight: 90, resize: 'vertical' }} value={note} onChange={e => { setNote(e.target.value); touch() }} placeholder="Indicazioni per noi" maxLength={2000}/>
+        </section>
 
         {submitErr && <div style={{ color: C.clay, fontSize: 13, marginTop: 14 }}>{submitErr}</div>}
         <div style={{ display: 'grid', gap: 10, marginTop: 22 }}>
@@ -414,12 +430,14 @@ export default function ClientOrderForm({ token, preview, onClosePreview }) {
     )
   }
 
+  // "N di M" solo se ogni capo ha i pezzi previsti; altrimenti il totale da solo.
+  const expectedTotal = lines.length && lines.every(l => l.expected) ? lines.reduce((n, l) => n + l.expected, 0) : 0
   const saveLabel = { pending: 'Modifiche in corso…', saving: 'Salvataggio…', saved: 'Bozza salvata', error: 'Non salvato · riprova', idle: '' }[save]
 
   return (<>
     {preview && <PreviewBanner onClose={onClosePreview}/>}
     <Shell clientName={form.client_name}>
-      <div style={{ fontSize: 14, color: C.muted, lineHeight: 1.6, marginBottom: 6 }}>
+      <div style={{ fontSize: 14, color: C.muted, lineHeight: 1.6, marginBottom: 6, textAlign: 'center' }}>
         Inserisci quanti pezzi servono per ogni taglia. Le modifiche si salvano da sole: puoi chiudere e riprendere da questo link.
         {form.expires_at && <> Compilabile fino al <b style={{ color: C.ink }}>{fmtDate(form.expires_at)}</b>.</>}
       </div>
@@ -432,15 +450,15 @@ export default function ClientOrderForm({ token, preview, onClosePreview }) {
         </div>
       ))}
 
-      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, background: 'rgba(246,242,234,0.96)', borderTop: `1px solid ${C.line}`, backdropFilter: 'blur(6px)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div style={{ maxWidth: 640, margin: '0 auto', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, background: C.card, borderTop: `1px solid ${C.line}`, paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div style={{ maxWidth: 640, margin: '0 auto', padding: '14px 20px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 15 }}><b>{total}</b> pezzi</div>
-            <div style={{ fontSize: 11, color: save === 'error' ? C.clay : C.muted, marginTop: 2 }}>{preview ? 'Anteprima: campi bloccati' : saveLabel}</div>
+            <div style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: NUM }}>{expectedTotal ? `${total} di ${expectedTotal} pezzi` : `${total} pezzi`}</div>
+            <div style={{ fontSize: 12, color: save === 'error' ? C.clay : C.muted, marginTop: 2, minHeight: 15 }}>{preview ? 'Anteprima: campi bloccati' : saveLabel}</div>
           </div>
           {preview
-            ? <button style={{ ...btn(true, false), width: 'auto', padding: '14px 22px' }} onClick={onClosePreview}>Chiudi anteprima</button>
-            : <button style={{ ...btn(true, total === 0), width: 'auto', padding: '14px 22px' }} disabled={total === 0}
+            ? <button style={{ ...btn(true, false), width: 'auto', flexShrink: 0 }} onClick={onClosePreview}>Chiudi anteprima</button>
+            : <button style={{ ...btn(true, total === 0), width: 'auto', flexShrink: 0 }} disabled={total === 0}
                 onClick={() => { flush(); setStep('review'); window.scrollTo(0, 0) }}>Rivedi e invia</button>}
         </div>
       </div>
