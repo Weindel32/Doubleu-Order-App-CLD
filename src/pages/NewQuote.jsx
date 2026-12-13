@@ -1,6 +1,6 @@
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import RowMenu from '../components/RowMenu.jsx'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { MUTED, CREAM, BORDER, CATEGORIES, LINES, ADULT_SIZES, KIDS_SIZES, withCurrent, RAISED, LINE, LINE_SOFT, LINE_STRONG, ALERT, ALERT_SOFT, ALERT_LINE, INK, BRASS, FAINT, SANS, SERIF, NUMS, SURFACE, ROW_HOVER, STATUS_COLORS, statusLabel } from '../tokens.js'
 import { s, btnStyle, chipStyle } from '../tokens.js'
 import { orderSubtotal, orderIVA, orderDiscount, orderTotal as calcOrderTotal,
@@ -14,6 +14,8 @@ import DatePicker, { toItalianDate } from '../components/DatePicker.jsx'
 import { DraftBanner, SaveStatusBadge } from '../components/DraftStatus.jsx'
 import { useDraftRecovery } from '../hooks/useDraftRecovery.js'
 import NegotiationModal from '../components/NegotiationModal.jsx'
+import { IssueModal, IssuesNotice, useClientIssues } from '../components/ClientIssues.jsx'
+import { relevantIssues, orderArticles } from '../utils/issues.js'
 import { stageOf, normalizeNegotiation, paymentTermsLines } from '../utils/negotiation.js'
 
 const TABS = ['Cliente e note', 'Articoli e prezzi', 'Taglie']
@@ -222,6 +224,11 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
     }
   }
   const sizeLabel = (v) => ({ fontSize: 12, marginBottom: 6, color: (parseInt(v) || 0) > 0 ? CREAM : FAINT })
+
+  // Criticità del club che riguardano gli articoli del preventivo.
+  const [clientIssues, reloadIssues] = useClientIssues(clientId)
+  const relevant = useMemo(() => relevantIssues(clientIssues, orderArticles(kits)), [clientIssues, kits])
+  const [issueModal, setIssueModal] = useState(false)
 
   const handleSave = async () => {
     if (!club.trim()) { showAlert({ title: 'Manca il club', body: ['Inserisci il nome del club.'] }); return }
@@ -459,7 +466,9 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
           <SaveStatusBadge isDirty={isDirty}/>
           <button style={btnStyle(false)} onClick={openPDF} title={!isEdit && club.trim() ? 'Salva il preventivo e scarica il PDF' : undefined}>Scarica PDF</button>
           <RowMenu size={40} items={[
-            ...(canNegotiate ? [{ label: 'Trattativa…', onClick: () => setNegOpen(true) }, { section: ' ' }] : []),
+            ...(canNegotiate ? [{ label: 'Trattativa…', onClick: () => setNegOpen(true) }] : []),
+            { label: 'Segnala criticità…', onClick: () => setIssueModal(true), disabled: !clientId, title: clientId ? undefined : 'Scegli prima un cliente in anagrafica' },
+            { section: ' ' },
             { label: 'Esci senza salvare', onClick: leave },
           ]}/>
           <button style={{ ...btnStyle(true), opacity: saving ? 0.5 : 1 }} onClick={handleSave} disabled={saving}>{saving ? 'Salvataggio…' : 'Salva'}</button>
@@ -668,6 +677,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
 
         {/* Colonna laterale fissa */}
         <aside style={{ flex: '1 1 300px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {relevant.length > 0 && <IssuesNotice relevant={relevant} onReport={() => setIssueModal(true)}/>}
           <div style={card}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div style={{ fontSize: 12, letterSpacing: '0.1em', color: FAINT }}>TRATTATIVA</div>
@@ -697,6 +707,9 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
         </aside>
       </div>
     </div>
+    {issueModal && clientId && <IssueModal clientId={clientId} clientName={club}
+      orders={editOrder?.id ? [{ id: editOrder.id, date: editOrder.date, kits }] : []} modelOrders={[{ kits }]}
+      initial={{ order_id: editOrder?.id || null }} onSaved={reloadIssues} onClose={() => setIssueModal(false)}/>}
     {negOpen && <NegotiationModal quote={{ ...editOrder, negotiation }} onClose={() => setNegOpen(false)}
       onSave={async (n) => { const ok = await onSaveNegotiation(editOrder.id, n); if (ok !== false) setNegotiation(n); return ok }}/>}
   </>)

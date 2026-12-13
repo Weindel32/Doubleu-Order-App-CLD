@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import PageHeader from '../components/PageHeader.jsx'
 import { MUTED, CREAM, FAINT, RAISED, LINE, LINE_SOFT, LINE_STRONG, CHIP_BORDER, ALERT_SOFT, ALERT_LINE, SURFACE, SURFACE_2, ROW_HOVER, BRASS, STEEL, ALERT, SUCCESS, OVERLAY, statusLabel, SANS, SERIF, NUMS } from '../tokens.js'
 import { s, badgeStyle, btnStyle, chipStyle } from '../tokens.js'
@@ -14,6 +14,9 @@ import { paymentSummary, formatEuro } from '../utils/helpers.js'
 import { euro } from '../utils/samples.js'
 import { enrichClient } from '../lib/clientStats.js'
 import { PAYER_LEVELS, MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
+import { ClientIssuesSection } from '../components/ClientIssues.jsx'
+import { fetchAllClientIssues } from '../lib/dataService.js'
+import { hasOpenWarning } from '../utils/issues.js'
 
 const DB_CATEGORIES = ['club', 'retailer', 'distributor', 'private_label', 'partnership']
 
@@ -128,6 +131,14 @@ const clientPrefill = (c) => ({
 
 export default function Clients({ orders, clients, prospects = [], setView, setEditOrder, onOpenOrder, onNewOrderFromClient, onNewQuoteFromClient, onUpdateClient, onCreateClient, onLinkOrder, shipments = [], onNewSample, selectedId, setSelectedId }) {
   const [editForm,   setEditForm]     = useState(null)
+  // Criticità di tutti i clienti, per il pallino in lista.
+  const [allIssues,  setAllIssues]    = useState([])
+  useEffect(() => { fetchAllClientIssues().then(setAllIssues) }, [])
+  const warnIds = useMemo(() => {
+    const by = {}
+    for (const i of allIssues) (by[i.client_id] ||= []).push(i)
+    return new Set(Object.keys(by).filter(id => hasOpenWarning(by[id])))
+  }, [allIssues])
   const [editSaving, setEditSaving]   = useState(false)
   const [termsForm,  setTermsForm]    = useState(null)
   const [termsSaving, setTermsSaving] = useState(false)
@@ -398,7 +409,10 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     return (
                       <tr key={c.id} onClick={() => setSelectedId(c.id)} style={{ cursor:'pointer', transition:'background 0.15s' }} {...rowHover}>
                         <td style={{ ...td, paddingLeft:20 }}>
-                          <div style={{ fontSize:15, fontWeight:500, color:CREAM, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{c.name}</div>
+                          <div style={{ display:'flex', alignItems:'center', gap:8, minWidth:0 }}>
+                            <span style={{ fontSize:15, fontWeight:500, color:CREAM, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{c.name}</span>
+                            {warnIds.has(c.id) && <span title="Criticità aperta" aria-label="Criticità aperta" style={{ width:7, height:7, borderRadius:'50%', background:ALERT, flexShrink:0 }}/>}
+                          </div>
                           {sub && <div style={{ fontSize:12.5, color:FAINT, marginTop:3, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{sub}</div>}
                         </td>
                         <td style={td}>
@@ -648,6 +662,14 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                   </div>
                 )}
               </Section>
+
+              {/* Criticità: note interne sul club, collegate al modello quando
+                  riguardano il prodotto. Ricompaiono negli ordini del club. */}
+              {selected.id && (
+                <ClientIssuesSection Section={Section} actionStyle={smallBtn}
+                  clientId={selected.id} clientName={selected.name} orders={selected.allOrders}
+                  onChange={() => fetchAllClientIssues().then(setAllIssues)}/>
+              )}
 
               {/* Ordini da collegare */}
               {selected.unlinkable.length > 0 && (

@@ -1,6 +1,6 @@
 -- Criticità cliente: esperienze negative registrate su un cliente
 -- (pagamenti, modifiche, taglie, qualità…), con gravità e ordine di origine.
--- Applicata in produzione il 13/12/2026. Categoria 'vestibilita' aggiunta in client_issues_vestibilita.sql.
+-- Applicata in produzione il 13/12/2026. Aree e collegamento al modello in client_issues_modello.sql.
 create table public.client_issues (
   id          uuid primary key default gen_random_uuid(),
   client_id   uuid not null references public.clients(id) on delete cascade,

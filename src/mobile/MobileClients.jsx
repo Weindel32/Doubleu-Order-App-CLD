@@ -5,6 +5,7 @@ import { BackButton, DetailHeader, Section, InfoRow, neutralChip, fieldStyle, fi
 import { orderTotal, parseDate, isConfirmed } from '../utils/helpers.js'
 import { ordersOfClient, normalizeName } from '../lib/clientStats.js'
 import ClientWorkspace from '../components/ClientWorkspace.jsx'
+import { MobileClientIssues } from '../components/ClientIssues.jsx'
 
 function fmt(n) {
   return '€' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
@@ -180,6 +181,11 @@ function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder })
           <InfoRow label="P.IVA" value={client.vat_number} />
           <InfoRow label="Cod. Fiscale" value={client.fiscal_code} />
         </Section>
+      )}
+
+      {client.id && (
+        <MobileClientIssues Section={Section} clientId={client.id} clientName={client.name} orders={clientOrders}
+          addStyle={{ ...ghostBtn, minHeight: 44 }}/>
       )}
 
       {client.id && (

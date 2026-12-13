@@ -11,6 +11,7 @@ import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { buildRecapPdf, recapPdfName } from '../utils/pdfRecap.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import BollaModal                from '../components/BollaModal.jsx'
+import { IssueModal } from '../components/ClientIssues.jsx'
 import OrderFormModal            from '../components/OrderFormModal.jsx'
 import { fetchOrderForms, pendingFormWarning, formStage } from '../lib/orderForms.js'
 import { productionPlan, shortDay } from '../lib/production.js'
@@ -291,6 +292,7 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
   const [sortBy, setSortBy]   = useState('date')
   const [sortDir, setSortDir] = useState('desc')
   const [bollaOrder, setBollaOrder] = useState(null)
+  const [issueOrder, setIssueOrder] = useState(null)
   const [formOrderId, setFormOrderId] = useState(null)
   const [payOpenId, setPayOpenId] = useState(null)   // ordine con il pannello rate aperto
   // Modulo taglie piu' recente per ordine (il cliente lo compila da fuori:
@@ -489,6 +491,7 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
                         { label: 'Segna incasso…', onClick: () => setPayOpenId(o.id) },
                         { label: formsByOrder[o.id] ? 'Modulo taglie' : 'Invia modulo taglie', onClick: () => openForm(o.id) },
                         { label: '↻ Riordina', onClick: () => onReorder(o) },
+                        { label: 'Segnala criticità…', onClick: () => setIssueOrder(o), disabled: !o.clientId, title: o.clientId ? undefined : 'Ordine non collegato a un cliente' },
                         { section: ' ' },
                         { label: 'Elimina ordine', danger: true, onClick: () => onDelete(o.id) },
                       ]}/>
@@ -502,6 +505,8 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
         </div>
       )}
     </div>
+    {issueOrder && <IssueModal clientId={issueOrder.clientId} clientName={issueOrder.client}
+      orders={[issueOrder]} initial={{ order_id: issueOrder.id }} onClose={() => setIssueOrder(null)}/>}
     {bollaOrder && <BollaModal order={bollaOrder} onClose={() => setBollaOrder(null)} onOrderUpdate={next => onOrdersChange(orders.map(o => applyDeliveryUpdate(o, next)))} />}
     {formOrder && <OrderFormModal order={formOrder} form={formsByOrder[formOrder.id]} onClose={() => setFormOrderId(null)}
       onFormChange={f => setFormsByOrder(m => ({ ...m, [f.order_id]: f.status === 'revocato' ? undefined : f }))}
