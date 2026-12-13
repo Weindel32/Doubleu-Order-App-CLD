@@ -82,6 +82,8 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
         background: INK, backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
         position: 'sticky', top: 0, zIndex: 20, transition: 'padding 0.2s, border-color 0.2s',
       }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
         {tab === 'home' ? (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
             <div style={{ fontFamily: SERIF, fontSize: scrolled ? 22 : 28, fontWeight: 500, color: CREAM, letterSpacing: '0.32em', lineHeight: 1.1, transition: 'font-size 0.2s' }}>DOUBLEU</div>
@@ -90,6 +92,14 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
         ) : (
           <h1 style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: scrolled ? 22 : 34, color: CREAM, lineHeight: 1.1, transition: 'font-size 0.2s' }}>{TITLES[tab]}</h1>
         )}
+        </div>
+        {/* Aggiorna sempre a portata: nell'app installata non c'è la barra del browser */}
+        <button type="button" onClick={reloadApp} aria-label="Aggiorna l'app" title={`Aggiorna · v${__APP_VERSION__}`}
+          style={{ width: 44, height: 44, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            background: 'transparent', border: 0, borderRadius: 22, color: FAINT, marginRight: -10 }}>
+          <NavIcon name="refresh" size={20}/>
+        </button>
+        </div>
       </div>
 
       {/* Content */}
