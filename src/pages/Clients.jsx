@@ -5,6 +5,7 @@ import { s, badgeStyle, btnStyle, chipStyle } from '../tokens.js'
 import StatCard from '../components/StatCard.jsx'
 import SampleTimeline from '../components/SampleTimeline.jsx'
 import CommercialHistory from '../components/CommercialHistory.jsx'
+import { useKitMargins } from '../lib/kitMarginApi.js'
 import ClientWorkspace from '../components/ClientWorkspace.jsx'
 import ActIcon from '../components/ActIcon.jsx'
 import { OutcomeBadge } from '../components/ProspectActivities.jsx'
@@ -197,6 +198,8 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
   // Il prospect che ha generato questo cliente (se ancora tracciato come
   // tale) porta con sé lo storico di attività commerciali pre-vendita.
   const linkedProspect = selected ? prospects.find(p => p.client_id === selected.id) : null
+  // Margine degli ordini da Kit Builder, per lo storico commerciale
+  const kitMargins = useKitMargins(selected ? selected.allOrders.map(o => o.id) : [])
 
   const closeModal = () => { setSelectedId(null); setEditForm(null); setTermsForm(null); setActsOpen(false) }
   const linkedActs = linkedProspect ? doneActivities(linkedProspect) : []
@@ -714,7 +717,7 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                   in un'unica vista invece di due tabelle separate. */}
               {selected.allOrders.length > 0 && (
                 <Section title="Storico commerciale" count={selected.allOrders.length}>
-                  <CommercialHistory orders={selected.allOrders}
+                  <CommercialHistory orders={selected.allOrders} margins={kitMargins}
                     onOpen={onOpenOrder ? (o) => { closeModal(); onOpenOrder(o) } : (o) => { setEditOrder(o); setView('new'); closeModal() }}/>
                 </Section>
               )}

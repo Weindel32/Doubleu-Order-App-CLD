@@ -5,6 +5,8 @@ import { BackButton, DetailHeader, Section, InfoRow, neutralChip, fieldStyle, fi
 import { orderTotal, parseDate, isConfirmed } from '../utils/helpers.js'
 import { ordersOfClient, normalizeName } from '../lib/clientStats.js'
 import ClientWorkspace from '../components/ClientWorkspace.jsx'
+import { useKitMargins } from '../lib/kitMarginApi.js'
+import { marginLine } from '../lib/kitMargin.js'
 import { MobileClientIssues } from '../components/ClientIssues.jsx'
 import ClientInsights from '../components/ClientInsights.jsx'
 
@@ -153,6 +155,7 @@ function NewClientForm({ onSave, onCancel }) {
 
 function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder }) {
   const clientOrders = ordersOfClient(client, orders)
+  const kitMargins = useKitMargins(clientOrders.map(o => o.id))
   const activeOrders = clientOrders.filter(o => o.status !== 'CONSEGNATO')
   const revenue = clientOrders
     .filter(o => o.status === 'CONSEGNATO')
@@ -216,6 +219,7 @@ function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder })
                   <span style={{ ...badgeStyle(o.status), flexShrink: 0 }}>{statusLabel(o.status)}</span>
                 </div>
                 <div style={metaStyle}>{o.date}{o.deliveryDate ? ` · Consegna: ${o.deliveryDate}` : ''}</div>
+                {marginLine(kitMargins[o.id]) && <div style={metaStyle}>{marginLine(kitMargins[o.id])}</div>}
               </button>
             ))}
           </div>
