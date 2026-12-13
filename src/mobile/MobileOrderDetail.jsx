@@ -12,6 +12,7 @@ import { fetchOrderFormFor, formStage } from '../lib/orderForms.js'
 import { productionPlan, shortDay } from '../lib/production.js'
 import { buildRecapPdf, recapPdfName } from '../utils/pdfRecap.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
+import { KitMarginSection } from '../components/KitMargin.jsx'
 
 // Ricezione taglie e pronto stimato (giorni lavorativi dall'invio del modulo, o dall'inizio a mano).
 function ProductionRows({ order }) {
@@ -268,6 +269,8 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
             <InfoRow label={orderInvoices(order).length > 1 ? 'Fatture' : 'Numero fattura'} value={orderInvoices(order).join(' · ')} />
           )}
         </Section>
+
+        <KitMarginSection orderId={order.id}/>
 
         {/* Pagamenti */}
         {(order.payments || []).length > 0 && (
