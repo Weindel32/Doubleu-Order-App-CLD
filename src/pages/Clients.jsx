@@ -15,6 +15,7 @@ import { euro } from '../utils/samples.js'
 import { enrichClient } from '../lib/clientStats.js'
 import { PAYER_LEVELS, MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
 import { ClientIssuesSection } from '../components/ClientIssues.jsx'
+import ClientInsights from '../components/ClientInsights.jsx'
 import { fetchAllClientIssues } from '../lib/dataService.js'
 import { hasOpenWarning } from '../utils/issues.js'
 
@@ -834,6 +835,14 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                   </div>
                 ))}
               </div>
+
+              {/* Andamento: fatturato per anno, ritmo, modelli più ordinati */}
+              {selected.confirmed.length > 0 && (
+                <div style={asideCard}>
+                  <div style={{ ...asideLabel, marginBottom:4 }}>Andamento</div>
+                  <ClientInsights orders={selected.allOrders} label={{ fontSize:12, color:FAINT }}/>
+                </div>
+              )}
             </aside>
           </div>
         </div>
