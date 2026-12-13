@@ -73,6 +73,29 @@ export function assembleOrders(orders, allKits, allPayments, allArticles) {
   return full
 }
 
+// Contatti dell'ordine: l'ordine ne tiene una copia sua (indirizzo e
+// referente possono essere diversi per una consegna), ma un campo lasciato
+// vuoto si completa dall'anagrafica del cliente collegato. Così un
+// preventivo nato altrove (Kit Builder) mostra email e telefono del club
+// senza riscriverli; i campi già compilati nell'ordine restano i suoi.
+const CONTACT_FROM_CLIENT = [
+  ['clientEmail', 'email'], ['clientPhone', 'phone'], ['clientAddress', 'address'],
+  ['clientCity', 'city'], ['clientContact', 'contact'],
+]
+export function fillClientContacts(orders, clients) {
+  const byId = new Map((clients || []).map(c => [c.id, c]))
+  return (orders || []).map(o => {
+    const c = o.clientId && byId.get(o.clientId)
+    if (!c) return o
+    let out = o
+    for (const [of, cf] of CONTACT_FROM_CLIENT) {
+      const v = typeof c[cf] === 'string' ? c[cf].trim() : ''
+      if (!String(o[of] || '').trim() && v) { if (out === o) out = { ...o }; out[of] = v }
+    }
+    return out
+  })
+}
+
 export function assembleShipments(rows) {
   return (rows || []).map(sh => {
     const { sample_items, ...rest } = sh
