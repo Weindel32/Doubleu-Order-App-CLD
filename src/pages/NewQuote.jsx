@@ -104,6 +104,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
   const [orderNote, setOrderNote]         = useState(editOrder?.orderNote || '')
   const [kits, setKits]               = useState(editOrder?.kits || [emptyKit()])
   const [saving, setSaving]           = useState(false)
+  const [savedAt, setSavedAt]         = useState(null)
   const [saveError, setSaveError]     = useState(null)
   // Solo interfaccia: riga della tabella aperta in modifica, pannello sconto
   const [openRow, setOpenRow]         = useState(() => (editOrder?.kits || []).some(k => k.articles?.some(a => a.description)) ? null : ((editOrder?.pricingMode || 'singolo') === 'kit' ? 'k0' : 'a0-0'))
@@ -253,6 +254,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
       if (ok) {
         markSaved()
         setClientId(resolvedClientId)
+        setSavedAt(new Date())
         onSaved(order)
       } else { setSaveError('Errore nel salvataggio. Riprova.') }
     } catch (e) { setSaveError('Errore: ' + e.message) }
@@ -467,7 +469,7 @@ export default function NewQuote({ editOrder, setView, onSaved, prefillClient, c
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
         <button onClick={leave} style={linkBtn}>← Preventivi</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-          <SaveStatusBadge isDirty={isDirty}/>
+          <SaveStatusBadge isDirty={isDirty} saving={saving} savedAt={savedAt}/>
           <button style={btnStyle(false)} onClick={openPDF} title={!isEdit && club.trim() ? 'Salva il preventivo e scarica il PDF' : undefined}>Scarica PDF</button>
           <RowMenu size={40} items={[
             ...(canNegotiate ? [{ label: 'Trattativa…', onClick: () => setNegOpen(true) }] : []),

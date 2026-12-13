@@ -538,6 +538,9 @@ export default function App() {
   // si aggiornano in background.
   const handleSavedOrder = (order) => {
     if (order?.id) setEditOrder(order)
+    refreshAfterSave(order)
+  }
+  const refreshAfterSave = (order) =>
     Promise.all([fetchOrders(), fetchClients()]).then(([data, clientData]) => {
       setOrders(data)
       setClients(clientData)
@@ -546,7 +549,6 @@ export default function App() {
       // passati a un ordine nuovo, che non deve diventare questo.
       if (fresh) setEditOrder(cur => cur?.id === fresh.id ? fresh : cur)
     })
-  }
   const handleSavedQuote = async (order) => {
     if (quoteProspect) {
       const { prospect_activities, ...rest } = quoteProspect
@@ -560,8 +562,9 @@ export default function App() {
       if (stage !== quoteProspect.stage || patch.client_id) await handleUpsertProspect(patch)
     }
     setQuoteProspect(null)
-    loadOrders()
-    navigate('quotes')
+    // Come per l'ordine: si resta sul preventivo, il resto si aggiorna dietro.
+    if (order?.id) setEditOrder(order)
+    refreshAfterSave(order)
   }
   const handleOrdersChange = (newOrders) => setOrders(newOrders)
   const handleDeliveryUpdate = (next) => setOrders(prev => prev.map(o => applyDeliveryUpdate(o, next)))
