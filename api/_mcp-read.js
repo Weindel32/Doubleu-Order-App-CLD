@@ -12,7 +12,7 @@ import {
   orderTotal, orderSubtotal, orderDiscount, orderIVA, orderShipping, paymentSummary, daysUntilDelivery,
   isConfirmed, isQuote, artPieceCount, missingSizeArticles, kitBillableQty,
 } from '../src/utils/helpers.js'
-import { paymentDue, paymentDelay, overdueSummary, formatItalian, PAYER_LEVELS } from '../src/utils/payments.js'
+import { paymentDue, paymentDelay, overdueSummary, formatItalian } from '../src/utils/payments.js'
 import {
   PURPOSE_LABELS, OUTCOME_LABELS, samplePieces, shipmentOutcomeSummary, needsFollowUp, returnOverdue,
   returnPending, measureSetReturned, recipientLabel, fmtDate, followUpBaseDate, addDaysISO, FOLLOW_UP_DAYS, sampleStats,
@@ -377,8 +377,8 @@ export function createReadTools({ repo, now: nowFn = () => Date.now() }) {
         `${c.name}${c.city ? ` · ${c.city}` : ''}${c.country && !/^ital/i.test(c.country) ? ` · ${c.country}` : ''}${c.category ? ` · ${c.category}` : ''} · fascia ${e.tier}`,
         `Ordini confermati: ${e.confirmed.length} · fatturato ${eur0(e.total)} (istituzionale ${eur0(e.totalIst)} · soci ${eur0(e.totalSoci)}) · ${e.pieces} pezzi · ultimo ordine ${e.lastOrder || 'mai'}`,
         `Rating pagamenti: ${e.rating.grade === 'nd' ? 'n.d.' : e.rating.grade} — ${e.rating.title}: ${e.rating.reason}`,
-        ...(e.habits ? [`Come paga: acconto ${e.habits.depositShare}% del fatturato · saldo ${e.habits.splitOrders ? `in ${e.habits.rateTipiche} rate${e.habits.rataMedia ? ` da ${eur0(e.habits.rataMedia)}` : ''} (${e.habits.splitOrders} ordini su ${e.habits.orders})` : 'in unica soluzione'}${e.habits.daysToCash !== null ? ` · incasso medio a ${e.habits.daysToCash} gg dall'ordine` : ''}${e.habits.beforeDelivery !== null ? ` · ${e.habits.beforeDelivery}% prima della consegna` : ''}${e.habits.moreInstallments ? ' · ATTENZIONE: rateizzazione in aumento' : ''}`] : []),
-        `Profilo pagatore: ${PAYER_LEVELS[payer.level].label}${payer.typical !== null ? ` · ritardo tipico ${payer.typical} gg` : ''} (${plural(payer.count, 'incasso valutato', 'incassi valutati')})${payer.hasOverdue ? ` · SCADUTO ${eur(payer.openAmount)} da ${payer.openDays} gg` : ''}`,
+        ...(e.habits ? [`Come paga: acconto ${e.habits.depositShare}% del fatturato · saldo ${e.habits.splitOrders ? `in ${e.habits.rateTipiche} rate${e.habits.rataMedia ? ` da ${eur0(e.habits.rataMedia)}` : ''} (${e.habits.splitOrders} ${e.habits.splitOrders === 1 ? 'ordine' : 'ordini'} su ${e.habits.orders})` : 'in unica soluzione'}${e.habits.daysToCash !== null ? ` · incasso medio a ${e.habits.daysToCash} gg dall'ordine` : ''}${e.habits.beforeDelivery !== null ? ` · ${e.habits.beforeDelivery}% prima della consegna` : ''}${e.habits.moreInstallments ? ' · ATTENZIONE: rateizzazione in aumento' : ''}`] : []),
+        `Puntualità: ${payer.typical !== null ? `ritardo tipico ${payer.typical} gg` : 'da valutare'} (${plural(payer.count, 'incasso valutato', 'incassi valutati')})${payer.hasOverdue ? ` · SCADUTO ${eur(payer.openAmount)} da ${payer.openDays} gg` : ''}`,
       ]
       const contact = [c.contact, c.email, c.phone].filter(Boolean)
       if (contact.length) lines.push(`Contatti: ${contact.join(' · ')}`)
