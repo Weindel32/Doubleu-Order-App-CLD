@@ -7,6 +7,7 @@ import { orderSubtotal, orderIVA, orderDiscount, orderTotal, artDiscountApplied,
 import { useState } from 'react'
 import { buildQuotePdf, quotePdfName } from '../utils/pdfQuote.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
+import { KitMarginSection } from '../components/KitMargin.jsx'
 import NegotiationModal from '../components/NegotiationModal.jsx'
 import { stageOf, normalizeNegotiation } from '../utils/negotiation.js'
 
@@ -186,6 +187,8 @@ export default function MobileQuoteDetail({ quote, onBack, onSaveNegotiation }) 
             <span style={{ fontFamily: SERIF, fontSize: 26, color: CREAM, fontVariantNumeric: NUMS }}>{fmt(total)}</span>
           </div>
         </Section>
+
+        <KitMarginSection orderId={quote.id}/>
 
         {/* Note */}
         {quote.notes && (

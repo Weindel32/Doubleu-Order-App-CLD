@@ -24,6 +24,7 @@ import DatePicker, { toItalianDate, fromItalianDate } from '../components/DatePi
 import { DraftBanner, SaveStatusBadge } from '../components/DraftStatus.jsx'
 import { useDraftRecovery }      from '../hooks/useDraftRecovery.js'
 import { IssueModal, IssuesNotice, useClientIssues } from '../components/ClientIssues.jsx'
+import { KitMarginCard } from '../components/KitMargin.jsx'
 import { relevantIssues, blockingIssues, orderArticles, tagLabel, scopeLabel } from '../utils/issues.js'
 
 const TABS = ['Cliente e note', 'Articoli e prezzi', 'Taglie', 'Pagamenti', 'Consegne']
@@ -963,6 +964,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
         {/* Colonna laterale fissa */}
         <aside style={{flex:'1 1 300px',minWidth:0,display:'flex',flexDirection:'column',gap:20}}>
           {relevant.length > 0 && <IssuesNotice relevant={relevant} onReport={()=>setIssueModal(true)}/>}
+          <KitMarginCard orderId={editOrder?.id}/>
           <PaymentsPanel variant="summary" payments={payments} setPayments={setPayments} orderTotal={total} order={currentOrder} clientTerms={clientTerms} onInstallmentsGranted={setInstallmentsGranted} negotiation={editOrder?.negotiation} onOpen={step===4?undefined:()=>setStep(4)}/>
           <div style={card}>
             <div style={{fontSize:12,letterSpacing:'0.1em',color:FAINT}}>CONSEGNA</div>
