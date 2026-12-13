@@ -406,3 +406,172 @@ export function planToPayments(draft, now = Date.now()) {
     }
   })
 }
+
+// ─── Condizioni del cliente → rate ───────────────────────────────────────────
+
+// Rate di un ordine generate dalle condizioni concordate in anagrafica:
+// acconto (sopra la soglia d'importo), poi il saldo, in un'unica soluzione o
+// in N rate ogni X giorni. Le rate del saldo restano ancorate come il saldo
+// (alla consegna o all'ordine + giorni), cosi' seguono la consegna reale.
+// Le date delle rate ancorate le completa il chiamante, che conosce l'ordine.
+export function paymentsFromClientTerms(terms, total, { todayDisplay, now = Date.now() } = {}) {
+  if (!terms || !(total > 0)) return []
+  const min = Number(terms.payment_deposit_min_amount) || 0
+  const depPct = !min || total >= min ? (Number(terms.payment_deposit_percent) || 0) : 0
+  const mode = terms.payment_balance_due_mode || 'consegna'
+  const offset = parseInt(terms.payment_balance_offset_days) || 0
+  const n = Math.max(1, parseInt(terms.payment_installments) || 1)
+  const every = parseInt(terms.payment_installment_every_days) || 30
+  const rows = []
+  let residuo = round2(total)
+  if (depPct > 0) {
+    const amount = round2(total * depPct / 100)
+    residuo = round2(residuo - amount)
+    rows.push({
+      id: `p${now}`, type: 'acconto', amount, method: 'Bonifico', note: `Acconto ${depPct}%`, paid: false,
+      dueMode: 'fissa', dueOffsetDays: 0, date: todayDisplay || formatItalian(new Date()), paidDate: null,
+    })
+  }
+  if (residuo > 0.005) {
+    const start = startOfDay(new Date())
+    splitAmount(residuo, n).forEach((amount, i) => rows.push({
+      id: `p${now + 1 + i}`, type: i === n - 1 ? 'saldo' : 'intermedio', amount, method: 'Bonifico',
+      note: n > 1 ? `Rata ${i + 1} di ${n}` : '', paid: false, paidDate: null,
+      dueMode: mode,
+      dueOffsetDays: mode === 'fissa' ? 0 : offset + i * every,
+      // Senza ancoraggio la data si propone a calendario; ancorata la
+      // calcola il chiamante sulla consegna o sull'ordine.
+      date: mode === 'fissa' && n > 1 ? formatItalian(addDays(start, (i + 1) * every)) : '',
+    }))
+  }
+  return rows
+}
+
+// Descrizione in chiaro delle condizioni, uguale ovunque compaiano.
+export function clientTermsLabel(terms, total = null) {
+  if (!terms) return ''
+  const min = Number(terms.payment_deposit_min_amount) || 0
+  const pct = Number(terms.payment_deposit_percent) || 0
+  const sotto = total !== null && min && total < min
+  const acconto = pct > 0 && !sotto
+    ? `Acconto ${pct}%${min && total === null ? ` (oltre € ${min.toLocaleString('it-IT')})` : ''}`
+    : sotto ? `Nessun acconto sotto € ${min.toLocaleString('it-IT')}` : 'Nessun acconto'
+  const mode = terms.payment_balance_due_mode || 'consegna'
+  const gg = parseInt(terms.payment_balance_offset_days) || 0
+  const base = mode === 'fissa' ? 'a date da concordare'
+    : `${mode === 'ordine' ? 'alla conferma ordine' : 'alla consegna'}${gg ? ` + ${gg} gg` : ''}`
+  const n = parseInt(terms.payment_installments) || 1
+  const saldo = n > 1
+    ? `saldo in ${n} rate ogni ${parseInt(terms.payment_installment_every_days) || 30} gg, la prima ${base}`
+    : `saldo ${base}`
+  return `${acconto} · ${saldo}`
+}
+
+// ─── Rating e abitudini di pagamento del cliente ─────────────────────────────
+
+// Il rating misura una sola cosa: se il cliente rispetta le scadenze
+// concordate. Una dilazione concessa e onorata non lo abbassa: e' una
+// condizione commerciale decisa da noi. Quanto il cliente ci costa in termini
+// di cassa sta nelle abitudini (paymentHabits), che sono numeri senza voto:
+// un club piccolo ma serio non deve sembrare peggiore di uno grande.
+export const RATING_INFO = {
+  A:  { label: 'A', title: 'Affidabile' },
+  B:  { label: 'B', title: 'Ritardi lievi' },
+  C:  { label: 'C', title: 'Da seguire' },
+  D:  { label: 'D', title: 'A rischio' },
+  nd: { label: 'n.d.', title: 'Storico insufficiente' },
+}
+
+export function paymentRating(orders, today = new Date()) {
+  const p = paymentProfile(orders, today)
+  const t = p.typical
+  let grade, reason
+  if (p.hasOverdue && p.openDays > 60) {
+    grade = 'D'; reason = `scaduto aperto da ${p.openDays} gg`
+  } else if (t === null) {
+    grade = p.hasOverdue ? 'C' : 'nd'
+    reason = p.hasOverdue
+      ? `scaduto aperto da ${p.openDays} gg`
+      : `${p.count} ${p.count === 1 ? 'incasso registrato' : 'incassi registrati'}: ne servono almeno ${MIN_INCASSI_PER_GIUDIZIO}`
+  } else if (t > 30) {
+    grade = 'D'; reason = `ritardo tipico ${t} gg`
+  } else if (p.hasOverdue || t > 15) {
+    grade = 'C'; reason = p.hasOverdue ? `scaduto aperto da ${p.openDays} gg` : `ritardo tipico ${t} gg`
+  } else if (t > 5) {
+    grade = 'B'; reason = `ritardo tipico ${t} gg`
+  } else {
+    grade = 'A'
+    reason = t <= 0 ? 'paga entro le scadenze concordate' : `ritardo tipico ${t} gg`
+  }
+  return { grade, reason, ...RATING_INFO[grade], profile: p }
+}
+
+const sumAmount = (rows) => rows.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0)
+
+// Data in cui i soldi sono (o saranno) in cassa: l'incasso per una rata
+// pagata con data registrata, la scadenza per una aperta.
+const cashDate = (order, p) => {
+  if (p.paid) return p.paidDateVerified === false ? null : startOfDay(parseDate(p.paidDate))
+  return paymentDue(order, p).date
+}
+
+// Abitudini di pagamento su un insieme di ordini confermati dello stesso
+// cliente. Tutte le medie sono pesate sull'importo: un ordine da venti euro
+// pagato in un'unica soluzione non deve annullare un ordine da quindicimila.
+export function paymentHabits(orders) {
+  const list = (orders || [])
+    .filter(o => (o.payments || []).length && sumAmount(o.payments) > 0)
+    .map(o => {
+      const pays = o.payments.filter(p => !isSuspectDueDate(o, p))
+      const total = sumAmount(o.payments)
+      const saldo = pays.filter(p => p.type !== 'acconto')
+      return { o, pays, total, deposit: sumAmount(pays.filter(p => p.type === 'acconto')), saldo, ts: parseDate(o.date)?.getTime() || 0 }
+    })
+  if (!list.length) return null
+
+  const grand = list.reduce((s, x) => s + x.total, 0)
+  const depositShare = Math.round(list.reduce((s, x) => s + x.deposit, 0) / grand * 100)
+
+  // Saldo rateizzato: conta solo il saldo, non l'acconto, che e' quasi sempre
+  // la stessa percentuale e confonderebbe la misura.
+  const split = list.filter(x => x.saldo.length > 1)
+  const rateTipiche = split.length ? median(split.map(x => x.saldo.length)) : 1
+  const rataMedia = split.length
+    ? round2(split.reduce((s, x) => s + sumAmount(x.saldo), 0) / split.reduce((s, x) => s + x.saldo.length, 0))
+    : null
+
+  // Giorni medi di incasso dall'ordine e quota incassata prima della consegna.
+  let wDays = 0, wDaysBase = 0, before = 0, beforeBase = 0
+  for (const x of list) {
+    const ordered = startOfDay(parseDate(x.o.date))
+    const delivery = startOfDay(parseDate(x.o.actualDeliveryDate) || parseDate(x.o.deliveryDate))
+    for (const p of x.pays) {
+      const when = cashDate(x.o, p)
+      const amt = parseFloat(p.amount) || 0
+      if (!when || !amt) continue
+      if (ordered) { wDays += amt * Math.max(0, (when - ordered) / DAY); wDaysBase += amt }
+      if (delivery) { beforeBase += amt; if (when <= delivery) before += amt }
+    }
+  }
+
+  // Segnale di cassa: l'ultimo ordine chiede piu' rate di un ordine
+  // precedente piu' grande o uguale. A parita' di importo, piu' rate vuol
+  // dire rate piu' piccole: spesso arriva prima dei ritardi.
+  const sorted = [...list].sort((a, b) => a.ts - b.ts)
+  const last = sorted.at(-1)
+  const prevComparable = sorted.slice(0, -1).filter(x => x.total >= last.total * 0.9)
+  const moreInstallments = last.saldo.length > 1 && prevComparable.length > 0
+    && last.saldo.length > Math.max(...prevComparable.map(x => x.saldo.length))
+
+  return {
+    orders: list.length,
+    depositShare,
+    splitOrders: split.length,
+    rateTipiche,
+    rataMedia,
+    daysToCash: wDaysBase ? Math.round(wDays / wDaysBase) : null,
+    beforeDelivery: beforeBase ? Math.round(before / beforeBase * 100) : null,
+    lastOrder: { id: last.o.id, installments: last.saldo.length, total: round2(last.total) },
+    moreInstallments,
+  }
+}

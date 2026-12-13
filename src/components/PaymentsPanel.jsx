@@ -5,7 +5,7 @@ import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import DatePicker from './DatePicker.jsx'
 import { formatEuro } from '../utils/helpers.js'
 import { hasPaymentTerms, paymentsFromNegotiation } from '../utils/negotiation.js'
-import { paymentDue, paymentDelay, formatItalian, splitPayment, splitAmount, isSuspectDueDate, depositDeviation, PLAN_SCHEMES, RESIDUAL_SCHEME, planDraft, planProblem, planToPayments } from '../utils/payments.js'
+import { paymentDue, paymentDelay, formatItalian, splitPayment, splitAmount, isSuspectDueDate, depositDeviation, PLAN_SCHEMES, RESIDUAL_SCHEME, planDraft, planProblem, planToPayments, paymentsFromClientTerms, clientTermsLabel } from '../utils/payments.js'
 
 const PAYMENT_TYPES   = ['acconto', 'intermedio', 'saldo']
 const PAYMENT_METHODS = ['Bonifico', 'Contanti', 'Carta di Credito', 'Assegno', 'PayPal', 'Altro']
@@ -35,7 +35,7 @@ const displayToIso = (display) => {
   return `${y}-${m}-${d}`
 }
 
-export default function PaymentsPanel({ payments, setPayments, orderTotal, shipping, setShipping, order, clientTerms, onInstallmentsGranted, negotiation, variant, onOpen }) {
+export default function PaymentsPanel({ payments, setPayments, orderTotal, shipping, setShipping, order, clientTerms, clientPayer, onInstallmentsGranted, negotiation, variant, onOpen }) {
   const emptyPayment = { type: 'acconto', amount: '', date: '', method: 'Bonifico', note: '', paid: false, dueMode: 'fissa', dueOffsetDays: 0, paidDate: '', invoiceNumber: '' }
   const [newP, setNewP] = useState(emptyPayment)
   const [editingId, setEditingId] = useState(null)
@@ -103,31 +103,10 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
     && (depositPct > 0 || clientTerms.payment_balance_due_mode)
 
   const applyClientTerms = () => {
-    const rows = []
-    const now = Date.now()
-    const balanceMode   = clientTerms.payment_balance_due_mode || 'consegna'
-    const balanceOffset = parseInt(clientTerms.payment_balance_offset_days) || 0
-    let residuo = orderTotal
-
-    if (depositPct > 0) {
-      const amount = Math.round(orderTotal * depositPct) / 100
-      residuo -= amount
-      rows.push({
-        id: `p${now}`, type: 'acconto', amount, method: 'Bonifico',
-        note: `Acconto ${depositPct}%`, paid: false,
-        dueMode: 'fissa', dueOffsetDays: 0, date: todayDisplay(), paidDate: null,
-      })
-    }
-    if (residuo > 0.005) {
-      const saldo = {
-        id: `p${now + 1}`, type: 'saldo', amount: Math.round(residuo * 100) / 100,
-        method: 'Bonifico', note: '', paid: false,
-        dueMode: balanceMode, dueOffsetDays: balanceOffset, paidDate: null,
-      }
-      saldo.date = dueDateFor({ ...saldo, date: '' })
-      rows.push(saldo)
-    }
+    const rows = paymentsFromClientTerms(clientTerms, orderTotal, { todayDisplay: todayDisplay() })
+    rows.forEach(r => { if (r.dueMode !== 'fissa') r.date = dueDateFor({ ...r, date: '' }) })
     if (rows.length) setPayments(rows)
+    if (rows.filter(r => r.type !== 'acconto').length > 1) onInstallmentsGranted?.(true)
   }
 
   // Condizioni concordate nella trattativa del preventivo (o importate dal
@@ -319,21 +298,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
     ? (Number(negotiation.depositPct) > 0 ? `Acconto ${negotiation.depositPct}%` : 'Nessun acconto')
       + (negotiation.installments || []).filter(r => Number(r.pct) > 0).map(r => ` · ${r.pct}% a ${r.days} gg dalla consegna`).join('')
     : ''
-  const clientTermsText = canApplyTerms
-    ? (depositPct > 0
-        ? `Acconto ${depositPct}%`
-        : depositMin && !sopraSoglia
-          ? `Nessun acconto sotto € ${depositMin.toLocaleString('it-IT')}`
-          : 'Nessun acconto')
-      + ' · saldo '
-      + (() => {
-        const mode = clientTerms.payment_balance_due_mode || 'consegna'
-        if (mode === 'fissa') return 'a data da concordare'
-        const gg = parseInt(clientTerms.payment_balance_offset_days) || 0
-        const base = mode === 'ordine' ? "alla conferma ordine" : 'alla consegna'
-        return gg ? `${base} + ${gg}gg` : base
-      })()
-    : ''
+  const clientTermsText = canApplyTerms ? clientTermsLabel(clientTerms, parseFloat(orderTotal) || 0) : ''
 
   // Riquadro della colonna laterale dell'editor: barra, rate con pallino
   // pieno/vuoto (stesso togglePaid dell'elenco completo) e condizioni con
@@ -407,6 +372,23 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
   return (
     <div style={{ ...s.card }}>
       <div style={s.cardTitle}>Pagamenti</div>
+
+      {clientPayer && (clientPayer.rating.grade !== 'nd' || clientPayer.habits) && (() => {
+        const { rating: r, habits: h } = clientPayer
+        const bits = [
+          r.grade === 'nd' ? 'Rating n.d.' : `Rating ${r.grade} (${r.reason})`,
+          h && `acconto ${h.depositShare}%`,
+          h && (h.splitOrders > 0 ? `saldo tipico in ${h.rateTipiche} rate${h.rataMedia ? ` da ${formatEuro(h.rataMedia, 0)}` : ''}` : 'saldo in unica soluzione'),
+          h?.daysToCash != null && `incasso medio a ${h.daysToCash} gg`,
+        ].filter(Boolean)
+        return (
+          <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.6, marginBottom: 16 }}>
+            <span style={{ fontSize: 11, letterSpacing: 2, color: FAINT, marginRight: 8 }}>COME PAGA IL CLIENTE</span>
+            <span style={{ color: r.grade === 'C' || r.grade === 'D' ? ALERT : CREAM }}>{bits.join(' · ')}</span>
+            {h?.moreInstallments && <div style={{ color: ALERT }}>Rateizzazione in aumento rispetto agli ordini precedenti.</div>}
+          </div>
+        )
+      })()}
 
       {negTerms && (
         <div style={{ background:SUCCESS_SOFT, border:`1px solid ${SUCCESS_LINE}`, borderRadius:8, padding:'14px 16px', marginBottom:20, display:'flex', alignItems:'center', justifyContent:'space-between', gap:16, flexWrap:'wrap' }}>

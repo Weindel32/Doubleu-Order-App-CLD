@@ -14,7 +14,7 @@ import { shipmentFromClient } from '../components/SampleModal.jsx'
 import { paymentSummary, formatEuro } from '../utils/helpers.js'
 import { euro } from '../utils/samples.js'
 import { enrichClient } from '../lib/clientStats.js'
-import { PAYER_LEVELS, MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
+import { MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
 import { ClientIssuesSection } from '../components/ClientIssues.jsx'
 import ClientInsights from '../components/ClientInsights.jsx'
 import { fetchAllClientIssues } from '../lib/dataService.js'
@@ -48,22 +48,32 @@ function ShopChip({ long }) {
 // Il profilo pagatore non si digita: e' calcolato dallo storico incassi e si
 // aggiorna da se'. L'etichetta serve a scorrere, il numero di giorni accanto
 // dice quanto — "+18gg su 6 incassi" fa decidere, "due stelle" no.
-const PAYER_DOT = { sconosciuto: FAINT, puntuale: SUCCESS, lieve: STEEL, sistematico: ALERT, critico: ALERT }
 const payerDays = (p) => p.typical === null ? null
   : p.typical === 0 ? '0 gg'
   : p.typical < 0   ? `${p.typical} gg`
   : `+${p.typical} gg`
 
-function PayerBadge({ payer }) {
-  if (!payer) return null
-  const giorni = payerDays(payer)
+// Rating pagamenti: una lettera sola, su una sola domanda — rispetta le
+// scadenze concordate? Le dilazioni stanno nelle abitudini, non qui.
+const RATING_DOT = { A: SUCCESS, B: STEEL, C: ALERT, D: ALERT, nd: FAINT }
+function RatingBadge({ rating, days }) {
+  if (!rating) return null
   return (
-    <span style={{ ...dotChip(PAYER_DOT[payer.level] || FAINT), color: payer.level === 'critico' ? ALERT : CREAM }}>
-      {PAYER_LEVELS[payer.level]?.label}
-      {giorni && <span style={{ color: FAINT, marginLeft: 5, fontVariantNumeric: NUMS }}>· {giorni}</span>}
+    <span title={`${rating.title}: ${rating.reason}`} style={{ ...dotChip(RATING_DOT[rating.grade] || FAINT), color: rating.grade === 'D' ? ALERT : CREAM }}>
+      {rating.grade === 'nd' ? 'n.d.' : `Rating ${rating.grade}`}
+      {days && <span style={{ color: FAINT, marginLeft: 5, fontVariantNumeric: NUMS }}>· {days}</span>}
     </span>
   )
 }
+
+// Termini concordati per i preset della modalita' nelle condizioni cliente.
+const TERMS_PRESETS = [
+  { label: 'Saldo all\u2019ordine', apply: () => ({ payment_deposit_percent: '', payment_balance_due_mode: 'ordine', payment_balance_offset_days: 0, payment_installments: 1 }) },
+  { label: 'Saldo alla consegna', apply: () => ({ payment_deposit_percent: '', payment_balance_due_mode: 'consegna', payment_balance_offset_days: 0, payment_installments: 1 }) },
+  { label: 'Acconto + saldo', apply: (f) => ({ payment_deposit_percent: Number(f.payment_deposit_percent) > 0 ? f.payment_deposit_percent : 50, payment_balance_due_mode: 'consegna', payment_installments: 1 }) },
+  { label: 'Rateizzato', apply: (f) => ({ payment_deposit_percent: '', payment_balance_due_mode: 'consegna', payment_installments: Number(f.payment_installments) > 1 ? f.payment_installments : 3 }) },
+  { label: 'Acconto + rate', apply: (f) => ({ payment_deposit_percent: Number(f.payment_deposit_percent) > 0 ? f.payment_deposit_percent : 50, payment_balance_due_mode: 'consegna', payment_installments: Number(f.payment_installments) > 1 ? f.payment_installments : 3 }) },
+]
 
 function InfoField({ label, value }) {
   return (
@@ -231,6 +241,8 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
       payment_deposit_min_amount:  selected.payment_deposit_min_amount ?? '',
       payment_balance_due_mode:    selected.payment_balance_due_mode || 'consegna',
       payment_balance_offset_days: selected.payment_balance_offset_days ?? 0,
+      payment_installments:        selected.payment_installments || 1,
+      payment_installment_every_days: selected.payment_installment_every_days || 30,
       payment_notes:               selected.payment_notes || '',
     })
   }
@@ -243,6 +255,8 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
       payment_deposit_min_amount:  termsForm.payment_deposit_min_amount === '' ? null : Number(termsForm.payment_deposit_min_amount),
       payment_balance_due_mode:    termsForm.payment_balance_due_mode || 'consegna',
       payment_balance_offset_days: parseInt(termsForm.payment_balance_offset_days) || 0,
+      payment_installments:        Math.max(1, parseInt(termsForm.payment_installments) || 1),
+      payment_installment_every_days: Math.max(1, parseInt(termsForm.payment_installment_every_days) || 30),
       payment_notes:               termsForm.payment_notes || null,
     })
     setTermsForm(null)
@@ -431,8 +445,8 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                           {/* In lista il profilo compare solo quando dice
                               qualcosa: un "da valutare" su ogni riga sarebbe
                               rumore, un credito scaduto no. */}
-                          {(c.payer.level !== 'sconosciuto' || c.payer.hasOverdue)
-                            ? <PayerBadge payer={c.payer}/>
+                          {(c.rating.grade !== 'nd')
+                            ? <RatingBadge rating={c.rating} days={payerDays(c.payer)}/>
                             : <span style={{ color:FAINT }}>—</span>}
                         </td>
                         <td style={{ ...td, textAlign:'right' }}>
@@ -591,6 +605,16 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                 action={!termsForm && <button style={smallBtn} onClick={openTermsEdit}>Modifica</button>}>
                 {termsForm ? (
                   <div>
+                    <div style={{ marginBottom:14 }}>
+                      <label style={s.label}>Modalità</label>
+                      <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+                        {TERMS_PRESETS.map(pr => (
+                          <button key={pr.label} style={{ ...btnStyle(false), padding:'6px 12px', fontSize:12 }}
+                            onClick={() => setTermsForm(f => ({ ...f, ...pr.apply(f) }))}>{pr.label}</button>
+                        ))}
+                      </div>
+                      <div style={hint}>Precompila i campi qui sotto, che restano modificabili.</div>
+                    </div>
                     <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14, marginBottom:14 }}>
                       <div>
                         <label style={s.label}>Acconto all'ordine %</label>
@@ -633,6 +657,24 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                       )}
                     </div>
 
+                    <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14, marginBottom:14 }}>
+                      <div>
+                        <label style={s.label}>Saldo in quante rate</label>
+                        <select style={inp} value={termsForm.payment_installments}
+                          onChange={e => setTermsForm(f => ({ ...f, payment_installments:parseInt(e.target.value) }))}>
+                          {[1,2,3,4,5,6,8,10,12].map(n => <option key={n} value={n}>{n === 1 ? 'Unica soluzione' : `${n} rate`}</option>)}
+                        </select>
+                        <div style={hint}>La prima rata scade quando scadrebbe il saldo, le altre a seguire.</div>
+                      </div>
+                      {Number(termsForm.payment_installments) > 1 && (
+                        <div>
+                          <label style={s.label}>Ogni quanti giorni</label>
+                          <input type="number" min="1" style={inp} value={termsForm.payment_installment_every_days}
+                            onChange={e => setTermsForm(f => ({ ...f, payment_installment_every_days:e.target.value }))} placeholder="30"/>
+                        </div>
+                      )}
+                    </div>
+
                     <div style={{ marginBottom:16 }}>
                       <label style={s.label}>Note</label>
                       <input style={inp} value={termsForm.payment_notes}
@@ -661,6 +703,11 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                         const base = mode === 'ordine' ? "Alla conferma dell'ordine" : 'Alla consegna'
                         return gg ? `${base} + ${gg}gg` : base
                       })()
+                    }/>
+                    <InfoField label="Rate del saldo" value={
+                      (parseInt(selected.payment_installments) || 1) > 1
+                        ? `${selected.payment_installments} rate ogni ${selected.payment_installment_every_days || 30} gg`
+                        : 'Unica soluzione'
                     }/>
                     {selected.payment_notes && <div style={{ gridColumn:'1 / -1' }}><InfoField label="Note" value={selected.payment_notes}/></div>}
                   </div>
@@ -776,7 +823,11 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
               <div style={asideCard}>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:12, flexWrap:'wrap', marginBottom:18 }}>
                   <div style={asideLabel}>Rating pagamenti</div>
-                  <PayerBadge payer={p}/>
+                  <RatingBadge rating={selected.rating}/>
+                </div>
+                <div style={{ fontSize:12.5, color:MUTED, marginTop:-8, marginBottom:14, lineHeight:1.5 }}>
+                  {selected.rating.title}: {selected.rating.reason}.
+                  {selected.rating.grade !== 'nd' && <> Misura solo il rispetto delle scadenze concordate: le dilazioni concesse non lo abbassano.</>}
                 </div>
                 {[
                   { l:'Ritardo tipico',
@@ -808,12 +859,6 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                     {p.suspect === 1 ? ' viene corretta' : ' vengono corrette'} dal pannello pagamenti.
                   </div>
                 )}
-                {selected.installmentOrders > 0 && (
-                  <div style={{ ...note, color:ALERT }}>
-                    Dilazione concessa su {selected.installmentOrders} {selected.installmentOrders === 1 ? 'ordine' : 'ordini'} su {selected.confirmed.length}:
-                    la puntualita' qui sopra e' misurata sulle tranche concordate, non sul saldo pieno.
-                  </div>
-                )}
                 {p.unverified > 0 && (
                   <div style={{ ...note, color:FAINT }}>
                     {p.unverified} {p.unverified === 1 ? 'incasso e\' registrato' : 'incassi sono registrati'} ma
@@ -822,6 +867,41 @@ export default function Clients({ orders, clients, prospects = [], setView, setE
                   </div>
                 )}
               </div>
+
+              {selected.habits && (() => {
+                const h = selected.habits
+                const saldo = h.splitOrders > 0
+                  ? `${h.rateTipiche} rate${h.rataMedia ? ` da ${eur0(h.rataMedia)}` : ''}`
+                  : 'unica soluzione'
+                return (
+                  <div style={asideCard}>
+                    <div style={{ ...asideLabel, marginBottom:6 }}>Come paga</div>
+                    <div style={{ fontSize:12.5, color:FAINT, lineHeight:1.5, marginBottom:8 }}>
+                      Numeri senza voto: dicono quanto il cliente pesa sulla cassa, pesati sull'importo degli ordini.
+                    </div>
+                    {[
+                      { l:'Quota in acconto', v: `${h.depositShare}%`, sub: 'del fatturato, alla conferma' },
+                      { l:'Saldo', v: saldo, sub: h.splitOrders > 0 ? `rateizzato su ${h.splitOrders} ${h.splitOrders === 1 ? 'ordine' : 'ordini'} su ${h.orders}` : `su ${h.orders} ${h.orders === 1 ? 'ordine' : 'ordini'}` },
+                      { l:'Incasso medio', v: h.daysToCash === null ? '—' : `${h.daysToCash} gg`, sub: 'dalla data dell\'ordine' },
+                      { l:'Prima della consegna', v: h.beforeDelivery === null ? '—' : `${h.beforeDelivery}%`, sub: 'incassato o in scadenza' },
+                    ].map(r => (
+                      <div key={r.l} style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', gap:12, padding:'10px 0', borderTop:`1px solid ${LINE_SOFT}` }}>
+                        <span style={{ fontSize:13, color:MUTED }}>{r.l}</span>
+                        <span style={{ textAlign:'right', fontVariantNumeric:NUMS }}>
+                          <span style={{ fontSize:14, fontWeight:500, color:CREAM }}>{r.v}</span>
+                          {r.sub && <span style={{ display:'block', fontSize:12, color:FAINT, marginTop:2 }}>{r.sub}</span>}
+                        </span>
+                      </div>
+                    ))}
+                    {h.moreInstallments && (
+                      <div style={{ ...note, color:ALERT }}>
+                        Rateizzazione in aumento: l'ultimo ordine ({h.lastOrder.id}) ha il saldo in {h.lastOrder.installments} rate,
+                        più di ordini precedenti di importo uguale o maggiore. Spesso è il primo segnale di tensione di cassa.
+                      </div>
+                    )}
+                  </div>
+                )
+              })()}
 
               <div style={asideCard}>
                 <div style={{ ...asideLabel, marginBottom:10 }}>Numeri</div>

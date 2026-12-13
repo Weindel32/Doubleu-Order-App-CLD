@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
+import { ordersOfClient } from '../lib/clientStats.js'
+import { isConfirmed } from '../utils/helpers.js'
+import { paymentRating, paymentHabits } from '../utils/payments.js'
 import RowMenu from '../components/RowMenu.jsx'
 import useAnchor from '../components/useAnchor.js'
 import OrderFormModal from '../components/OrderFormModal.jsx'
@@ -84,7 +87,7 @@ function ClientSearch({ clients, onSelect, inputStyle }) {
   )
 }
 
-export default function NewOrder({ editOrder, setView, onSaved, prefillClient, reorderFrom, clients = [], onResolveClientId, onDeliveryUpdate }) {
+export default function NewOrder({ editOrder, setView, onSaved, prefillClient, reorderFrom, clients = [], orders = [], onResolveClientId, onDeliveryUpdate }) {
   // Un riordino non è una modifica: è un ordine nuovo che riparte dai dati
   // di uno passato (articoli, colori, prezzi da riconfermare), ma con
   // quantità/taglie/date/pagamenti azzerati (già così in buildReorderSeed).
@@ -235,6 +238,14 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   // Condizioni di pagamento del cliente selezionato, per proporre le rate
   // invece di farle reinserire a mano a ogni ordine.
   const clientTerms = clientId ? (clients.find(c => c.id === clientId) || null) : null
+  // Rating e abitudini del cliente, visibili dove si decidono le rate:
+  // prima di concedere una dilazione conviene sapere come ha pagato finora.
+  // L'ordine in modifica resta fuori, per non giudicarlo su se stesso.
+  const clientPayer = useMemo(() => {
+    if (!clientTerms) return null
+    const past = ordersOfClient(clientTerms, orders).filter(o => isConfirmed(o) && o.id !== editOrder?.id)
+    return { rating: paymentRating(past), habits: paymentHabits(past) }
+  }, [clientTerms, orders, editOrder?.id])
   // Criticità del club che riguardano gli articoli di questo ordine.
   const [clientIssues, reloadIssues] = useClientIssues(clientId)
   const relevant = useMemo(() => relevantIssues(clientIssues, orderArticles(kits)), [clientIssues, kits])
@@ -854,7 +865,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
 
       {/* ── Pagamenti ── */}
       {step===4 && <>
-        <PaymentsPanel payments={payments} setPayments={setPayments} orderTotal={total} shipping={shipping} setShipping={setShipping} order={currentOrder} clientTerms={clientTerms} onInstallmentsGranted={setInstallmentsGranted} negotiation={editOrder?.negotiation}/>
+        <PaymentsPanel payments={payments} setPayments={setPayments} orderTotal={total} shipping={shipping} setShipping={setShipping} order={currentOrder} clientTerms={clientTerms} clientPayer={clientPayer} onInstallmentsGranted={setInstallmentsGranted} negotiation={editOrder?.negotiation}/>
         {nextTab(5)}
       </>}
 

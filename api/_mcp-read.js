@@ -376,6 +376,8 @@ export function createReadTools({ repo, now: nowFn = () => Date.now() }) {
       const lines = [
         `${c.name}${c.city ? ` · ${c.city}` : ''}${c.country && !/^ital/i.test(c.country) ? ` · ${c.country}` : ''}${c.category ? ` · ${c.category}` : ''} · fascia ${e.tier}`,
         `Ordini confermati: ${e.confirmed.length} · fatturato ${eur0(e.total)} (istituzionale ${eur0(e.totalIst)} · soci ${eur0(e.totalSoci)}) · ${e.pieces} pezzi · ultimo ordine ${e.lastOrder || 'mai'}`,
+        `Rating pagamenti: ${e.rating.grade === 'nd' ? 'n.d.' : e.rating.grade} — ${e.rating.title}: ${e.rating.reason}`,
+        ...(e.habits ? [`Come paga: acconto ${e.habits.depositShare}% del fatturato · saldo ${e.habits.splitOrders ? `in ${e.habits.rateTipiche} rate${e.habits.rataMedia ? ` da ${eur0(e.habits.rataMedia)}` : ''} (${e.habits.splitOrders} ordini su ${e.habits.orders})` : 'in unica soluzione'}${e.habits.daysToCash !== null ? ` · incasso medio a ${e.habits.daysToCash} gg dall'ordine` : ''}${e.habits.beforeDelivery !== null ? ` · ${e.habits.beforeDelivery}% prima della consegna` : ''}${e.habits.moreInstallments ? ' · ATTENZIONE: rateizzazione in aumento' : ''}`] : []),
         `Profilo pagatore: ${PAYER_LEVELS[payer.level].label}${payer.typical !== null ? ` · ritardo tipico ${payer.typical} gg` : ''} (${plural(payer.count, 'incasso valutato', 'incassi valutati')})${payer.hasOverdue ? ` · SCADUTO ${eur(payer.openAmount)} da ${payer.openDays} gg` : ''}`,
       ]
       const contact = [c.contact, c.email, c.phone].filter(Boolean)

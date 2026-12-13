@@ -33,6 +33,38 @@ export const hasPaymentTerms = (neg) =>
 
 const round2 = (n) => Math.round(n * 100) / 100
 
+// Modalita' pronte per la trattativa, le stesse dell'ordine e delle condizioni
+// del cliente. Le rate sono in percentuale, a 30 giorni l'una dall'altra a
+// partire dalla consegna; l'ultima assorbe l'arrotondamento, cosi' la somma
+// torna sempre al 100%.
+export const NEG_PRESETS = [
+  { key: 'ordine',   label: 'Saldo all\u2019ordine' },
+  { key: 'consegna', label: 'Saldo alla consegna' },
+  { key: 'acconto',  label: 'Acconto + saldo' },
+  { key: 'rate',     label: 'Rateizzato',     rate: true },
+  { key: 'acconto_rate', label: 'Acconto + rate', rate: true },
+]
+
+export function negotiationPreset(key, { parts = 3, every = 30, deposit = 50 } = {}) {
+  const n = Math.max(1, parseInt(parts) || 1)
+  const dep = Number(deposit) > 0 && Number(deposit) < 100 ? Number(deposit) : 50
+  const rate = (share) => {
+    const each = Math.floor(share / n * 100) / 100
+    return Array.from({ length: n }, (_, i) => ({
+      pct: i === n - 1 ? round2(share - each * (n - 1)) : each,
+      days: i * (parseInt(every) || 30),
+    }))
+  }
+  switch (key) {
+    case 'ordine':       return { depositPct: 100, installments: [] }
+    case 'consegna':     return { depositPct: null, installments: [] }
+    case 'acconto':      return { depositPct: dep, installments: [] }
+    case 'rate':         return { depositPct: null, installments: rate(100) }
+    case 'acconto_rate': return { depositPct: dep, installments: rate(round2(100 - dep)) }
+    default:             return {}
+  }
+}
+
 // Condizioni di pagamento in una riga, come si scrivono al club:
 // "Acconto 50% alla conferma dell'ordine · 25% a 30 giorni dalla consegna · …".
 // Con importi (total > 0) per uso interno; senza, per il PDF del cliente.
@@ -49,7 +81,7 @@ export function paymentTermsLines(neg, total = 0) {
   const out = []
   if (dep > 0) out.push(`Acconto ${fmt(dep)}% alla conferma dell'ordine${amt(dep)}`)
   if (atDelivery > 0.001) out.push(`${fmt(Math.round(atDelivery * 100) / 100)}% alla consegna${amt(atDelivery)}`)
-  rate.forEach(r => out.push(`${fmt(r.pct)}% a ${r.days} giorni dalla consegna${amt(r.pct)}`))
+  rate.forEach(r => out.push(`${fmt(r.pct)}% ${r.days ? `a ${r.days} giorni dalla consegna` : 'alla consegna'}${amt(r.pct)}`))
   return out
 }
 
@@ -78,7 +110,7 @@ export function paymentsFromNegotiation(neg, total, todayDisplay) {
   })
   rate.forEach((r, i) => rows.push({
     id: `p${now + 2 + i}`, type: i === rate.length - 1 ? 'saldo' : 'intermedio', amount: round2(total * r.pct / 100), method: 'Bonifico',
-    note: `Rata ${r.pct}% a ${r.days} gg dalla consegna`, paid: false,
+    note: `Rata ${r.pct}% ${r.days ? `a ${r.days} gg dalla consegna` : 'alla consegna'}`, paid: false,
     dueMode: 'consegna', dueOffsetDays: r.days, paidDate: null,
   }))
   // Arrotondamenti: la differenza va sull'ultima riga

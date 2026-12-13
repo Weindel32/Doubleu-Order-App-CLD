@@ -1,6 +1,6 @@
 import { orderTotal, parseDate, isConfirmed } from '../utils/helpers.js'
 import { sampleInvested } from '../utils/samples.js'
-import { paymentProfile } from '../utils/payments.js'
+import { paymentProfile, paymentRating, paymentHabits } from '../utils/payments.js'
 
 export const normalizeName = (name) => (name || '').trim().replace(/\s+/g, ' ').toLowerCase()
 
@@ -43,5 +43,10 @@ export function enrichClient(c, orders, shipments) {
   // e' lo stesso di uno puntuale sul saldo pieno, e il ritardo medio da solo
   // non li distingue.
   const installmentOrders = confirmed.filter(o => o.installmentsGranted).length
-  return { ...c, allOrders, confirmed, total, pieces, totalIst, totalSoci, tier: getTier(total), unlinkable, nonConfirmed, lastTs, lastOrder, samples, sampleInv, payer, installmentOrders }
+  // Rating (rispetta le scadenze?) e abitudini (quanto ci costa in cassa):
+  // due misure separate, perche' una dilazione concordata e onorata non e'
+  // un difetto del cliente.
+  const rating = paymentRating(confirmed)
+  const habits = paymentHabits(confirmed)
+  return { ...c, rating, habits, allOrders, confirmed, total, pieces, totalIst, totalSoci, tier: getTier(total), unlinkable, nonConfirmed, lastTs, lastOrder, samples, sampleInv, payer, installmentOrders }
 }

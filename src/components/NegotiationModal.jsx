@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GOLD, MUTED, CREAM, CLAY, BORDER, OVERLAY, RAISED, FAINT, LINE_STRONG } from '../tokens.js'
 import { s, btnStyle } from '../tokens.js'
-import { NEG_STAGES, normalizeNegotiation } from '../utils/negotiation.js'
+import { NEG_STAGES, NEG_PRESETS, negotiationPreset, normalizeNegotiation } from '../utils/negotiation.js'
 import { pfs } from '../lib/viewport.js'
 
 // Trattativa del preventivo: stato e condizioni concordate con il club.
@@ -9,6 +9,7 @@ import { pfs } from '../lib/viewport.js'
 export default function NegotiationModal({ quote, onSave, onClose }) {
   const [neg, setNeg] = useState(() => normalizeNegotiation(quote.negotiation))
   const [saving, setSaving] = useState(false)
+  const [presetParts, setPresetParts] = useState(3)
   const set = (patch) => setNeg(n => ({ ...n, ...patch }))
   const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n }
 
@@ -74,6 +75,16 @@ export default function NegotiationModal({ quote, onSave, onClose }) {
         <button style={add} onClick={() => set({ gifts: [...neg.gifts, { label: '', qty: '', note: '' }] })}>+ Omaggio</button>
 
         <div style={lbl}>Pagamento</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 12 }}>
+          {NEG_PRESETS.map(pr => (
+            <button key={pr.key} style={{ ...del, fontSize: pfs(11), color: CREAM }}
+              onClick={() => set(negotiationPreset(pr.key, { parts: presetParts, deposit: neg.depositPct }))}>{pr.label}</button>
+          ))}
+          <span style={{ fontSize: pfs(11), color: MUTED, marginLeft: 4 }}>rate</span>
+          <select style={{ ...small, width: 64 }} value={presetParts} onChange={e => setPresetParts(parseInt(e.target.value))} aria-label="Numero di rate">
+            {[2,3,4,5,6,8,10,12].map(n => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, fontSize: pfs(12), color: CREAM }}>
           Acconto <input style={{ ...small, width: 70, textAlign: 'right' }} inputMode="decimal" value={neg.depositPct ?? ''} placeholder="%" onChange={e => set({ depositPct: e.target.value === '' ? null : num(e.target.value) })}/> % alla conferma
         </div>
