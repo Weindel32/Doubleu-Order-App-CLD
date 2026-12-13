@@ -305,3 +305,96 @@ export function orderInvoices(order) {
   if (!list.length && (order?.invoiceNumber || '').trim()) list.push(order.invoiceNumber.trim())
   return list
 }
+
+// ─── Modalita' di pagamento ──────────────────────────────────────────────────
+
+// Tre schemi pronti che generano tutte le rate di un ordine in un colpo solo:
+//  - 'ordine'  → saldo all'ordine: una rata unica del 100%, ancorata alla
+//                conferma (la data dell'ordine esiste sempre)
+//  - 'rate'    → l'intero importo in N rate a date fisse
+//  - 'acconto' → acconto (in % o in €) alla conferma, residuo in N rate
+//
+// La bozza che esce da qui si mostra in anteprima e si ritocca a mano (importo
+// e data di ogni rata) prima di confermarla: le date proposte sono un punto di
+// partenza, non un vincolo. Le rate sono a data fissa perche' una dilazione si
+// concorda a calendario, come in splitPayment.
+export const PLAN_SCHEMES = {
+  ordine:  'Saldo all’ordine',
+  rate:    'Rateizzato',
+  acconto: 'Acconto + rate',
+}
+
+const round2 = (v) => Math.round((parseFloat(v) || 0) * 100) / 100
+
+// → [{ type, amount, dueMode, date: Date|null }]
+export function planDraft({ scheme, total, startDate, depositMode = 'pct', depositValue = 0, parts = 3, everyDays = 30 }) {
+  const tot = round2(total)
+  if (!(tot > 0)) return []
+  const start = startOfDay(startDate || new Date())
+  if (scheme === 'ordine') return [{ type: 'saldo', amount: tot, dueMode: 'ordine', date: start }]
+
+  const rows = []
+  let residuo = tot
+  if (scheme === 'acconto') {
+    const v = parseFloat(depositValue) || 0
+    const dep = round2(depositMode === 'eur' ? v : tot * v / 100)
+    if (dep > 0 && dep < tot) {
+      rows.push({ type: 'acconto', amount: dep, dueMode: 'ordine', date: start })
+      residuo = round2(tot - dep)
+    }
+  }
+  const n = Math.max(1, parseInt(parts) || 1)
+  const step = parseInt(everyDays) || 30
+  splitAmount(residuo, n).forEach((amount, i) => rows.push({
+    type: i === n - 1 ? 'saldo' : 'intermedio',
+    amount,
+    dueMode: 'fissa',
+    date: addDays(start, (i + 1) * step),
+  }))
+  return rows
+}
+
+// Controlli prima di confermare: le rate devono coprire esattamente il totale
+// e ognuna deve avere importo positivo e data.
+// → null se va bene, altrimenti il messaggio da mostrare.
+export function planProblem(draft, total) {
+  if (!draft.length) return 'Nessuna rata da generare.'
+  if (draft.some(r => !(parseFloat(r.amount) > 0))) return 'Ogni rata deve avere un importo maggiore di zero.'
+  if (draft.some(r => !r.date)) return 'Ogni rata deve avere una data.'
+  const sum = draft.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0)
+  const diff = round2(round2(total) - sum)
+  if (Math.abs(diff) >= 0.01) {
+    const eur = Math.abs(diff).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    return diff > 0 ? `Mancano € ${eur} per arrivare al totale.` : `Le rate superano il totale di € ${eur}.`
+  }
+  return null
+}
+
+// Bozza confermata → righe pagamento. Le rate a scadenza fissa portano la
+// data scritta; quelle ancorate all'ordine la portano comunque, per Doubleu
+// Finance che legge il campo date direttamente.
+export function planToPayments(draft, now = Date.now()) {
+  const rate = draft.filter(r => r.type !== 'acconto')
+  const multi = rate.length > 1
+  let k = 0
+  return draft.map((r, i) => {
+    const isRata = r.type !== 'acconto'
+    if (isRata) k += 1
+    return {
+      id: `p${now + i}`,
+      type: r.type,
+      amount: round2(r.amount),
+      method: 'Bonifico',
+      note: r.type === 'acconto' ? 'Acconto'
+        : multi ? `Rata ${k} di ${rate.length}`
+        : r.dueMode === 'ordine' ? 'Saldo all’ordine' : '',
+      paid: false,
+      paidDate: null,
+      paidDateVerified: true,
+      dueMode: r.dueMode,
+      dueOffsetDays: 0,
+      date: formatItalian(r.date),
+      invoiceNumber: '',
+    }
+  })
+}

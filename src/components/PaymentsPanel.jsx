@@ -5,7 +5,7 @@ import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import DatePicker from './DatePicker.jsx'
 import { formatEuro } from '../utils/helpers.js'
 import { hasPaymentTerms, paymentsFromNegotiation } from '../utils/negotiation.js'
-import { paymentDue, paymentDelay, formatItalian, splitPayment, splitAmount, isSuspectDueDate, depositDeviation } from '../utils/payments.js'
+import { paymentDue, paymentDelay, formatItalian, splitPayment, splitAmount, isSuspectDueDate, depositDeviation, PLAN_SCHEMES, planDraft, planProblem, planToPayments } from '../utils/payments.js'
 
 const PAYMENT_TYPES   = ['acconto', 'intermedio', 'saldo']
 const PAYMENT_METHODS = ['Bonifico', 'Contanti', 'Carta di Credito', 'Assegno', 'PayPal', 'Altro']
@@ -41,6 +41,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
   const [editingId, setEditingId] = useState(null)
   const [splitting, setSplitting] = useState(null)   // { id, parts, firstDate, everyDays }
   const [editP, setEditP] = useState(null)
+  const [plan, setPlan] = useState(null)             // { scheme, depositMode, depositValue, parts, rows }
 
   const totalPaid    = payments.filter(p => p.paid).reduce((s, p)  => s + (parseFloat(p.amount) || 0), 0)
   const totalPending = payments.filter(p => !p.paid).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0)
@@ -156,6 +157,42 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
     }
     setPayments([...payments, p])
     setNewP(emptyPayment)
+  }
+
+  // Modalita' di pagamento: saldo all'ordine, intero importo rateizzato,
+  // acconto + residuo rateizzato. Si genera una bozza (importi uguali, rate
+  // ogni 30 giorni dalla data dell'ordine) che si ritocca riga per riga prima
+  // di confermare. Cambiare schema, acconto o numero di rate rigenera la bozza.
+  const planStart = order?.date ? new Date(`${displayToIso(order.date)}T00:00:00`) : new Date()
+  const dateToIso = (d) => d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : ''
+  const regenPlan = (cfg) => ({
+    ...cfg,
+    rows: planDraft({ ...cfg, total: orderTotal, startDate: planStart })
+      .map(r => ({ ...r, amount: r.amount.toFixed(2), iso: dateToIso(r.date) })),
+  })
+  const openPlan = (scheme) => setPlan(regenPlan({
+    scheme,
+    depositMode: plan?.depositMode || 'pct',
+    depositValue: plan?.depositValue ?? 30,
+    parts: plan?.parts || 3,
+  }))
+  const updatePlan = (patch) => setPlan(p => regenPlan({ ...p, ...patch }))
+  const updatePlanRow = (i, patch) => setPlan(p => ({ ...p, rows: p.rows.map((r, j) => j === i ? { ...r, ...patch } : r) }))
+  const planDraftRows = plan ? plan.rows.map(r => ({ ...r, date: r.iso ? new Date(`${r.iso}T00:00:00`) : null })) : []
+  const planError = plan
+    ? (plan.scheme === 'acconto' && !plan.rows.some(r => r.type === 'acconto')
+        ? "L'acconto deve essere maggiore di zero e minore del totale."
+        : planProblem(planDraftRows, orderTotal))
+    : null
+
+  const confirmPlan = async () => {
+    if (!plan || planError) return
+    if (payments.some(p => p.paid)) { showAlert({ title: 'Pagamenti già incassati', body: ['Ci sono già pagamenti incassati: aggiorna le rate a mano.'] }); return }
+    if (payments.length && !(await askConfirm({ title: 'Sostituire le rate?', body: ['Le rate attuali vengono sostituite con quelle della modalità scelta.'], confirmLabel: 'Sostituisci', tone: 'gold' }))) return
+    const rows = planToPayments(planDraftRows)
+    setPayments(rows)
+    if (rows.filter(r => r.type !== 'acconto').length > 1) onInstallmentsGranted?.(true)
+    setPlan(null)
   }
 
   // Spuntare "pagato" registra oggi come data di incasso; se serve un'altra
@@ -395,6 +432,90 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
           </div>
         )
       })()}
+
+      {/* Modalita' di pagamento */}
+      {orderTotal > 0 && (
+        <div style={{ background: RAISED, border: `1px solid ${LINE_STRONG}`, borderRadius: 8, padding: '14px 16px', marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <div>
+              <div style={{ fontSize: 11, letterSpacing: 2, color: FAINT, marginBottom: 3 }}>MODALITÀ DI PAGAMENTO</div>
+              <div style={{ fontSize: 11, color: MUTED }}>Genera tutte le rate in un colpo solo, poi ritocchi importi e date.</div>
+            </div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {Object.entries(PLAN_SCHEMES).map(([k, label]) => (
+                <button key={k} onClick={() => plan?.scheme === k ? setPlan(null) : openPlan(k)}
+                  style={{ ...btnStyle(plan?.scheme === k), padding: '7px 14px', fontSize: 11 }}>{label}</button>
+              ))}
+            </div>
+          </div>
+
+          {plan && (
+            <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${LINE}` }}>
+              {plan.scheme !== 'ordine' && (
+                <div style={{ display: 'grid', gridTemplateColumns: plan.scheme === 'acconto' ? '1fr 1fr 1fr' : '1fr', gap: 10, marginBottom: 12, maxWidth: plan.scheme === 'acconto' ? 'none' : 200 }}>
+                  {plan.scheme === 'acconto' && (
+                    <>
+                      <div>
+                        <label style={s.label}>Acconto in</label>
+                        <select style={inp} value={plan.depositMode} onChange={e => updatePlan({ depositMode: e.target.value })}>
+                          <option value="pct">Percentuale</option>
+                          <option value="eur">Euro</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label style={s.label}>{plan.depositMode === 'pct' ? 'Acconto %' : 'Acconto €'}</label>
+                        <input type="number" min="0" step={plan.depositMode === 'pct' ? 1 : 0.01} style={inp} value={plan.depositValue}
+                          onChange={e => updatePlan({ depositValue: e.target.value })} />
+                      </div>
+                    </>
+                  )}
+                  <div>
+                    <label style={s.label}>{plan.scheme === 'acconto' ? 'Rate per il residuo' : 'Numero rate'}</label>
+                    <select style={inp} value={plan.parts} onChange={e => updatePlan({ parts: parseInt(e.target.value) })}>
+                      {[1,2,3,4,5,6,8,10,12].map(n => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1.2fr', gap: 10 }}>
+                  <span style={s.label}>Rata</span><span style={s.label}>Importo €</span><span style={s.label}>Scadenza</span>
+                </div>
+                {plan.rows.map((r, i) => {
+                  const nRate = plan.rows.filter(x => x.type !== 'acconto').length
+                  const k = plan.rows.slice(0, i + 1).filter(x => x.type !== 'acconto').length
+                  const label = r.type === 'acconto' ? 'Acconto' : r.dueMode === 'ordine' ? 'Saldo all’ordine' : nRate > 1 ? `Rata ${k} di ${nRate}` : 'Saldo'
+                  return (
+                    <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1.2fr', gap: 10, alignItems: 'center' }}>
+                      <div style={{ fontSize: 12, color: CREAM }}>{label}</div>
+                      <div>
+                        <input type="number" min="0" step="0.01" style={inp} value={r.amount}
+                          onChange={e => updatePlanRow(i, { amount: e.target.value })} />
+                      </div>
+                      {r.dueMode === 'ordine' ? (
+                        <div style={{ fontSize: 11, color: MUTED }}>
+                          Alla conferma ordine{r.iso ? ` · ${isoToDisplay(r.iso)}` : ''}
+                        </div>
+                      ) : (
+                        <DatePicker value={r.iso} onChange={v => updatePlanRow(i, { iso: v })} />
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+
+              {planError && <div style={{ fontSize: 11, color: CLAY_TEXT, marginBottom: 10 }}>{planError}</div>}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button style={{ ...btnGoldStyle, padding: '7px 18px', fontSize: 11, opacity: planError ? 0.5 : 1 }} onClick={confirmPlan} disabled={!!planError}>
+                  {payments.length ? 'Sostituisci le rate' : 'Genera le rate'}
+                </button>
+                <button style={{ ...btnStyle(false), padding: '7px 18px', fontSize: 11 }} onClick={() => setPlan(null)}>Annulla</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Shipping cost */}
       {setShipping && (
