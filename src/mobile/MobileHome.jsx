@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { GOLD, MUTED, CREAM, CLAY, BORDER, SURFACE, STATUS_COLORS, GREEN, CLAY_TEXT, GREEN_TEXT, LINE, LINE_STRONG, RAISED, SUCCESS_LINE, statusLabel, FAINT, SANS } from '../tokens.js'
+import { MUTED, CREAM, ALERT, SUCCESS, SURFACE, STATUS_COLORS, LINE, LINE_SOFT, statusLabel, FAINT, SANS, SERIF, NUMS } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
+import { SectionHead, listStyle, rowStyle, nameStyle, metaStyle, Dot, Chevron, secondaryBtn, labelCaps } from './ui.jsx'
 import { daysUntilDelivery, paymentSummary, orderTotal, isConfirmed } from '../utils/helpers.js'
 import { buildTodo } from '../lib/todo.js'
 
@@ -8,37 +9,44 @@ function fmt(n) {
   return '€' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
-function SectionTitle({ children, color }) {
+const TODO_VISIBLE = 6
+
+// Una voce della lista "Da fare", come la Dashboard desktop: tipo con
+// pallino e scadenza in alto, club al centro, dettaglio sotto. Niente
+// barre laterali colorate.
+function TodoItem({ t, onClick }) {
   return (
-    <div style={{ fontSize: 13, letterSpacing: 1.5, color: color || FAINT, textTransform: 'uppercase', marginBottom: 12 }}>
-      {children}
-    </div>
+    <button type="button" onClick={onClick} style={rowStyle()}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, ...labelCaps, color: MUTED }}>
+          <Dot color={t.color}/>{t.kind}
+        </span>
+        <span style={{ fontSize: 14, fontWeight: 500, color: t.color === MUTED ? CREAM : t.color, textAlign: 'right', fontVariantNumeric: NUMS }}>{t.right}</span>
+      </div>
+      <div style={{ ...nameStyle, marginTop: 6 }}>{t.title}</div>
+      {/* Codice · data su una riga, pezzi · stato (o dettaglio) sulla seconda: niente troncamento */}
+      <div style={{ ...metaStyle, whiteSpace: 'normal', overflow: 'visible' }}>{t.sub}</div>
+      {t.rightSub && <div style={{ ...metaStyle, whiteSpace: 'normal', overflow: 'visible', marginTop: 2 }}>{t.rightSub}</div>}
+    </button>
   )
 }
 
-const TODO_VISIBLE = 6
-
-// Una voce della lista "Da fare": tipo e scadenza in alto, club al centro,
-// dettaglio sotto. Stessa lista della Dashboard desktop (lib/todo.js).
-function TodoItem({ t, onClick }) {
+// Cella della fascia KPI a due colonne.
+function Kpi({ label, value, sub, color, onClick, expanded, borderRight, borderTop }) {
+  const Tag = onClick ? 'button' : 'div'
   return (
-    <div onClick={onClick} style={{
-      display: 'flex', gap: 12, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10,
-      padding: '12px 14px 12px 12px', marginBottom: 8, cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
+    <Tag type={onClick ? 'button' : undefined} onClick={onClick} aria-expanded={expanded} style={{
+      display: 'block', textAlign: 'left', minWidth: 0, padding: '16px 16px 14px', background: 'none', border: 'none',
+      borderRight: borderRight ? `1px solid ${LINE_SOFT}` : 'none', borderTop: borderTop ? `1px solid ${LINE_SOFT}` : 'none',
+      color: CREAM, fontFamily: SANS, cursor: onClick ? 'pointer' : 'default', WebkitTapHighlightColor: 'transparent',
     }}>
-      <div style={{ width: 3, borderRadius: 2, background: t.color, flexShrink: 0 }}/>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'baseline' }}>
-          <span style={{ fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: t.color, fontWeight: 600 }}>{t.kind}</span>
-          <span style={{ fontSize: 15, fontWeight: 600, color: t.color, textAlign: 'right' }}>{t.right}</span>
-        </div>
-        <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, lineHeight: 1.2, marginTop: 4 }}>{t.title}</div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 3 }}>
-          <span style={{ fontSize: 14, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{t.sub}</span>
-          <span style={{ fontSize: 13, color: MUTED, flexShrink: 0 }}>{t.rightSub}</span>
-        </div>
+      <div style={{ ...labelCaps, display: 'flex', justifyContent: 'space-between', gap: 6 }}>
+        <span>{label}</span>
+        {onClick && <span aria-hidden="true" style={{ fontSize: 16, lineHeight: 0.8, transition: 'transform 0.2s', transform: expanded ? 'rotate(90deg)' : 'none' }}>›</span>}
       </div>
-    </div>
+      <div style={{ fontFamily: SERIF, fontSize: 30, lineHeight: 1.1, marginTop: 6, color: color || CREAM, fontVariantNumeric: NUMS, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</div>
+      {sub && <div style={{ fontSize: 13, color: FAINT, marginTop: 2 }}>{sub}</div>}
+    </Tag>
   )
 }
 
@@ -103,198 +111,127 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
     .sort((a,b) => parseDate(b.date) - parseDate(a.date))
     .slice(0, 5)
 
-  return (
-    <div style={{ padding: '20px 16px' }}>
+  const openQuotes = allOrders.filter(o => o.status === 'PREVENTIVO' && !o.lost).length
+  const section = { marginTop: 32 }
 
-      {/* Da fare oggi */}
-      <div style={{ marginBottom: 28 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <SectionTitle>Da fare oggi</SectionTitle>
-          {todo.length > 0 && <span style={{ fontSize: 13, color: MUTED }}>{todo.length === 1 ? '1 cosa' : `${todo.length} cose`}</span>}
+  return (
+    <div style={{ padding: '8px 16px 20px' }}>
+
+      {/* Fascia KPI a due colonne */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', border: `1px solid ${LINE}`, borderRadius: 14, background: SURFACE, overflow: 'hidden' }}>
+        <Kpi label="Da incassare" value={fmt(totalPending)} sub="attesi" borderRight
+          onClick={totalPending > 0 ? () => setShowPaymentDetail(v => !v) : undefined} expanded={totalPending > 0 ? showPaymentDetail : undefined}/>
+        <Kpi label="Residuo" value={fmt(totalResidual)} sub="non pianificato"/>
+        <Kpi label="In corso" value={activeOrders.length} sub={activeOrders.length === 1 ? 'ordine' : 'ordini'} borderRight borderTop/>
+        <Kpi label="Preventivi" value={openQuotes} sub="aperti" borderTop onClick={() => onGoToTab('quotes')}/>
+      </div>
+
+      {/* Dettaglio "Da incassare" per cliente */}
+      {showPaymentDetail && pendingClients.length > 0 && (
+        <div style={{ ...listStyle, marginTop: 12 }}>
+          {pendingClients.map(([clientName, data]) => (
+            <button type="button" key={clientName} onClick={() => onSelectOrder(data.order)} style={{ ...rowStyle(), display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={nameStyle}>{clientName}</div>
+                <div style={metaStyle}>{data.items.map(i => i.type).join(' · ')}</div>
+              </div>
+              <span style={{ fontSize: 15, fontWeight: 500, fontVariantNumeric: NUMS }}>{fmt(data.total)}</span>
+              <Chevron/>
+            </button>
+          ))}
         </div>
+      )}
+
+      {/* Da fare */}
+      <section style={section}>
+        <SectionHead title="Da fare" count={todo.length || ''}/>
         {todo.length === 0 ? (
-          <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '16px', fontSize: 16, color: GREEN_TEXT }}>
-            ✓ Niente in sospeso
-          </div>
+          <div style={{ ...listStyle, padding: '16px 0', fontSize: 16, color: SUCCESS }}>✓ Niente in sospeso</div>
         ) : (
           <>
-            {visibleTodo.map(t => <TodoItem key={t.key} t={t} onClick={() => open[t.target.type](t.target.id)}/>)}
+            <div style={listStyle}>
+              {visibleTodo.map(t => <TodoItem key={t.key} t={t} onClick={() => open[t.target.type](t.target.id)}/>)}
+            </div>
             {todo.length > TODO_VISIBLE && (
-              <button onClick={() => setShowAll(v => !v)} style={{
-                width: '100%', minHeight: 44, background: 'none', border: `1px solid ${BORDER}`, borderRadius: 10,
-                color: CREAM, fontSize: 13, cursor: 'pointer',
-                fontFamily: "'Inter', sans-serif", WebkitTapHighlightColor: 'transparent',
-              }}>{showAll ? 'Mostra meno' : `Mostra tutte (${todo.length})`}</button>
+              <button type="button" onClick={() => setShowAll(v => !v)} style={{ ...secondaryBtn, marginTop: 14 }}>
+                {showAll ? 'Mostra meno' : `Mostra tutte (${todo.length})`}
+              </button>
             )}
           </>
         )}
-      </div>
+      </section>
 
-      {/* Stato ordini — card cliccabili */}
-      <div style={{ marginBottom: 28 }}>
-        <SectionTitle>Stato Ordini</SectionTitle>
-        <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'hidden' }}>
+      {/* Stato ordini: un tocco apre Ordini filtrati */}
+      <section style={section}>
+        <SectionHead title="Stato ordini"/>
+        <div style={listStyle}>
           {Object.entries(statusCounts)
             .filter(([, v]) => v > 0)
-            .map(([status, count], i) => (
-              <div key={status} onClick={() => onGoToOrders(status)} style={{
-                display: 'flex', alignItems: 'center', gap: 12, minHeight: 52, padding: '0 16px',
-                borderTop: i ? `1px solid ${LINE}` : 'none',
-                cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
-              }}>
-                <span style={{ width: 10, height: 10, borderRadius: 5, background: STATUS_COLORS[status].solid, flexShrink: 0 }}/>
-                <span style={{ flex: 1, fontSize: 15, color: CREAM }}>{statusLabel(status)}</span>
-                <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, color: CREAM, lineHeight: 1 }}>{count}</span>
-                <span style={{ fontSize: 20, color: MUTED }}>›</span>
-              </div>
+            .map(([status, count]) => (
+              <button type="button" key={status} onClick={() => onGoToOrders(status)} style={{ ...rowStyle(), display: 'flex', alignItems: 'center', gap: 12, padding: '0', minHeight: 52 }}>
+                <Dot color={STATUS_COLORS[status].dot}/>
+                <span style={{ flex: 1, fontSize: 16, color: CREAM }}>{statusLabel(status)}</span>
+                <span style={{ fontFamily: SERIF, fontSize: 24, color: CREAM, lineHeight: 1, fontVariantNumeric: NUMS }}>{count}</span>
+                <Chevron/>
+              </button>
             ))}
         </div>
-      </div>
+      </section>
 
-      {/* Situazione pagamenti — espandibile */}
-      <div style={{ marginBottom: 28 }}>
-        <SectionTitle>Situazione Pagamenti</SectionTitle>
-        <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'hidden' }}>
-
-          {/* Da incassare — toccabile */}
-          <div
-            onClick={() => totalPending > 0 && setShowPaymentDetail(v => !v)}
-            style={{
-              padding: '16px',
-              cursor: totalPending > 0 ? 'pointer' : 'default',
-              WebkitTapHighlightColor: 'transparent',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <div>
-                <div style={{ fontSize: 13, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Da incassare (attesi)</div>
-                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: CREAM }}>{fmt(totalPending)}</div>
-              </div>
-              {totalPending > 0 && (
-                <div style={{ fontSize: 20, color: CREAM, opacity: 0.6, marginTop: 4, transition: 'transform 0.2s', transform: showPaymentDetail ? 'rotate(90deg)' : 'rotate(0deg)' }}>›</div>
-              )}
-            </div>
-          </div>
-
-          {/* Dettaglio per cliente — espandibile */}
-          {showPaymentDetail && pendingClients.length > 0 && (
-            <div style={{ borderTop: `1px solid ${LINE_STRONG}` }}>
-              {pendingClients.map(([clientName, data]) => (
-                <div
-                  key={clientName}
-                  onClick={() => onSelectOrder(data.order)}
-                  style={{
-                    padding: '12px 16px',
-                    borderBottom: `1px solid ${LINE}`,
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    cursor: 'pointer',
-                    WebkitTapHighlightColor: 'transparent',
-                  }}
-                >
-                  <div>
-                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{clientName}</div>
-                    <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>
-                      {data.items.map(i => i.type).join(' · ')}
+      {/* Ordini in corso */}
+      {activeOrders.length > 0 && (
+        <section style={section}>
+          <SectionHead title="Ordini in corso" count={activeOrders.length}/>
+          <div style={listStyle}>
+            {activeOrders.map(o => {
+              const days = daysUntilDelivery(o)
+              const { residual, pending } = paymentSummary(o)
+              return (
+                <button type="button" key={o.id} onClick={() => onSelectOrder(o)} style={rowStyle()}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                    <div style={nameStyle}>{o.client}</div>
+                    <span style={{ ...badgeStyle(o.status), flexShrink: 0 }}>{statusLabel(o.status)}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                    <span style={metaStyle}>{o.id}</span>
+                    {days !== null && (
+                      <span style={{ ...metaStyle, flexShrink: 0, color: days <= 3 ? ALERT : FAINT }}>
+                        {days < 0 ? `Scaduto ${Math.abs(days)}g` : days === 0 ? 'Consegna oggi' : `Consegna tra ${days}g`}
+                      </span>
+                    )}
+                  </div>
+                  {(pending > 0 || residual > 0) && (
+                    <div style={{ display: 'flex', gap: 14, marginTop: 4, fontSize: 13, fontVariantNumeric: NUMS }}>
+                      {pending > 0 && <span style={{ color: MUTED }}>Atteso {fmt(pending)}</span>}
+                      {residual > 0 && <span style={{ color: MUTED }}>Residuo {fmt(residual)}</span>}
                     </div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{fmt(data.total)}</div>
-                    <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>›</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Residuo non pianificato */}
-          {totalResidual > 0 && (
-            <>
-              <div style={{ height: 1, background: `${RAISED}` }} />
-              <div style={{ padding: '16px' }}>
-                <div style={{ fontSize: 13, letterSpacing: 1.5, color: MUTED, textTransform: 'uppercase', marginBottom: 4 }}>Residuo non pianificato</div>
-                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: CLAY_TEXT }}>{fmt(totalResidual)}</div>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Ultimi 5 ordini incassati */}
       {fullyPaid.length > 0 && (
-        <div style={{ marginBottom: 28 }}>
-          <SectionTitle color={GREEN}>Ultimi Ordini Incassati</SectionTitle>
-          {fullyPaid.map(o => {
-            const tot = orderTotal(o)
-            return (
-              <div key={o.id} onClick={() => onSelectOrder(o)} style={{
-                background: SURFACE,
-                border: `1px solid ${SUCCESS_LINE}`,
-                borderRadius: 10,
-                padding: '14px 16px',
-                marginBottom: 10,
-                cursor: 'pointer',
-                WebkitTapHighlightColor: 'transparent',
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{o.client}</div>
-                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: GREEN_TEXT }}>
-                    ✓ {fmt(tot)}
-                  </div>
+        <section style={section}>
+          <SectionHead title="Ultimi incassati"/>
+          <div style={listStyle}>
+            {fullyPaid.map(o => (
+              <button type="button" key={o.id} onClick={() => onSelectOrder(o)} style={{ ...rowStyle(), display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={nameStyle}>{o.client}</div>
+                  <div style={metaStyle}>{o.id} · {o.date || '—'}</div>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                  <span style={{ whiteSpace: 'nowrap', fontSize: 15, color: MUTED }}>{o.id}</span>
-                  <span style={{ fontSize: 13, color: MUTED }}>{o.date || '—'}</span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
+                <span style={{ fontSize: 15, fontWeight: 500, color: SUCCESS, fontVariantNumeric: NUMS, whiteSpace: 'nowrap' }}>✓ {fmt(orderTotal(o))}</span>
+              </button>
+            ))}
+          </div>
+        </section>
       )}
 
-      {/* Ordini attivi */}
-      {activeOrders.length > 0 && (
-        <div>
-          <SectionTitle>Ordini in Corso</SectionTitle>
-          {activeOrders.map(o => {
-            const days = daysUntilDelivery(o)
-            const { residual, pending } = paymentSummary(o)
-            return (
-              <div key={o.id} onClick={() => onSelectOrder(o)} style={{
-                background: SURFACE,
-                border: `1px solid ${BORDER}`,
-                borderRadius: 10,
-                padding: '14px 16px',
-                marginBottom: 10,
-                cursor: 'pointer',
-                WebkitTapHighlightColor: 'transparent',
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                  <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, flex: 1, marginRight: 10 }}>{o.client}</div>
-                  <span style={badgeStyle(o.status)}>{statusLabel(o.status)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ whiteSpace: 'nowrap', fontSize: 15, color: MUTED }}>{o.id}</span>
-                  {days !== null && (
-                    <span style={{ fontSize: 15, color: days <= 3 ? CLAY : MUTED }}>
-                      {days < 0 ? `Scaduto ${Math.abs(days)}g` : days === 0 ? 'Consegna oggi' : `Consegna tra ${days}g`}
-                    </span>
-                  )}
-                </div>
-                {(pending > 0 || residual > 0) && (
-                  <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
-                    {pending > 0 && <span style={{ fontSize: 15, color: MUTED }}>Atteso: {fmt(pending)}</span>}
-                    {residual > 0 && <span style={{ fontSize: 15, color: CLAY_TEXT }}>Residuo: {fmt(residual)}</span>}
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      )}
-
-      <div style={{ textAlign: 'center', fontSize: 12, letterSpacing: 1, color: MUTED, padding: '24px 0 4px' }}>
+      <div style={{ textAlign: 'center', fontSize: 12, letterSpacing: 1, color: FAINT, padding: '28px 0 4px' }}>
         Order App · v{__APP_VERSION__}
       </div>
     </div>
