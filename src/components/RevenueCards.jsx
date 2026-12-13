@@ -1,6 +1,6 @@
-import { GOLD, MUTED, CREAM, CLAY, GREEN, BORDER, SURFACE_2, LINE, SANS } from '../tokens.js'
+import { MUTED, FAINT, CREAM, BRASS, SUCCESS, ALERT, RAISED, LINE_SOFT, SANS, NUMS } from '../tokens.js'
 import { s } from '../tokens.js'
-import { orderTotal, orderIVA, isConfirmed } from '../utils/helpers.js'
+import { orderTotal, orderIVA, isConfirmed, formatEuro } from '../utils/helpers.js'
 import { paymentDue, formatItalian } from '../utils/payments.js'
 import { revenueByYear } from '../lib/revenue.js'
 
@@ -10,7 +10,7 @@ export { revenueByYear }
 // Fatturato per anno e migliori club: stanno in Analytics; la Dashboard
 // ne mostra solo la riga dell'anno in corso (vedi revenueByYear).
 
-const eur0 = (n) => `€ ${n.toLocaleString('it-IT', { maximumFractionDigits: 0 })}`
+const eur0 = (n) => formatEuro(n, 0)
 
 export function YearlyRevenueCard({ orders }) {
   const { entries, growth, prevYear } = revenueByYear(orders)
@@ -21,7 +21,7 @@ export function YearlyRevenueCard({ orders }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div style={s.cardTitle}>Fatturato Annuale</div>
         {growth !== null && (
-          <div style={{ fontSize: 11, color: growth >= 0 ? GREEN : CLAY, letterSpacing: 1, fontWeight: 700 }}>
+          <div style={{ fontSize: 12.5, color: growth >= 0 ? SUCCESS : ALERT, fontWeight: 500, fontVariantNumeric: NUMS }}>
             {growth >= 0 ? '▲' : '▼'} {Math.abs(growth)}% vs {prevYear}
           </div>
         )}
@@ -30,20 +30,20 @@ export function YearlyRevenueCard({ orders }) {
         {entries.map(([year, data]) => (
           <div key={year} style={{ flex: 1 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ fontSize: 11, color: MUTED, letterSpacing: 2 }}>{year}</span>
-              <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{eur0(data.value)}</span>
+              <span style={{ fontSize: 12, color: FAINT, letterSpacing: '0.1em' }}>{year}</span>
+              <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM, fontVariantNumeric: NUMS }}>{eur0(data.value)}</span>
             </div>
-            <div style={{ height: 8, background: SURFACE_2, borderRadius: 4, overflow: 'hidden' }}>
-              <div style={{ height: '100%', width: `${(data.value / maxRev) * 100}%`, background: `linear-gradient(90deg,${GOLD},${CLAY})`, borderRadius: 4, transition: 'width 0.6s' }}/>
+            <div style={{ height: 6, background: RAISED, borderRadius: 3, overflow: 'hidden' }}>
+              <div style={{ height: '100%', width: `${(data.value / maxRev) * 100}%`, background: BRASS, borderRadius: 3, transition: 'width 0.6s' }}/>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 11, color: MUTED }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 8, fontSize: 12, color: MUTED, fontVariantNumeric: NUMS }}>
               <span>Netto IVA {eur0(data.net)}</span>
               <span>Incassato {eur0(data.collected)}</span>
             </div>
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${BORDER}`, fontSize: 11, color: MUTED, lineHeight: 1.6 }}>
+      <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${LINE_SOFT}`, fontSize: 12, color: FAINT, lineHeight: 1.6 }}>
         Barra = valore ordini confermati (IVA e spedizione comprese) · Netto IVA = imponibile + spedizione, esclusa l'IVA · Incassato = pagamenti segnati come ricevuti, contati nell'anno in cui sono stati incassati
       </div>
     </div>
@@ -61,14 +61,12 @@ export function TopClubsCard({ orders }) {
     <div style={{ ...s.card, marginBottom: 16 }}>
       <div style={s.cardTitle}>Top 3 Club per Fatturato</div>
       {top3.map((item, i) => (
-        <div key={item.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', borderBottom: i < top3.length - 1 ? `1px solid ${LINE}` : 'none' }}>
+        <div key={item.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', borderBottom: i < top3.length - 1 ? `1px solid ${LINE_SOFT}` : 'none' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 13, color: CREAM, opacity: 0.5 }}>0{i + 1}</span>
+            <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 13, color: FAINT, fontVariantNumeric: NUMS }}>0{i + 1}</span>
             <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 15, color: CREAM }}>{item.name}</span>
           </div>
-          <span style={{ fontFamily: SANS, fontSize: 15, color: CREAM, fontWeight: 500 }}>
-            {item.total.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
-          </span>
+          <span style={{ fontFamily: SANS, fontSize: 15, color: CREAM, fontWeight: 500, fontVariantNumeric: NUMS }}>{formatEuro(item.total)}</span>
         </div>
       ))}
     </div>
