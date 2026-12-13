@@ -28,7 +28,7 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
   const filtered = orders.filter(o => {
     if (q) return [o.client, o.id, o.clientContact, o.clientCity, o.invoiceNumber].some(v => norm(v).includes(q))
     if (filter === 'Tutti') return true
-    if (filter === 'Attivi') return o.status !== 'CONSEGNATO'
+    if (filter === 'Attivi') return o.status !== 'CONSEGNATO' && o.status !== 'ANNULLATO'
     return o.status === filter
   })
 
@@ -97,7 +97,7 @@ export default function MobileOrders({ orders, onSelectOrder, filter, onFilterCh
                   ) : <span />}
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, flexShrink: 0 }}>
                     {pending > 0 && <span style={{ color: MUTED }}>Atteso {fmt(pending)}</span>}
-                    {residual > 0 && <span style={{ color: ALERT }}>Residuo {fmt(residual)}</span>}
+                    {residual > 0 && <span style={{ color: MUTED }}>Residuo {fmt(residual)}</span>}
                   </div>
                 </div>
               )}

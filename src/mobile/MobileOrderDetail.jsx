@@ -206,7 +206,10 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
           <InfoRow
             label="Prezzo"
             value={order.pricingMode === 'kit'
-              ? `Kit · ${order.kitQuantity} giocatori`
+              ? (order.kitQuantity
+                  ? `Kit · ${order.kitQuantity} giocatori`
+                  // Piu' kit: la quantita' sta su ogni kit, non sull'ordine.
+                  : `Prezzo per kit · ${(order.kits || []).length} kit`)
               : 'Per pezzo'}
           />
         </Section>

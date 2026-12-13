@@ -24,10 +24,9 @@ function TodoItem({ t, onClick }) {
         <span style={{ fontSize: 14, fontWeight: 500, color: t.color === MUTED ? CREAM : t.color, textAlign: 'right', fontVariantNumeric: NUMS }}>{t.right}</span>
       </div>
       <div style={{ ...nameStyle, marginTop: 6 }}>{t.title}</div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-        <span style={metaStyle}>{t.sub}</span>
-        <span style={{ ...metaStyle, flexShrink: 0 }}>{t.rightSub}</span>
-      </div>
+      {/* Codice · data su una riga, pezzi · stato (o dettaglio) sulla seconda: niente troncamento */}
+      <div style={{ ...metaStyle, whiteSpace: 'normal', overflow: 'visible' }}>{t.sub}</div>
+      {t.rightSub && <div style={{ ...metaStyle, whiteSpace: 'normal', overflow: 'visible', marginTop: 2 }}>{t.rightSub}</div>}
     </button>
   )
 }
@@ -122,7 +121,7 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', border: `1px solid ${LINE}`, borderRadius: 14, background: SURFACE, overflow: 'hidden' }}>
         <Kpi label="Da incassare" value={fmt(totalPending)} sub="attesi" borderRight
           onClick={totalPending > 0 ? () => setShowPaymentDetail(v => !v) : undefined} expanded={totalPending > 0 ? showPaymentDetail : undefined}/>
-        <Kpi label="Residuo" value={fmt(totalResidual)} sub="non pianificato" color={totalResidual > 0 ? ALERT : undefined}/>
+        <Kpi label="Residuo" value={fmt(totalResidual)} sub="non pianificato"/>
         <Kpi label="In corso" value={activeOrders.length} sub={activeOrders.length === 1 ? 'ordine' : 'ordini'} borderRight borderTop/>
         <Kpi label="Preventivi" value={openQuotes} sub="aperti" borderTop onClick={() => onGoToTab('quotes')}/>
       </div>
@@ -204,7 +203,7 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
                   {(pending > 0 || residual > 0) && (
                     <div style={{ display: 'flex', gap: 14, marginTop: 4, fontSize: 13, fontVariantNumeric: NUMS }}>
                       {pending > 0 && <span style={{ color: MUTED }}>Atteso {fmt(pending)}</span>}
-                      {residual > 0 && <span style={{ color: ALERT }}>Residuo {fmt(residual)}</span>}
+                      {residual > 0 && <span style={{ color: MUTED }}>Residuo {fmt(residual)}</span>}
                     </div>
                   )}
                 </button>
