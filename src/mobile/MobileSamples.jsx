@@ -36,6 +36,29 @@ function SwitchRow({ on, onClick, disabled, label, children, style }) {
   )
 }
 
+// Riepilogo dei capi di un invio: "11 capi · 10 in attesa · 1 reso scaduto".
+// Ogni capo conta una volta: se il reso e' scaduto e il capo non e' rientrato
+// va sotto "reso scaduto", altrimenti sotto il suo esito.
+const SUMMARY_LABEL = {
+  in_attesa: ['in attesa', 'in attesa'], positivo: ['positivo', 'positivi'], negativo: ['negativo', 'negativi'],
+  preventivo: ['a preventivo', 'a preventivo'], ordine: ['in ordine', 'in ordine'],
+}
+function itemsSummary(sh) {
+  const total = samplePieces(sh)
+  const overdue = returnOverdue(sh)
+  const counts = {}
+  let late = 0
+  for (const it of sh.items || []) {
+    const q = parseInt(it.quantity) || 0
+    if (overdue && !it.returned) late += q
+    else counts[itemOutcome(it)] = (counts[itemOutcome(it)] || 0) + q
+  }
+  const parts = [`${total} ${total === 1 ? 'capo' : 'capi'}`]
+  for (const o of OUTCOMES) if (counts[o]) parts.push(`${counts[o]} ${(SUMMARY_LABEL[o] || [OUTCOME_LABELS[o], OUTCOME_LABELS[o]])[counts[o] === 1 ? 0 : 1]}`)
+  if (late) parts.push(`${late} ${late === 1 ? 'reso scaduto' : 'resi scaduti'}`)
+  return { text: parts.join(' · '), late: late > 0 }
+}
+
 const checkLabel = { display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, fontSize: 15 }
 const iconBtn = { background: 'none', border: 'none', width: 44, height: 44, fontSize: 24, cursor: 'pointer', lineHeight: 1, WebkitTapHighlightColor: 'transparent' }
 
@@ -400,25 +423,34 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                     {!overdue && followUp && <FollowUpBadge/>}
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
-                    {(sh.items || []).map(it => {
-                      const label = [it.sp, it.description, it.color, it.size, it.quantity > 1 ? `×${it.quantity}` : null]
-                        .filter(Boolean).join(' ')
-                      return (
-                        <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                          <span style={{ fontSize: 14, color: MUTED, minWidth: 0 }}>{label || '—'}</span>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
-                            {it.revision_requested && <span style={{ fontSize: 15, color: ALERT }} title="Richiede modifiche">✎</span>}
-                            <OutcomeBadge outcome={itemOutcome(it)}/>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
+                  {/* Riepilogo dei capi: un tocco apre l'elenco (come prima) */}
+                  {(() => { const sum = itemsSummary(sh); return (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 10, minHeight: 24 }}>
+                      <span style={{ fontSize: 14, color: sum.late ? ALERT : MUTED, fontVariantNumeric: NUMS }}>{sum.text}</span>
+                      <span aria-hidden="true" style={{ fontSize: 20, color: FAINT, lineHeight: 1, transition: 'transform 0.2s', transform: open ? 'rotate(90deg)' : 'none' }}>›</span>
+                    </div>
+                  ) })()}
                 </div>
 
                 {open && (
                   <div style={{ padding: '14px 0 16px', borderTop: `1px solid ${LINE_SOFT}` }}>
+                    {/* Elenco dei capi con esito */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
+                      {(sh.items || []).map(it => {
+                        const label = [it.sp, it.description, it.color, it.size, it.quantity > 1 ? `×${it.quantity}` : null]
+                          .filter(Boolean).join(' ')
+                        return (
+                          <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                            <span style={{ fontSize: 14, color: MUTED, minWidth: 0 }}>{label || '—'}</span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+                              {it.revision_requested && <span style={{ fontSize: 15, color: ALERT }} title="Richiede modifiche">✎</span>}
+                              <OutcomeBadge outcome={itemOutcome(it)}/>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+
                     {(sh.carrier || sh.tracking) && (
                       <div style={{ fontSize: 15, color: MUTED, marginBottom: 10 }}>
                         Spedito con {sh.carrier || '—'}{sh.tracking ? ` · ${sh.tracking}` : ''}

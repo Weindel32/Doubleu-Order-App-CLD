@@ -1,7 +1,8 @@
-import { MUTED, NUMS, badgeStyle, statusLabel } from '../tokens.js'
+import { MUTED, NUMS } from '../tokens.js'
+import { stageOf } from '../utils/negotiation.js'
 import { eur2 } from './format.js'
 import { orderTotal } from '../utils/helpers.js'
-import { listStyle, rowStyle, nameStyle, metaStyle, ListMeta, emptyText } from './ui.jsx'
+import { listStyle, rowStyle, nameStyle, metaStyle, ListMeta, emptyText, dotChip } from './ui.jsx'
 
 const fmt = eur2
 
@@ -16,11 +17,13 @@ export default function MobileQuotes({ quotes, onSelectQuote }) {
           const total = orderTotal(q)
           const kitCount = q.kits?.length || 0
           const artCount = (q.kits || []).flatMap(k => k.articles || []).length
+          const stage = stageOf(q.negotiation)
           return (
             <button type="button" key={q.id} onClick={() => onSelectQuote(q)} style={rowStyle()}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                 <div style={nameStyle}>{q.client}</div>
-                <span style={{ ...badgeStyle('PREVENTIVO'), flexShrink: 0 }}>{statusLabel('PREVENTIVO')}</span>
+                {/* Stato della trattativa, come nella lista Preventivi desktop */}
+                <span title="Stato della trattativa" style={{ ...dotChip(stage.color), flexShrink: 0 }}>{stage.label}</span>
               </div>
               <div style={metaStyle}>{q.id} · {q.date}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginTop: 4 }}>

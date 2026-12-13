@@ -330,12 +330,13 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
             return (
               <button type="button" key={c.name} onClick={() => setSelected(c)} style={{ ...rowStyle(), display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                    <span style={nameStyle}>{c.name}</span>
+                  {/* Nome a tutta larghezza (fino a due righe); tipo, shop e citta' sotto */}
+                  <div style={{ ...nameStyle, whiteSpace: 'normal', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflowWrap: 'anywhere' }}>{c.name}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 5, minWidth: 0 }}>
                     <CategoryBadge category={c.tier}/>
-                    {c.shop_attivo && <span title="Shop attivo" style={{ display: 'inline-flex' }}><Dot color={SUCCESS}/></span>}
+                    {c.shop_attivo && <span title="Shop attivo" aria-label="Shop attivo" style={{ display: 'inline-flex', flexShrink: 0 }}><Dot color={SUCCESS}/></span>}
+                    {sub && <span style={{ ...metaStyle, marginTop: 0 }}>{sub}</span>}
                   </div>
-                  {sub && <div style={metaStyle}>{sub}</div>}
                   {c.active > 0 && (
                     <div style={{ ...metaStyle, color: MUTED, marginTop: 2 }}>
                       {c.active} attiv{c.active > 1 ? 'i' : 'o'}
