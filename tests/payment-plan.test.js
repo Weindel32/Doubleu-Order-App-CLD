@@ -37,3 +37,9 @@ test('piano: segnala importi che non tornano col totale e date mancanti', () => 
   assert.match(planProblem([{ ...d[0], amount: 100 }, d[1], d[2]], 900), /Mancano € 200,00/)
   assert.match(planProblem([d[0], { ...d[1], date: null }, d[2]], 900), /data/)
 })
+
+test('piano: residuo di Eco Village (1950) in tre rate da 650', () => {
+  const d = planDraft({ scheme: 'rate', total: 3900 - 1950, startDate: start, parts: 3 })
+  assert.deepEqual(d.map(r => r.amount), [650, 650, 650])
+  assert.equal(planProblem(d, 1950), null)
+})

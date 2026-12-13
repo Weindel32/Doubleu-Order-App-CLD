@@ -5,7 +5,7 @@ import { s, btnStyle, btnGoldStyle } from '../tokens.js'
 import DatePicker from './DatePicker.jsx'
 import { formatEuro } from '../utils/helpers.js'
 import { hasPaymentTerms, paymentsFromNegotiation } from '../utils/negotiation.js'
-import { paymentDue, paymentDelay, formatItalian, splitPayment, splitAmount, isSuspectDueDate, depositDeviation, PLAN_SCHEMES, planDraft, planProblem, planToPayments } from '../utils/payments.js'
+import { paymentDue, paymentDelay, formatItalian, splitPayment, splitAmount, isSuspectDueDate, depositDeviation, PLAN_SCHEMES, RESIDUAL_SCHEME, planDraft, planProblem, planToPayments } from '../utils/payments.js'
 
 const PAYMENT_TYPES   = ['acconto', 'intermedio', 'saldo']
 const PAYMENT_METHODS = ['Bonifico', 'Contanti', 'Carta di Credito', 'Assegno', 'PayPal', 'Altro']
@@ -164,10 +164,16 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
   // ogni 30 giorni dalla data dell'ordine) che si ritocca riga per riga prima
   // di confermare. Cambiare schema, acconto o numero di rate rigenera la bozza.
   const planStart = order?.date ? new Date(`${displayToIso(order.date)}T00:00:00`) : new Date()
+  // Con incassi gia' registrati si rateizza solo quello che manca: le rate
+  // incassate restano, quelle ancora aperte vengono sostituite dal piano.
+  const hasPaid = payments.some(p => p.paid)
+  const schemes = hasPaid ? RESIDUAL_SCHEME : PLAN_SCHEMES
+  const residualToPlan = Math.round((orderTotal - totalPaid) * 100) / 100
+  const planTotal = (cfg) => cfg?.scheme === 'residuo' ? residualToPlan : orderTotal
   const dateToIso = (d) => d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : ''
   const regenPlan = (cfg) => ({
     ...cfg,
-    rows: planDraft({ ...cfg, total: orderTotal, startDate: planStart })
+    rows: planDraft({ ...cfg, scheme: cfg.scheme === 'residuo' ? 'rate' : cfg.scheme, total: planTotal(cfg), startDate: cfg.scheme === 'residuo' ? new Date() : planStart })
       .map(r => ({ ...r, amount: r.amount.toFixed(2), iso: dateToIso(r.date) })),
   })
   const openPlan = (scheme) => setPlan(regenPlan({
@@ -182,11 +188,22 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
   const planError = plan
     ? (plan.scheme === 'acconto' && !plan.rows.some(r => r.type === 'acconto')
         ? "L'acconto deve essere maggiore di zero e minore del totale."
-        : planProblem(planDraftRows, orderTotal))
+        : plan.scheme === 'residuo' && !(residualToPlan > 0)
+          ? "Non c'è nessun residuo da rateizzare: l'ordine risulta già incassato."
+          : planProblem(planDraftRows, planTotal(plan)))
     : null
 
   const confirmPlan = async () => {
     if (!plan || planError) return
+    if (plan.scheme === 'residuo') {
+      const open = payments.filter(p => !p.paid)
+      if (open.length && !(await askConfirm({ title: 'Sostituire le rate aperte?', body: ['Le rate incassate restano. Quelle ancora da incassare vengono sostituite dal nuovo piano.'], confirmLabel: 'Sostituisci', tone: 'gold' }))) return
+      const rows = planToPayments(planDraftRows)
+      setPayments([...payments.filter(p => p.paid), ...rows])
+      if (rows.length > 1) onInstallmentsGranted?.(true)
+      setPlan(null)
+      return
+    }
     if (payments.some(p => p.paid)) { showAlert({ title: 'Pagamenti già incassati', body: ['Ci sono già pagamenti incassati: aggiorna le rate a mano.'] }); return }
     if (payments.length && !(await askConfirm({ title: 'Sostituire le rate?', body: ['Le rate attuali vengono sostituite con quelle della modalità scelta.'], confirmLabel: 'Sostituisci', tone: 'gold' }))) return
     const rows = planToPayments(planDraftRows)
@@ -439,10 +456,12 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
             <div>
               <div style={{ fontSize: 11, letterSpacing: 2, color: FAINT, marginBottom: 3 }}>MODALITÀ DI PAGAMENTO</div>
-              <div style={{ fontSize: 11, color: MUTED }}>Genera tutte le rate in un colpo solo, poi ritocchi importi e date.</div>
+              <div style={{ fontSize: 11, color: MUTED }}>{hasPaid
+                ? `Incassati ${formatEuro(totalPaid)}: le rate incassate restano, si rateizzano ${formatEuro(Math.max(0, residualToPlan))}.`
+                : 'Genera tutte le rate in un colpo solo, poi ritocchi importi e date.'}</div>
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {Object.entries(PLAN_SCHEMES).map(([k, label]) => (
+              {Object.entries(schemes).map(([k, label]) => (
                 <button key={k} onClick={() => plan?.scheme === k ? setPlan(null) : openPlan(k)}
                   style={{ ...btnStyle(plan?.scheme === k), padding: '7px 14px', fontSize: 11 }}>{label}</button>
               ))}
@@ -470,7 +489,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
                     </>
                   )}
                   <div>
-                    <label style={s.label}>{plan.scheme === 'acconto' ? 'Rate per il residuo' : 'Numero rate'}</label>
+                    <label style={s.label}>{plan.scheme === 'acconto' || plan.scheme === 'residuo' ? 'Rate per il residuo' : 'Numero rate'}</label>
                     <select style={inp} value={plan.parts} onChange={e => updatePlan({ parts: parseInt(e.target.value) })}>
                       {[1,2,3,4,5,6,8,10,12].map(n => <option key={n} value={n}>{n}</option>)}
                     </select>
@@ -508,7 +527,7 @@ export default function PaymentsPanel({ payments, setPayments, orderTotal, shipp
               {planError && <div style={{ fontSize: 11, color: CLAY_TEXT, marginBottom: 10 }}>{planError}</div>}
               <div style={{ display: 'flex', gap: 8 }}>
                 <button style={{ ...btnGoldStyle, padding: '7px 18px', fontSize: 11, opacity: planError ? 0.5 : 1 }} onClick={confirmPlan} disabled={!!planError}>
-                  {payments.length ? 'Sostituisci le rate' : 'Genera le rate'}
+                  {(plan.scheme === 'residuo' ? payments.some(p => !p.paid) : payments.length) ? 'Sostituisci le rate' : 'Genera le rate'}
                 </button>
                 <button style={{ ...btnStyle(false), padding: '7px 18px', fontSize: 11 }} onClick={() => setPlan(null)}>Annulla</button>
               </div>

@@ -324,6 +324,12 @@ export const PLAN_SCHEMES = {
   acconto: 'Acconto + rate',
 }
 
+// Quando ci sono gia' incassi gli schemi sopra non si applicano (rigenerano
+// tutte le rate): resta solo questo, che lascia intatto quanto incassato e
+// rateizza quello che manca. Le rate partono da oggi, non dalla data
+// dell'ordine, che a quel punto e' spesso di mesi prima.
+export const RESIDUAL_SCHEME = { residuo: 'Rateizza il residuo' }
+
 const round2 = (v) => Math.round((parseFloat(v) || 0) * 100) / 100
 
 // → [{ type, amount, dueMode, date: Date|null }]
@@ -343,6 +349,8 @@ export function planDraft({ scheme, total, startDate, depositMode = 'pct', depos
       residuo = round2(tot - dep)
     }
   }
+  // 'rate' e 'residuo' si calcolano allo stesso modo: cambia solo il totale
+  // (il residuo da incassare) e la data di partenza, che passa il chiamante.
   const n = Math.max(1, parseInt(parts) || 1)
   const step = parseInt(everyDays) || 30
   splitAmount(residuo, n).forEach((amount, i) => rows.push({
