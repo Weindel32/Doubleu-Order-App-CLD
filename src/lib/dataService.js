@@ -1,6 +1,16 @@
 import { supabase } from './supabase.js'
+import { setExtraProducts } from '../data/productCatalog.js'
 import { todayISO } from '../utils/samples.js'
 import { assembleOrders, assembleShipments, fillClientContacts } from './orderModel.js'
+
+// Articoli del catalogo di Kit Builder (tabella products): entrano nella
+// ricerca del codice accanto alla lista fissa. Senza tabella o in errore
+// resta la lista fissa.
+export async function loadExtraProducts() {
+  const { data, error } = await supabase.from('products').select('code, description, category, unavailable')
+  if (error) { console.error('loadExtraProducts:', error); return }
+  setExtraProducts(data || [])
+}
 
 export async function fetchClients() {
   const { data, error } = await supabase.from('clients').select('*').order('name')

@@ -101,11 +101,30 @@ export const PRODUCT_CATALOG = [
   { code: 'LS1174',  description: 'Pantalone felpa',                   category: 'Sweatpants' },
 ]
 
+const normCode = (c) => String(c || '').toUpperCase().replace(/\s+/g, '')
+
+// Articoli creati nel catalogo di Kit Builder (tabella products, riscritta da
+// Kit Builder). Si aggiungono alla lista fissa solo i codici che la lista non
+// ha: per quelli comanda questo file. Si caricano all'avvio (setExtraProducts)
+// e lato server prima di ogni ricerca.
+let extraProducts = []
+export function setExtraProducts(rows) {
+  const fixed = new Set(PRODUCT_CATALOG.map(p => normCode(p.code)))
+  const seen = new Set()
+  extraProducts = (rows || [])
+    .filter(r => r && r.code && r.description && r.category && !fixed.has(normCode(r.code)))
+    .filter(r => { const k = normCode(r.code) + '|' + r.description; if (seen.has(k)) return false; seen.add(k); return true })
+    .map(r => ({ code: String(r.code).trim(), description: String(r.description).trim(), category: r.category,
+      ...(r.unavailable ? { unavailable: r.unavailable } : {}), fromKitBuilder: true }))
+}
+export function allProducts() {
+  return extraProducts.length ? [...PRODUCT_CATALOG, ...extraProducts] : PRODUCT_CATALOG
+}
+
 // Taglie che il produttore non fa per un codice articolo, se note:
 // { kids: [...], adult: [...] }. Il modulo taglie le esclude di partenza.
-const normCode = (c) => String(c || '').toUpperCase().replace(/\s+/g, '')
 export function catalogUnavailable(code) {
   const k = normCode(code)
   if (!k) return null
-  return PRODUCT_CATALOG.find(p => p.unavailable && normCode(p.code) === k)?.unavailable || null
+  return allProducts().find(p => p.unavailable && normCode(p.code) === k)?.unavailable || null
 }

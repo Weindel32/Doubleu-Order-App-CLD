@@ -19,7 +19,7 @@ import NewQuote  from './pages/NewQuote.jsx'
 import Analytics from './pages/Analytics.jsx'
 import Settings  from './pages/Settings.jsx'
 import Login     from './pages/Login.jsx'
-import { fetchOrders, deleteOrder, fetchClients, upsertClient, resolveClientId, updateClient, createClient, linkOrderToClient, fetchProspects, upsertProspect, addProspectActivity, deleteProspect, setProspectHibernated, markQuoteLost, restoreQuote, markQuoteStandby, restoreFromStandby, saveNegotiation, fetchSampleShipments, upsertSampleShipment, deleteSampleShipment, updateSampleItemOutcome, markSampleReturned } from './lib/dataService.js'
+import { fetchOrders, deleteOrder, fetchClients, upsertClient, resolveClientId, updateClient, createClient, linkOrderToClient, fetchProspects, upsertProspect, addProspectActivity, deleteProspect, setProspectHibernated, markQuoteLost, restoreQuote, markQuoteStandby, restoreFromStandby, saveNegotiation, fetchSampleShipments, loadExtraProducts, upsertSampleShipment, deleteSampleShipment, updateSampleItemOutcome, markSampleReturned } from './lib/dataService.js'
 import { needsAlert, isConfirmed, applyDeliveryUpdate } from './utils/helpers.js'
 import { buildReorderSeed } from './utils/reorder.js'
 import { needsFollowUp, returnOverdue, recipientLabel } from './utils/samples.js'
@@ -254,10 +254,19 @@ export default function App() {
   // di caricamento sopra la UI corrente, perdendo il lavoro in corso.
   useEffect(() => { if (session) loadOrders() }, [session?.user?.id])
 
+  // Un articolo creato in Kit Builder con Order App già aperta: si rilegge il
+  // catalogo quando si torna su questa scheda.
+  useEffect(() => {
+    if (!session) return
+    const onVisible = () => { if (document.visibilityState === 'visible') loadExtraProducts() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [session?.user?.id])
+
   const loadOrders = async () => {
     setLoading(true)
     const [data, clientData, prospectData, sampleData] = await Promise.all([
-      fetchOrders(), fetchClients(), fetchProspects(), fetchSampleShipments(),
+      fetchOrders(), fetchClients(), fetchProspects(), fetchSampleShipments(), loadExtraProducts(),
     ])
     setOrders(data)
     setClients(clientData)

@@ -12,6 +12,7 @@ import {
   buildShipment, previewText, shipmentText, signToken, verifyToken, tokenHash, followUpDue, SIZE_ORDER,
 } from './_mcp-logic.js'
 import { PURPOSES, PURPOSE_LABELS } from '../src/utils/samples.js'
+import { setExtraProducts } from '../src/data/productCatalog.js'
 import { READ_TOOLS, createReadTools } from './_mcp-read.js'
 
 export const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05']
@@ -118,6 +119,11 @@ export function createTools(deps) {
   const { repo, signingKey } = deps
   const now = deps.now || (() => Date.now())
 
+  // I test non hanno listProducts: resta la lista fissa
+  async function loadProducts() {
+    if (repo.listProducts) setExtraProducts(await repo.listProducts())
+  }
+
   async function recipientById(id) {
     if (!isUuid(id)) throw new UserError('destinatario_id non valido: usa l\'id restituito da cerca_cliente.')
     const r = await repo.findRecipient(id.trim())
@@ -143,6 +149,7 @@ export function createTools(deps) {
     },
 
     async cerca_articolo({ query, taglia, colore }) {
+      await loadProducts()
       const found = searchArticles(query)
       const lines = []
       if (taglia) {
@@ -162,6 +169,7 @@ export function createTools(deps) {
     async anteprima_invio_campioni(args) {
       const recipient = await recipientById(args?.destinatario_id)
       const history = await repo.priceHistory()
+      await loadProducts()
       const built = buildShipment(args, { recipient, today: deps.today(), history })
       const exp = now() + TOKEN_TTL_MS
       const token = signToken({
