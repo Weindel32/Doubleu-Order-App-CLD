@@ -288,6 +288,17 @@ export async function removeDelivery(orderId, deliveryId) {
   return data || []
 }
 
+// Corriere, tracking e colli di una spedizione (vuoti = non ancora noti)
+export async function setDeliveryInfo(orderId, deliveryId, { courier, tracking, packages }) {
+  const n = parseInt(packages)
+  const { data, error } = await supabase.rpc('set_delivery_info', {
+    p_order_id: orderId, p_delivery_id: deliveryId,
+    p_courier: courier || '', p_tracking: tracking || '', p_packages: n > 0 ? n : null,
+  })
+  if (error) { console.error('setDeliveryInfo:', error); return null }
+  return data || []
+}
+
 // Data di arrivo al cliente di una spedizione ('gg/mm/aaaa', '' = non ancora arrivata)
 export async function setDeliveryArrival(orderId, deliveryId, date) {
   const { data, error } = await supabase.rpc('set_delivery_arrival', { p_order_id: orderId, p_delivery_id: deliveryId, p_date: date || '' })

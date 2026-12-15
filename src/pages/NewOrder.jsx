@@ -21,6 +21,7 @@ import { productionPlan, shortDay, DEFAULT_PRODUCTION_DAYS } from '../lib/produc
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
 import PaymentsPanel             from '../components/PaymentsPanel.jsx'
 import BollaModal                from '../components/BollaModal.jsx'
+import DeliveryInfo              from '../components/DeliveryInfo.jsx'
 import SpAutocomplete            from '../components/SpAutocomplete.jsx'
 import DiscountFields            from '../components/DiscountFields.jsx'
 import DatePicker, { toItalianDate, fromItalianDate } from '../components/DatePicker.jsx'
@@ -398,7 +399,9 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   const downloadClientPdf  = () => buildClientPdf(currentOrder).then(b=>shareOrDownload(b, clientPdfName(currentOrder))).catch(pdfFail('PDF cliente'))
   const downloadProdPdf    = () => buildProductionPdf(currentOrder).then(b=>shareOrDownload(b, productionPdfName(currentOrder))).catch(pdfFail('Scheda produzione'))
   const downloadRecapPdf   = () => buildRecapPdf(currentOrder, sizesSubmittedAt).then(b=>shareOrDownload(b, recapPdfName(currentOrder))).catch(pdfFail('Riepilogo taglie'))
-  const downloadBolla      = () => status==='CONSEGNA PARZIALE' ? setShowBollaModal(true) : buildDeliveryPdf(currentOrder).then(b=>shareOrDownload(b, deliveryPdfName(currentOrder))).catch(pdfFail('Bolla'))
+  // Registrare una spedizione: ordine confermato (anche già consegnato, per un rinvio)
+  const canShip            = ['CONFERMATO','IN PRODUZIONE','CONSEGNA PARZIALE','CONSEGNATO'].includes(status)
+  const downloadBolla      = () => buildDeliveryPdf(currentOrder).then(b=>shareOrDownload(b, deliveryPdfName(currentOrder))).catch(pdfFail('Bolla'))
   const leave = async () => (await confirmDiscardIfDirty()) && setView('orders')
 
   // Modulo taglie: lavora sull'ordine salvato, come dalla lista Ordini.
@@ -923,10 +926,17 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
         <div style={card}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:12,marginBottom:18}}>
             <div style={{...sectionTitle,marginBottom:0}}>Consegne articoli</div>
-            <button style={smallBtn} onClick={downloadBolla}>↓ Bolla</button>
+            <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+              {canShip && <button style={{...btnStyle(true),minHeight:32,padding:'0 14px',fontSize:12.5}} onClick={()=>setShowBollaModal(true)}>+ Registra spedizione</button>}
+              <button style={smallBtn} onClick={downloadBolla} title="Bolla dell'ordine completo">↓ Bolla completa</button>
+            </div>
           </div>
           {!showDelivery ? (
-            <div style={{fontSize:13,color:MUTED,lineHeight:1.5}}>La spunta degli articoli consegnati si attiva con lo stato Consegna parziale o Consegnato (dal chip di stato in testata).</div>
+            <div style={{fontSize:13,color:MUTED,lineHeight:1.5}}>
+              {canShip
+                ? 'Nessuna spedizione ancora. Quando parte della merce esce, usa «Registra spedizione»: scegli gli articoli, la data, e lo stato passa da solo a Consegna parziale.'
+                : 'Le spedizioni si registrano a ordine confermato.'}
+            </div>
           ) : (<>
             <div style={{display:'flex',flexDirection:'column'}}>
               {deliveryArtList.map(({art,ki,ai})=>(
@@ -957,6 +967,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                   <div key={d.id} style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',padding:'10px 0',borderBottom:`1px solid ${LINE_SOFT}`}}>
                     <div style={{flex:1,minWidth:180,fontSize:14,color:CREAM}}>
                       Spedita il {d.date} <span style={{fontSize:12.5,color:FAINT}}>· {arts.length} articol{arts.length===1?'o':'i'} · {arts.reduce((s,a)=>s+artPieceCount(a),0)} pz</span>
+                      <div style={{marginTop:4}}><DeliveryInfo orderId={editOrder.id} delivery={d} onSaved={list=>{ setDeliveries(list); onDeliveryUpdate?.({ id: editOrder.id, deliveries: list }) }}/></div>
                     </div>
                     <div style={{width:200}}>
                       <DatePicker value={fromItalianDate(d.arrived)||''} placeholder="In viaggio · segna arrivo"
@@ -964,7 +975,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                         triggerStyle={{padding:'5px 10px',fontSize:12,...(d.arrived?{borderColor:SUCCESS,color:SUCCESS}:{})}}/>
                     </div>
                     {/* La bolla di quella spedizione, con la sua data: identica a quella consegnata */}
-                    <button disabled={!arts.length} onClick={()=>buildDeliveryPdf(currentOrder, arts, d.date).then(b=>shareOrDownload(b, deliveryPdfName(currentOrder))).catch(pdfFail('Bolla'))}
+                    <button disabled={!arts.length} onClick={()=>buildDeliveryPdf(currentOrder, arts, d.date, d).then(b=>shareOrDownload(b, deliveryPdfName(currentOrder))).catch(pdfFail('Bolla'))}
                       style={{...smallBtn,opacity:arts.length?1:0.4,cursor:arts.length?'pointer':'default'}}>↓ Bolla</button>
                   </div>
                 )
@@ -995,6 +1006,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                 `Alert ${alertDays} giorni prima.`,
               ].filter(Boolean).join(' ')}
             </div>
+            {canShip && <button onClick={()=>setShowBollaModal(true)} style={{...btnStyle(false),minHeight:34,marginTop:14,width:'100%',fontSize:12.5}}>+ Registra spedizione</button>}
             {step!==5 && <button onClick={()=>setStep(5)} style={{marginTop:14,padding:0,background:'none',border:0,color:MUTED,fontSize:12.5,fontFamily:SANS,cursor:'pointer'}}>Gestisci consegne →</button>}
           </div>
         </aside>

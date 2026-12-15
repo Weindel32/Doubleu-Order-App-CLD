@@ -4,12 +4,13 @@ import { newPdf, C, pdfName, sizeGrids, sizeGridsCount } from '../lib/pdfKit.js'
 // Bolla di consegna (anche parziale: solo gli articoli scelti) come PDF vero:
 // niente link e data aggiunti dalla stampa del browser.
 //
-//   const blob = await buildDeliveryPdf(order, articoliSpediti, '26/11/2026')
+//   const blob = await buildDeliveryPdf(order, articoliSpediti, '26/11/2026', { courier: 'BRT', packages: 3 })
+// Vettore e colli compaiono solo se noti (dalla spedizione registrata).
 //   await shareOrDownload(blob, deliveryPdfName(order))
 
 export const deliveryPdfName = (order) => pdfName('Bolla di consegna', order?.id, order?.client)
 
-export async function buildDeliveryPdf(order, selectedArticles = null, shipDate = null) {
+export async function buildDeliveryPdf(order, selectedArticles = null, shipDate = null, info = null) {
   const k = await newPdf(deliveryPdfName(order).replace(/\.pdf$/, ''))
   const { doc, M, R, W } = k
   const articles = selectedArticles ?? getAllArticles(order)
@@ -28,6 +29,8 @@ export async function buildDeliveryPdf(order, selectedArticles = null, shipDate 
     // altrimenti la spedizione registrata sull'ordine, mai la consegna prevista
     { label: 'DATA SPEDIZIONE', value: shipDate || order.shippedDate || new Date().toLocaleDateString('it-IT') },
     { label: 'ARTICOLI', value: String(articles.length) },
+    ...(info?.packages ? [{ label: 'COLLI', value: String(info.packages) }] : []),
+    ...(info?.courier ? [{ label: 'VETTORE', value: info.courier }] : []),
   ], 38)
   if (city) k.sans().size(8).color('#666666').text(city, M, 49.5)
   k.y = 30 + bandH + 8

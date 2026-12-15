@@ -1,5 +1,6 @@
 -- Registro delle spedizioni di un ordine (bolle parziali), a livello di articolo.
--- orders.deliveries: [{ id, date: 'gg/mm/aaaa', articles: [uuid articolo], created_at, arrived?: 'gg/mm/aaaa' }]
+-- orders.deliveries: [{ id, date: 'gg/mm/aaaa', articles: [uuid articolo], created_at, arrived?: 'gg/mm/aaaa',
+--                     courier?: text, tracking?: text, packages?: int }]
 -- save_order_atomic non tocca questa colonna (aggiorna solo le sue): salvare l'ordine non la cancella.
 -- articles.delivered resta il segno "spedito" usato da tutta l'app: le due funzioni lo tengono allineato.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS deliveries jsonb NOT NULL DEFAULT '[]'::jsonb;
@@ -76,6 +77,34 @@ begin
   update orders set deliveries = (
     select jsonb_agg(case when d->>'id' = p_delivery_id
                           then d || jsonb_build_object('arrived', nullif(p_date, ''))
+                          else d end order by n)
+    from jsonb_array_elements(deliveries) with ordinality as t(d, n))
+  where id = p_order_id
+  returning deliveries into v_list;
+  return v_list;
+end;
+$function$;
+
+-- Corriere, tracking e numero colli di una spedizione: si compilano quando si hanno,
+-- anche dopo averla registrata. Stringa vuota / null = dato non ancora noto.
+CREATE OR REPLACE FUNCTION public.set_delivery_info(p_order_id text, p_delivery_id text, p_courier text, p_tracking text, p_packages integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+AS $function$
+declare
+  v_list jsonb;
+begin
+  if not exists (select 1 from orders o, jsonb_array_elements(o.deliveries) d
+                 where o.id = p_order_id and d->>'id' = p_delivery_id) then
+    raise exception 'Spedizione non trovata';
+  end if;
+  if p_packages is not null and p_packages < 1 then raise exception 'Numero colli non valido'; end if;
+  update orders set deliveries = (
+    select jsonb_agg(case when d->>'id' = p_delivery_id
+                          then (d - 'courier' - 'tracking' - 'packages') || jsonb_strip_nulls(jsonb_build_object(
+                                 'courier', nullif(btrim(coalesce(p_courier, '')), ''),
+                                 'tracking', nullif(btrim(coalesce(p_tracking, '')), ''),
+                                 'packages', p_packages))
                           else d end order by n)
     from jsonb_array_elements(deliveries) with ordinality as t(d, n))
   where id = p_order_id

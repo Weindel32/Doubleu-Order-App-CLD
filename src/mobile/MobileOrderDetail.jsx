@@ -4,9 +4,11 @@ import { eur2 } from './format.js'
 import { GOLD, MUTED, CREAM, CLAY, SURFACE, GREEN, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT, STEEL, ALERT_SOFT, SUCCESS_SOFT, LINE, LINE_SOFT, INK, ALERT_LINE, RAISED, LINE_STRONG, SUCCESS_LINE, ALERT, statusLabel, FAINT, SANS, SERIF, NUMS } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { secondaryBtn, labelCaps, Section, InfoRow } from './ui.jsx'
-import { getAllArticles, artPieceCount, orderSubtotal, orderIVA, orderShipping, orderDiscount, orderTotal, paymentSummary, daysUntilDelivery, artDiscountApplied } from '../utils/helpers.js'
+import { applyDeliveryUpdate, getAllArticles, artPieceCount, orderSubtotal, orderIVA, orderShipping, orderDiscount, orderTotal, paymentSummary, daysUntilDelivery, artDiscountApplied } from '../utils/helpers.js'
 import { paymentDue, paymentDelay, formatItalian, orderInvoices } from '../utils/payments.js'
 import OrderFormModal from '../components/OrderFormModal.jsx'
+import BollaModal from '../components/BollaModal.jsx'
+import { hasInfo, infoLine } from '../components/DeliveryInfo.jsx'
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import { fetchOrderFormFor, formStage } from '../lib/orderForms.js'
 import { productionPlan, shortDay } from '../lib/production.js'
@@ -85,6 +87,9 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
   const isOverdue = days !== null && days < 0 && order.status !== 'CONSEGNATO'
   const isUrgent = days !== null && days >= 0 && days <= (order.alertDays || 7) && order.status !== 'CONSEGNATO'
   const who = [order.clientContact, order.clientCity].filter(Boolean).join(' · ')
+  const [shipOpen, setShipOpen] = useState(false)
+  const canShip = ['CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE', 'CONSEGNATO'].includes(order.status)
+  const deliveries = [...(order.deliveries || [])].reverse()
 
   return (
     <div style={{ minHeight: '100vh', background: INK, color: CREAM }}>
@@ -152,6 +157,21 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
         }} style={{ ...secondaryBtn, marginTop: 10, minHeight: 48, padding: '12px 16px', textAlign: 'left', lineHeight: 1.35 }}>
           Riepilogo taglie senza prezzi <span style={{ color: FAINT, fontSize: 13, fontWeight: 400 }}>· da far confermare al club</span>
         </button>
+
+        {/* Spedizioni: registrarne una nuova e vedere quelle fatte (corriere, tracking, colli) */}
+        {canShip && (
+          <button onClick={() => setShipOpen(true)} style={{ ...secondaryBtn, marginTop: 10, minHeight: 48, padding: '12px 16px', textAlign: 'left' }}>
+            + Registra spedizione{deliveries.length ? <span style={{ color: FAINT, fontSize: 13, fontWeight: 400 }}> · {deliveries.length} già registrat{deliveries.length === 1 ? 'a' : 'e'}</span> : null}
+          </button>
+        )}
+        {deliveries.length > 0 && (
+          <div style={{ marginTop: 8, fontSize: 14, color: MUTED, lineHeight: 1.5 }}>
+            {deliveries.map(d => (
+              <div key={d.id}>Spedita il {d.date}{hasInfo(d) ? <span style={{ color: CREAM }}> · {infoLine(d)}</span> : null}{d.arrived ? <span style={{ color: GREEN_TEXT }}> · arrivata</span> : null}</div>
+            ))}
+          </div>
+        )}
+        {shipOpen && <BollaModal order={order} onClose={() => setShipOpen(false)} onOrderUpdate={next => onOrderUpdated?.(applyDeliveryUpdate(order, next))} />}
 
         {/* Nota ordine */}
         {order.orderNote && (
