@@ -7,7 +7,7 @@ import { assembleOrders, assembleShipments, fillClientContacts } from './orderMo
 // ricerca del codice accanto alla lista fissa. Senza tabella o in errore
 // resta la lista fissa.
 export async function loadExtraProducts() {
-  const { data, error } = await supabase.from('products').select('code, description, category, unavailable')
+  const { data, error } = await supabase.from('products').select('code, description, category, unavailable, client_description')
   if (error) { console.error('loadExtraProducts:', error); return }
   setExtraProducts(data || [])
 }
