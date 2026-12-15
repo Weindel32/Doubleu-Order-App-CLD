@@ -103,22 +103,40 @@ export const PRODUCT_CATALOG = [
 
 const normCode = (c) => String(c || '').toUpperCase().replace(/\s+/g, '')
 
-// Articoli creati nel catalogo di Kit Builder (tabella products, riscritta da
-// Kit Builder). Si aggiungono alla lista fissa solo i codici che la lista non
-// ha: per quelli comanda questo file. Si caricano all'avvio (setExtraProducts)
-// e lato server prima di ogni ricerca.
-let extraProducts = []
+// Articoli del catalogo di Kit Builder (tabella products, riscritta da Kit
+// Builder). Si caricano all'avvio (setExtraProducts) e lato server prima di
+// ogni ricerca.
+// - Codice che la lista fissa non ha: si aggiunge.
+// - Codice già nella lista: comanda la lista, salvo le righe con una
+//   descrizione per il cliente (client_description), che prendono il posto
+//   delle righe fisse di quel codice. Categoria e taglie escluse restano
+//   quelle della lista: cambia solo il nome che legge il cliente.
+let merged = PRODUCT_CATALOG
 export function setExtraProducts(rows) {
-  const fixed = new Set(PRODUCT_CATALOG.map(p => normCode(p.code)))
+  const valid = (rows || []).filter(r => r && r.code && r.description && r.category)
   const seen = new Set()
-  extraProducts = (rows || [])
-    .filter(r => r && r.code && r.description && r.category && !fixed.has(normCode(r.code)))
-    .filter(r => { const k = normCode(r.code) + '|' + r.description; if (seen.has(k)) return false; seen.add(k); return true })
-    .map(r => ({ code: String(r.code).trim(), description: String(r.description).trim(), category: r.category,
-      ...(r.unavailable ? { unavailable: r.unavailable } : {}), fromKitBuilder: true }))
+  const db = valid.filter(r => { const k = normCode(r.code) + '|' + r.description; if (seen.has(k)) return false; seen.add(k); return true })
+  const byCode = new Map()
+  db.forEach(r => { const k = normCode(r.code); if (!byCode.has(k)) byCode.set(k, []); byCode.get(k).push(r) })
+  const fixedCodes = new Set(PRODUCT_CATALOG.map(p => normCode(p.code)))
+  const out = []
+  const replaced = new Set()
+  for (const p of PRODUCT_CATALOG) {
+    const k = normCode(p.code)
+    const custom = (byCode.get(k) || []).filter(r => r.client_description)
+    if (!custom.length) { out.push(p); continue }
+    if (replaced.has(k)) continue
+    replaced.add(k)
+    custom.forEach(r => out.push({ ...p, description: String(r.description).trim(), fromKitBuilder: true }))
+  }
+  db.filter(r => !fixedCodes.has(normCode(r.code))).forEach(r => out.push({
+    code: String(r.code).trim(), description: String(r.description).trim(), category: r.category,
+    ...(r.unavailable ? { unavailable: r.unavailable } : {}), fromKitBuilder: true,
+  }))
+  merged = out
 }
 export function allProducts() {
-  return extraProducts.length ? [...PRODUCT_CATALOG, ...extraProducts] : PRODUCT_CATALOG
+  return merged
 }
 
 // Taglie che il produttore non fa per un codice articolo, se note:

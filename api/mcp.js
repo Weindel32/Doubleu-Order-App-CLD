@@ -52,7 +52,7 @@ function supabaseRepo(db) {
   return {
     // Articoli creati nel catalogo di Kit Builder: si aggiungono alla lista fissa
     async listProducts() {
-      const { data, error } = await db.from('products').select('code, description, category, unavailable')
+      const { data, error } = await db.from('products').select('code, description, category, unavailable, client_description')
       if (error) { console.error('mcp products:', error); return [] }
       return data || []
     },
