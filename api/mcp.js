@@ -50,6 +50,12 @@ function supabaseRepo(db) {
     return data
   }
   return {
+    // Articoli creati nel catalogo di Kit Builder: si aggiungono alla lista fissa
+    async listProducts() {
+      const { data, error } = await db.from('products').select('code, description, category, unavailable')
+      if (error) { console.error('mcp products:', error); return [] }
+      return data || []
+    },
     async listRecipients() {
       const [c, p] = await Promise.all([
         db.from('clients').select('id, name, city, province, country'),

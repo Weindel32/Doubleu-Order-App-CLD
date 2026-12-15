@@ -8,7 +8,7 @@
 // non vanno ricopiate.
 
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto'
-import { PRODUCT_CATALOG } from '../src/data/productCatalog.js'
+import { allProducts } from '../src/data/productCatalog.js'
 import { ADULT_SIZES, KIDS_SIZES, CATEGORIES } from '../src/tokens.js'
 import {
   PURPOSES, PURPOSE_LABELS, OUTCOME_LABELS, alwaysReturned, addDaysISO, fmtDate,
@@ -159,7 +159,7 @@ export function inferCategory(description) {
 export function findCatalogByCode(code) {
   const c = compact(code)
   if (!c) return null
-  return PRODUCT_CATALOG.find(p => compact(p.code) === c) || null
+  return allProducts().find(p => compact(p.code) === c) || null
 }
 
 export function searchArticles(query) {
@@ -167,7 +167,7 @@ export function searchArticles(query) {
   if (!q) throw new UserError('Scrivi il codice (es. DUSP 139) o il nome del capo (es. polo, felpa con cappuccio).')
   const cat = inferCategory(query)
   const cq = compact(query)
-  return PRODUCT_CATALOG
+  return allProducts()
     .map(p => {
       let score = Math.max(matchScore(query, p.description), matchScore(query, p.category))
       if (cq.length >= 2 && compact(p.code).includes(cq)) score = Math.max(score, compact(p.code) === cq ? 1 : 0.95)

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { PRODUCT_CATALOG } from '../data/productCatalog.js'
+import { allProducts } from '../data/productCatalog.js'
 import { GOLD, CREAM, MUTED, BORDER, RAISED, LINE_STRONG } from '../tokens.js'
 import { s } from '../tokens.js'
 
@@ -23,9 +23,10 @@ export default function SpAutocomplete({ value, category, onSelect, inputStyle }
   }, [])
 
   const filtered = (() => {
+    const catalog = allProducts()
     const byCat = category && category !== 'Altro'
-      ? PRODUCT_CATALOG.filter(p => p.category === category)
-      : PRODUCT_CATALOG
+      ? catalog.filter(p => p.category === category)
+      : catalog
     if (query.trim().length === 0) return byCat.slice(0, 12)
     return byCat.filter(p =>
       p.code.toLowerCase().includes(query.toLowerCase()) ||
