@@ -4,8 +4,8 @@ import { newPdf, C, pdfName, sizeGrids, sizeGridsCount } from '../lib/pdfKit.js'
 // Bolla di consegna (anche parziale: solo gli articoli scelti) come PDF vero:
 // niente link e data aggiunti dalla stampa del browser.
 //
-//   const blob = await buildDeliveryPdf(order, articoliSpediti, '26/11/2026', { courier: 'BRT', packages: 3 })
-// Vettore e colli compaiono solo se noti (dalla spedizione registrata).
+//   const blob = await buildDeliveryPdf(order, articoliSpediti, '26/11/2026', { courier: 'BRT', tracking: '123…', packages: 3 })
+// Vettore, tracking e colli compaiono solo se noti (dalla spedizione registrata).
 //   await shareOrDownload(blob, deliveryPdfName(order))
 
 export const deliveryPdfName = (order) => pdfName('Bolla di consegna', order?.id, order?.client)
@@ -18,9 +18,11 @@ export async function buildDeliveryPdf(order, selectedArticles = null, shipDate 
 
   k.header('BOLLA DI CONSEGNA', order.id)
 
-  // ── Destinatario e data ──
+  // ── Destinatario e data; sotto, vettore e tracking se noti ──
   const city = order.clientCity ? order.clientCity + (order.clientCountry ? ', ' + order.clientCountry : '') : ''
-  const bandH = city ? 26 : 22
+  const transport = [['VETTORE', info?.courier], ['TRACKING', info?.tracking]].filter(([, v]) => v)
+  const rowY = 30 + (city ? 26 : 22)
+  const bandH = (city ? 26 : 22) + (transport.length ? 12 : 0)
   doc.setFillColor(C.BEIGE); doc.rect(0, 30, W, bandH, 'F')
   k.rule(30 + bandH, C.BORDER, 0.5, 0, W)
   k.fields([
@@ -30,9 +32,14 @@ export async function buildDeliveryPdf(order, selectedArticles = null, shipDate 
     { label: 'DATA SPEDIZIONE', value: shipDate || order.shippedDate || new Date().toLocaleDateString('it-IT') },
     { label: 'ARTICOLI', value: String(articles.length) },
     ...(info?.packages ? [{ label: 'COLLI', value: String(info.packages) }] : []),
-    ...(info?.courier ? [{ label: 'VETTORE', value: info.courier }] : []),
   ], 38)
   if (city) k.sans().size(8).color('#666666').text(city, M, 49.5)
+  let tx = M
+  for (const [lab, val] of transport) {
+    k.label(lab, tx, rowY)
+    k.sans('bold').size(9.5).color(C.NAVY).text(String(val), tx, rowY + 5)
+    tx += Math.max(40, doc.getTextWidth(String(val)) + 12)
+  }
   k.y = 30 + bandH + 8
 
   // ── Dettaglio merce: un riquadro per articolo, mai spezzato tra due pagine ──
