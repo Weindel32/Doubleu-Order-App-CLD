@@ -258,6 +258,8 @@ function FormButton({ form, onClick }) {
 // Attivi = ordini ancora da consegnare: confermati, in produzione e
 // consegnati in parte (come in mobile).
 const ACTIVE_STATUSES = ['CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE']
+// Stati da cui si può registrare una spedizione (anche Consegnato, per un rinvio)
+const SHIPPABLE = ['CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE', 'CONSEGNATO']
 const ORDER_FILTERS = [['Attivi','Attivi'],['Confermato','Confermati'],['In Produzione','In produzione'],['Consegna Parziale','Consegna parziale'],['Consegnato','Consegnati'],['Da Incassare','Da incassare'],['Annullato','Annullati'],['Tutti','Tutti']]
 function matchesFilter(o, filter) {
   if (filter === 'Tutti') return true
@@ -455,8 +457,9 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
                         { label: 'Scheda produzione', onClick: () => buildProductionPdf(o).then(b => shareOrDownload(b, productionPdfName(o))).catch(e => { console.error('Scheda produzione:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
                         { label: 'PDF cliente', onClick: () => buildClientPdf(o).then(b => shareOrDownload(b, clientPdfName(o))).catch(e => { console.error('PDF cliente:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
                         { label: 'Riepilogo taglie (senza prezzi)', onClick: () => buildRecapPdf(o, formsByOrder[o.id]?.submitted_at).then(b => shareOrDownload(b, recapPdfName(o))).catch(e => { console.error('Riepilogo taglie:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
-                        { label: 'Bolla di consegna', onClick: () => o.status === 'CONSEGNA PARZIALE' ? setBollaOrder(o) : buildDeliveryPdf(o).then(b => shareOrDownload(b, deliveryPdfName(o))).catch(e => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
+                        { label: 'Bolla ordine completo', onClick: () => buildDeliveryPdf(o).then(b => shareOrDownload(b, deliveryPdfName(o))).catch(e => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
                         { section: 'Azioni' },
+                        ...(SHIPPABLE.includes(o.status) ? [{ label: 'Registra spedizione…', onClick: () => setBollaOrder(o) }] : []),
                         { label: 'Segna incasso…', onClick: () => setPayOpenId(o.id) },
                         { label: formsByOrder[o.id] ? 'Modulo taglie' : 'Invia modulo taglie', onClick: () => openForm(o.id) },
                         { label: '↻ Riordina', onClick: () => onReorder(o) },
