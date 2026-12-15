@@ -82,6 +82,18 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
       onClose()
       return
     }
+    // Articoli già partiti: si rispediscono solo di proposito (rinvio), mai per una doppia registrazione
+    const again = picked.filter(a => a.delivered)
+    if (again.length) {
+      const ok = await askConfirm({
+        title: again.length === picked.length ? 'Articoli già spediti' : `${again.length} articol${again.length === 1 ? 'o già spedito' : 'i già spediti'}`,
+        body: ['Risultano già partiti:'],
+        list: again.map(a => `${a.description || '—'}${a.color ? ' · ' + a.color : ''} — ${shippedOn[a.id] ? `spedito il ${shippedOn[a.id]}` : 'già segnato spedito'}`),
+        warning: 'Registrali di nuovo solo se è un rinvio. Se la spedizione è già in «Spedizioni già registrate», non serve rifarla.',
+        confirmLabel: 'È un rinvio, registra', cancelLabel: 'Indietro',
+      })
+      if (!ok) return
+    }
     setBusy(true)
     const ids = picked.map(a => a.id)
     const list = await recordDelivery(order.id, date, ids)
