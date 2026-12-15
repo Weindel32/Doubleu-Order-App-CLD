@@ -13,6 +13,7 @@ import { showAlert } from '../components/ConfirmDialog.jsx'
 import { fetchOrderFormFor, formStage } from '../lib/orderForms.js'
 import { productionPlan, shortDay } from '../lib/production.js'
 import { buildRecapPdf, recapPdfName } from '../utils/pdfRecap.js'
+import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { KitMarginSection } from '../components/KitMargin.jsx'
 
@@ -165,10 +166,26 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
           </button>
         )}
         {deliveries.length > 0 && (
-          <div style={{ marginTop: 8, fontSize: 14, color: MUTED, lineHeight: 1.5 }}>
-            {deliveries.map(d => (
-              <div key={d.id}>Spedita il {d.date}{hasInfo(d) ? <span style={{ color: CREAM }}> · {infoLine(d)}</span> : null}{d.arrived ? <span style={{ color: GREEN_TEXT }}> · arrivata</span> : null}</div>
-            ))}
+          <div style={{ marginTop: 8 }}>
+            {deliveries.map(d => {
+              const arts = articles.filter(a => (d.articles || []).includes(a.id))
+              const pz = arts.reduce((s, a) => s + artPieceCount(a), 0)
+              return (
+                <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: `1px solid ${LINE_SOFT}` }}>
+                  <div style={{ flex: 1, minWidth: 0, fontSize: 15, color: CREAM, lineHeight: 1.4 }}>
+                    Spedita il {d.date} <span style={{ color: FAINT, fontSize: 13 }}>· {pz} pz</span>
+                    <div style={{ fontSize: 13, color: MUTED }}>
+                      {hasInfo(d) ? infoLine(d) : 'Corriere e tracking da inserire'}{d.arrived ? <span style={{ color: GREEN_TEXT }}> · arrivata</span> : null}
+                    </div>
+                  </div>
+                  {/* Bolla di questa spedizione: su iPhone apre Condividi (WhatsApp, Mail, File) */}
+                  <button disabled={!arts.length} onClick={() => buildDeliveryPdf(order, arts, d.date, d).then(b => shareOrDownload(b, deliveryPdfName(order))).catch(e => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })}
+                    style={{ ...secondaryBtn, width: 'auto', minHeight: 44, padding: '0 14px', fontSize: 14, flexShrink: 0, opacity: arts.length ? 1 : 0.4 }}>
+                    Invia bolla
+                  </button>
+                </div>
+              )
+            })}
           </div>
         )}
         {shipOpen && <BollaModal order={order} onClose={() => setShipOpen(false)} onOrderUpdate={next => onOrderUpdated?.(applyDeliveryUpdate(order, next))} />}
