@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CREAM, GOLD, INK, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT, OVERLAY, RAISED, LINE, LINE_STRONG, SURFACE_2, SANS } from '../tokens.js'
-import { getAllArticles, artPieceCount } from '../utils/helpers.js'
+import { getAllArticles, artPieceCount, statusAfterShipping } from '../utils/helpers.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { recordDelivery, removeDelivery, quickUpdateStatus, setDeliveryInfo } from '../lib/dataService.js'
@@ -12,7 +12,8 @@ import { todayISO } from '../utils/samples.js'
 // Registra spedizione. Salva sull'ordine la spedizione (data + articoli, via
 // record_delivery), segna spediti quegli articoli e, se richiesto, scarica la
 // sua bolla. Lo stato segue da solo: Confermato / In produzione diventa
-// Consegna parziale; quando non resta nulla da spedire propone Consegnato.
+// Consegna parziale; quando non resta nulla da spedire l'ordine è chiuso e
+// diventa Consegnato (consegna reale = giorno della spedizione).
 // La volta dopo si propongono solo gli articoli rimasti; ogni spedizione fatta
 // si può riscaricare identica o annullare se registrata per errore.
 //
@@ -26,9 +27,6 @@ const withDelivered = (order, ids, value) => ({
   ...order,
   kits: (order.kits || []).map(k => ({ ...k, articles: (k.articles || []).map(a => ids.includes(a.id) ? { ...a, delivered: value } : a) })),
 })
-
-// Stati in cui la merce non è ancora partita: la prima spedizione li porta a Consegna parziale
-const BEFORE_SHIPPING = ['CONFERMATO', 'IN PRODUZIONE']
 
 const pdfError = (e) => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }
 
@@ -109,18 +107,10 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
     update(next)
     if (withPdf) buildDeliveryPdf(next, picked, date, info).then(b => shareOrDownload(b, deliveryPdfName(next))).catch(pdfError)
 
-    const allShipped = getAllArticles(next).every(a => a.delivered)
-    if (!allShipped && BEFORE_SHIPPING.includes(next.status)) {
-      // Prima spedizione di un ordine non ancora partito: diventa consegna parziale
-      if (await quickUpdateStatus(next.id, 'CONSEGNA PARZIALE')) { next = { ...next, status: 'CONSEGNA PARZIALE' }; update(next) }
-    } else if (allShipped && next.status !== 'CONSEGNATO') {
-      const ok = await askConfirm({
-        title: 'Ordine completo?',
-        body: ['Con questa spedizione tutti gli articoli risultano spediti.', 'Segnare l\'ordine come CONSEGNATO?'],
-        confirmLabel: 'Segna consegnato', cancelLabel: 'Non ancora', tone: 'green',
-      })
-      const status = ok ? 'CONSEGNATO' : BEFORE_SHIPPING.includes(next.status) ? 'CONSEGNA PARZIALE' : null
-      if (status && await quickUpdateStatus(next.id, status)) { next = { ...next, status }; update(next) }
+    // Spedito tutto: ordine chiuso, CONSEGNATO senza chiedere; spedito in parte: consegna parziale
+    const change = statusAfterShipping(next, { date })
+    if (change && await quickUpdateStatus(next.id, change.status, { actual_delivery_date: change.actualDeliveryDate })) {
+      next = { ...next, ...change }; update(next)
     }
     setBusy(false)
     onClose()
@@ -147,7 +137,13 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
     if (!list) { showAlert({ title: 'Non annullata', body: ['Riprova tra poco.'] }); return }
     const still = new Set(list.flatMap(x => x.articles || []))
     const freed = (d.articles || []).filter(id => !still.has(id))
-    update({ ...withDelivered(order, freed, false), deliveries: list })
+    let next = { ...withDelivered(order, freed, false), deliveries: list }
+    update(next)
+    // Tornato da spedire qualcosa: un ordine chiuso si riapre
+    const change = statusAfterShipping(next, { removed: true })
+    if (change && await quickUpdateStatus(next.id, change.status, { actual_delivery_date: change.actualDeliveryDate })) {
+      next = { ...next, ...change }; update(next)
+    }
     // Gli articoli tornati da spedire rientrano nella selezione
     setSelected(prev => new Set([...prev, ...allArticles.map((a, i) => freed.includes(a.id) ? i : null).filter(i => i !== null)]))
   }
