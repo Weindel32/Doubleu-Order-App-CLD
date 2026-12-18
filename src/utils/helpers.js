@@ -16,8 +16,26 @@ export function applyDeliveryUpdate(order, next) {
     ...order,
     deliveries: next.deliveries || order.deliveries || [], status: next.status || order.status,
     shippedDate: next.shippedDate || order.shippedDate || null,
+    actualDeliveryDate: 'actualDeliveryDate' in next ? next.actualDeliveryDate || null : order.actualDeliveryDate || null,
     kits: (order.kits || []).map(k => ({ ...k, articles: (k.articles || []).map(a => a.id in flags ? { ...a, delivered: flags[a.id] } : a) })),
   }
+}
+
+// Stato dell'ordine dopo una spedizione registrata o annullata. Spedito tutto = ordine
+// chiuso: CONSEGNATO subito, con consegna reale il giorno della spedizione (l'arrivo
+// al cliente resta sulla singola spedizione). Spedito in parte = CONSEGNA PARZIALE.
+// Dopo una registrazione un ordine già CONSEGNATO non torna indietro (es. ordini
+// vecchi senza registro); dopo un annullamento sì, perché manca di nuovo qualcosa.
+// null = stato invariato.
+export function statusAfterShipping(order, { date = null, removed = false } = {}) {
+  const arts = getAllArticles(order)
+  const shipped = arts.filter(a => a.delivered).length
+  const all = arts.length > 0 && shipped === arts.length
+  const st = order.status
+  if (all) return st === 'CONSEGNATO' ? null : { status: 'CONSEGNATO', actualDeliveryDate: order.actualDeliveryDate || date || null }
+  const reopen = st === 'CONSEGNATO' && removed
+  if (shipped > 0) return ['CONFERMATO', 'IN PRODUZIONE'].includes(st) || reopen ? { status: 'CONSEGNA PARZIALE', actualDeliveryDate: null } : null
+  return st === 'CONSEGNA PARZIALE' && removed || reopen ? { status: 'IN PRODUZIONE', actualDeliveryDate: null } : null
 }
 
 // ── Order status predicates ───────────────────────────────────────
