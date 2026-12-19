@@ -84,7 +84,6 @@ export function buildShipEmail(n, copyFor = null) {
     n.packages ? [en ? 'Parcels' : 'Colli', String(n.packages)] : null,
   ].filter(Boolean)
   const items = n.items || []
-  const dest = [n.club, n.city].filter(Boolean).join(' · ')
   const preheader = n.tracking
     ? (en ? `Tracking ${n.tracking}${viaCourier ? ' · ' + courier : ''}` : `Spedizione ${n.tracking}${viaCourier ? ' · ' + courier : ''}`)
     : headline
@@ -119,7 +118,7 @@ export function buildShipEmail(n, copyFor = null) {
             <tr><td colspan="2" bgcolor="${NAVY}" style="background:${NAVY};padding:9px 18px;border-radius:3px 3px 0 0;font-family:${SANS};font-size:9px;letter-spacing:3px;color:#c8b48c;text-transform:uppercase;">${en ? 'Shipping label' : 'Etichetta di spedizione'}</td></tr>
             <tr>
               <td width="50%" valign="top" style="padding:16px 18px;border-bottom:1px dashed #c9bfae;border-right:1px dashed #c9bfae;"><div style="${cell}">${en ? 'From' : 'Da'}</div><div style="font-family:${SERIF};font-size:15px;color:${INKT};margin-top:6px;line-height:1.35;">DOUBLEU<br><span style="font-family:${SANS};font-size:12px;color:${SOFT};">${esc(ORIGIN)}</span></div></td>
-              <td width="50%" valign="top" style="padding:16px 18px;border-bottom:1px dashed #c9bfae;"><div style="${cell}">${en ? 'To' : 'A'}</div><div style="font-family:${SERIF};font-size:15px;color:${INKT};margin-top:6px;line-height:1.35;">${esc(n.club || n.contact || (en ? 'Customer' : 'Cliente'))}${n.city ? `<br><span style="font-family:${SANS};font-size:12px;color:${SOFT};">${esc(n.city)}</span>` : ''}</div></td>
+              <td width="50%" valign="top" style="padding:16px 18px;border-bottom:1px dashed #c9bfae;"><div style="${cell}">${en ? 'To' : 'A'}</div><div style="font-family:${SERIF};font-size:15px;color:${INKT};margin-top:6px;line-height:1.35;">${esc(n.club || n.contact || (en ? 'Customer' : 'Cliente'))}</div></td>
             </tr>
             ${label.length ? `<tr><td colspan="2" style="padding:0;border-bottom:1px dashed #c9bfae;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
@@ -166,7 +165,7 @@ export function buildShipEmail(n, copyFor = null) {
 async function loadNotice(supabase, { kind, orderId, deliveryId, sampleId }) {
   if (kind === 'ordine') {
     const { data: o, error } = await supabase.from('orders')
-      .select('id, client, client_contact, client_city, client_country, deliveries').eq('id', String(orderId || '')).maybeSingle()
+      .select('id, client, client_contact, client_country, deliveries').eq('id', String(orderId || '')).maybeSingle()
     if (error) throw new Error(`Supabase: ${error.message}`)
     const d = (o?.deliveries || []).find(x => x.id === deliveryId)
     if (!d) return null
@@ -177,7 +176,7 @@ async function loadNotice(supabase, { kind, orderId, deliveryId, sampleId }) {
         .select('id, description, color, sizes_adult, sizes_kids').in('id', ids)
       items = (arts || []).map(a => ({ name: a.description || '—', color: a.color || '', pieces: sumSizes(a.sizes_adult) + sumSizes(a.sizes_kids) }))
     }
-    return { lang: isItaly(o.client_country) ? 'it' : 'en', contact: o.client_contact || '', club: o.client || '', city: o.client_city || '', ref: o.id,
+    return { lang: isItaly(o.client_country) ? 'it' : 'en', contact: o.client_contact || '', club: o.client || '', ref: o.id,
       date: d.date, courier: d.courier, tracking: d.tracking, packages: d.packages, items }
   }
   if (kind === 'campioni') {
@@ -185,15 +184,15 @@ async function loadNotice(supabase, { kind, orderId, deliveryId, sampleId }) {
       .select('id, client_id, prospect_id, recipient_name, contact_name, shipped_date, carrier, tracking').eq('id', sampleId).maybeSingle()
     if (error) throw new Error(`Supabase: ${error.message}`)
     if (!sh) return null
-    let country = '', city = '', contact = sh.contact_name || ''
+    let country = '', contact = sh.contact_name || ''
     if (sh.client_id) {
-      const { data: c } = await supabase.from('clients').select('country, city, contact').eq('id', sh.client_id).maybeSingle()
-      country = c?.country || ''; city = c?.city || ''; contact = contact || c?.contact || ''
+      const { data: c } = await supabase.from('clients').select('country, contact').eq('id', sh.client_id).maybeSingle()
+      country = c?.country || ''; contact = contact || c?.contact || ''
     } else if (sh.prospect_id) {
-      const { data: p } = await supabase.from('prospects').select('country, city, contact_name').eq('id', sh.prospect_id).maybeSingle()
-      country = p?.country || ''; city = p?.city || ''; contact = contact || p?.contact_name || ''
+      const { data: p } = await supabase.from('prospects').select('country, contact_name').eq('id', sh.prospect_id).maybeSingle()
+      country = p?.country || ''; contact = contact || p?.contact_name || ''
     }
-    return { lang: isItaly(country) ? 'it' : 'en', samples: true, contact, club: sh.recipient_name || '', city, ref: null,
+    return { lang: isItaly(country) ? 'it' : 'en', samples: true, contact, club: sh.recipient_name || '', ref: null,
       date: sh.shipped_date, courier: sh.carrier, tracking: sh.tracking, packages: null, items: [] }
   }
   return null
