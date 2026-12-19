@@ -128,7 +128,7 @@ export default function ShipNotice({ notice, size = 'sm', style }) {
       {email && notice.send
         ? <button type="button" disabled={busy} onClick={openPreview}
             title={sent ? `Avviso inviato a ${sent.recipient} il ${sentAt(sent.sent_at)} · tocca per rivederlo o rinviarlo` : `Anteprima e invio a ${email}${missing}`}
-            style={{ ...btn(!busy), ...(sent ? { color: SUCCESS, borderColor: SUCCESS_LINE, background: SUCCESS_SOFT } : {}) }}>
+            style={{ ...btn(!busy), ...(sent ? { color: INK, borderColor: SUCCESS, background: SUCCESS, fontWeight: 600, opacity: busy ? 0.6 : 1 } : {}) }}>
             {busy ? 'Apro…' : sent ? `✓ Email ${shortDate(sent.sent_at)}` : 'Email'}</button>
         : <span title="Email del cliente mancante" style={btn(false)}>Email</span>}
       {preview && <PreviewModal preview={preview} sent={sent} sending={sending} onSend={send} onClose={() => setPreview(null)}/>}

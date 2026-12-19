@@ -6,7 +6,7 @@
 create table if not exists public.ship_notices (
   id          uuid primary key default gen_random_uuid(),
   kind        text not null check (kind in ('ordine', 'campioni')),
-  order_id    text references public.orders(id) on delete cascade,
+  order_id    text references public.orders(id) on update cascade on delete cascade,
   delivery_id text,
   sample_id   uuid references public.sample_shipments(id) on delete cascade,
   channel     text not null default 'email',
