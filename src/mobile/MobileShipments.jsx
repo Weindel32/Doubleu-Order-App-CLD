@@ -6,6 +6,8 @@ import { showAlert } from '../components/ConfirmDialog.jsx'
 import { fmtDate, recipientLabel, todayISO } from '../utils/samples.js'
 import { shipmentRows, courierAverages, isLateInTransit, daysSinceDate, workingDaysBetween, LATE_TRANSIT_DAYS } from '../lib/shipping.js'
 import { saveShipmentArrival } from '../lib/dataService.js'
+import ShipNotice from '../components/ShipNotice.jsx'
+import { orderNotice, sampleNotice } from '../lib/shipNotice.js'
 
 // Spedizioni su iPhone: cosa è in viaggio, da quanti giorni, il tracking a un
 // tocco (il numero si copia, per incollarlo dove il corriere non lo riceve
@@ -114,6 +116,13 @@ export default function MobileShipments({ orders, samples, clients, prospects, o
                     ? <TrackingLink courier={r.courier} tracking={r.tracking} style={{ fontSize: 14, fontVariantNumeric: NUMS }}/>
                     : r.courier !== 'A mano' && <span style={{ color: FAINT, fontSize: 13 }}>tracking da inserire</span>}
                 </div>
+
+                {!r.arrived && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
+                    <span style={{ fontSize: 13, color: FAINT }}>Avvisa il cliente</span>
+                    <ShipNotice size="lg" notice={r.kind === 'ordine' ? orderNotice(r.order, r.delivery) : sampleNotice(r.sample, clients, prospects)}/>
+                  </div>
+                )}
 
                 <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                   {!r.arrived && <button disabled={busy} onClick={() => save(r, todayISO())} style={{ ...primaryBtn(busy), flex: 1, minHeight: 44, fontSize: 14 }}>Consegnata oggi</button>}

@@ -8,6 +8,8 @@ import { MUTED, CREAM, FAINT, LINE, LINE_SOFT, CHIP_BORDER, RAISED, SURFACE, ROW
 import { fmtDate, recipientLabel } from '../utils/samples.js'
 import { shipmentRows, courierAverages, isLateInTransit, daysSinceDate, workingDaysBetween, LATE_TRANSIT_DAYS } from '../lib/shipping.js'
 import { saveShipmentArrival } from '../lib/dataService.js'
+import ShipNotice from '../components/ShipNotice.jsx'
+import { orderNotice, sampleNotice } from '../lib/shipNotice.js'
 
 // Spedizioni: tutto ciò che è partito, ordini e campioni, in un posto solo.
 // «In viaggio» sono le spedizioni senza data di consegna; segnandola la
@@ -146,6 +148,7 @@ export default function Shipments({ orders, samples, clients, prospects, onOpenO
                       {r.tracking
                         ? <div style={{ marginTop: 3, fontVariantNumeric: NUMS, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><TrackingLink courier={r.courier} tracking={r.tracking}/></div>
                         : r.courier !== 'A mano' && <div style={{ marginTop: 3, fontSize: 12, color: FAINT }}>Tracking da inserire</div>}
+                      {!r.arrived && <ShipNotice style={{ marginTop: 8 }} notice={r.kind === 'ordine' ? orderNotice(r.order, r.delivery) : sampleNotice(r.sample, clients, prospects)}/>}
                     </td>
                     <td style={{ ...td, fontVariantNumeric: NUMS, fontSize: 13.5 }}>
                       {r.arrived

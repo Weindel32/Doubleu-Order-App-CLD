@@ -17,6 +17,8 @@ import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { KitMarginSection } from '../components/KitMargin.jsx'
 import { isShippedOut, normalizeCourier } from '../lib/shipping.js'
+import ShipNotice from '../components/ShipNotice.jsx'
+import { orderNotice } from '../lib/shipNotice.js'
 
 // Ricezione taglie e pronto stimato (giorni lavorativi dall'invio del modulo, o dall'inizio a mano).
 function ProductionRows({ order }) {
@@ -178,6 +180,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                     <div style={{ fontSize: 13, color: MUTED }}>
                       {hasInfo(d) ? <>{[normalizeCourier(d.courier), d.packages ? `${d.packages} coll${d.packages == 1 ? 'o' : 'i'}` : null].filter(Boolean).join(' · ')}{d.tracking ? <>{d.courier || d.packages ? ' · ' : ''}<TrackingLink courier={d.courier} tracking={d.tracking}/></> : null}</> : 'Corriere e tracking da inserire'}{d.arrived ? <span style={{ color: GREEN_TEXT }}> · consegnata il {d.arrived.slice(0, 5)}</span> : null}
                     </div>
+                    {!d.arrived && <ShipNotice size="lg" style={{ marginTop: 8 }} notice={orderNotice(order, d)}/>}
                   </div>
                   {/* Bolla di questa spedizione: su iPhone apre Condividi (WhatsApp, Mail, File) */}
                   <button disabled={!arts.length} onClick={() => buildDeliveryPdf(order, arts, d.date, d).then(b => shareOrDownload(b, deliveryPdfName(order))).catch(e => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) })}

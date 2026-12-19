@@ -31,6 +31,8 @@ import { useDraftRecovery }      from '../hooks/useDraftRecovery.js'
 import { IssueModal, IssuesNotice, useClientIssues } from '../components/ClientIssues.jsx'
 import { KitMarginCard } from '../components/KitMargin.jsx'
 import { relevantIssues, blockingIssues, orderArticles, tagLabel, scopeLabel } from '../utils/issues.js'
+import ShipNotice from '../components/ShipNotice.jsx'
+import { orderNotice } from '../lib/shipNotice.js'
 
 const TABS = ['Cliente e note', 'Articoli e prezzi', 'Taglie', 'Pagamenti', 'Consegne']
 
@@ -985,6 +987,8 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                         onChange={v=>saveArrival(d, v)}
                         triggerStyle={{padding:'5px 10px',fontSize:12,...(d.arrived?{borderColor:SUCCESS,color:SUCCESS}:{})}}/>
                     </div>
+                    {/* Avviso al cliente con corriere e tracking */}
+                    <ShipNotice notice={orderNotice(currentOrder, d)}/>
                     {/* La bolla di quella spedizione, con la sua data: identica a quella consegnata */}
                     <button disabled={!arts.length} onClick={()=>buildDeliveryPdf(currentOrder, arts, d.date, d).then(b=>shareOrDownload(b, deliveryPdfName(currentOrder))).catch(pdfFail('Bolla'))}
                       style={{...smallBtn,opacity:arts.length?1:0.4,cursor:arts.length?'pointer':'default'}}>↓ Bolla</button>
