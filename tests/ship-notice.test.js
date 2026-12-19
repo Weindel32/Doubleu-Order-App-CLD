@@ -48,3 +48,12 @@ test('email di spedizione: dettagli, pulsante tracking e testo escapato', () => 
   const copy = buildShipEmail(n, { to: 'mario@club.it', at: '19/12/2026 10:00' })
   assert.match(copy.html, /Copia d'archivio/)
 })
+
+test('WhatsApp: stile DOUBLEU con barra di avanzamento, tracking e link', async () => {
+  const { whatsappText } = await import('../src/lib/shipNotice.js')
+  const t = whatsappText(orderNotice({ ...order, client: 'Snauwaert S.R.L.' }, delivery))
+  assert.match(t, /^\*D O U B L E U\*\n_Avviso di spedizione_\n\nGentile Mario,\nil vostro ordine \*DU-2026-1632\* per Snauwaert S\.R\.L\. è partito il 18 dicembre dal nostro laboratorio ed è in viaggio verso di voi con SDA\./)
+  assert.match(t, /● \*Spedito\*  ───  ○ Consegnato/)
+  assert.match(t, /Numero di spedizione: ```283034H024263```\nPotete seguirla qui:\nhttps:\/\/www\.poste\.it/)
+  assert.match(decodeURIComponent(noticeLinks(orderNotice(order, delivery)).whatsapp), /D O U B L E U/)
+})
