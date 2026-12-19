@@ -1,6 +1,7 @@
 // ─── Avviso di spedizione al cliente ─────────────────────────────
 // Messaggio "la merce è partita" con corriere, colli e numero di tracking,
-// da mandare su WhatsApp o per email dal programma di posta di chi invia.
+// da mandare su WhatsApp o per email (inviata dal server via Resend,
+// api/ship-notice-email.js, che rilegge la spedizione da `send`).
 // In inglese per i destinatari fuori dall'Italia (come le bolle campioni).
 
 import { intlPhone } from './phone.js'
@@ -19,6 +20,7 @@ export function orderNotice(order, delivery) {
     lang: /^ital/i.test((order.clientCountry || 'Italia').trim()) ? 'it' : 'en',
     contact: order.clientContact || '', phone: order.clientPhone || '', email: order.clientEmail || '',
     ref: order.id, date: delivery.date, courier: delivery.courier, tracking: delivery.tracking, packages: delivery.packages,
+    send: { kind: 'ordine', orderId: order.id, deliveryId: delivery.id },
   }
 }
 
@@ -30,6 +32,7 @@ export function sampleNotice(sh, clients = [], prospects = []) {
     contact: sh.contact_name || c?.contact || p?.contact_name || '',
     phone: c?.phone || p?.contact_phone || '', email: c?.email || p?.contact_email || '',
     ref: null, date: sh.shipped_date, courier: sh.carrier, tracking: sh.tracking, packages: null,
+    send: { kind: 'campioni', sampleId: sh.id },
   }
 }
 
@@ -69,13 +72,13 @@ export function noticeSubject(n) {
   return n.samples ? 'DOUBLEU · Campioni spediti' : `DOUBLEU · Ordine ${n.ref} spedito`
 }
 
-// Link pronti: null se manca il numero o l'indirizzo
+// Link WhatsApp pronto (null senza numero) e indirizzo email ripulito
+// (null se manca o non è un indirizzo valido)
 export function noticeLinks(n) {
-  const text = noticeText(n)
   const tel = intlPhone(n.phone)
-  const email = (n.email || '').replace(/[\s?&#,;]/g, '')
+  const email = (n.email || '').trim()
   return {
-    whatsapp: tel ? `https://wa.me/${tel}?text=${encodeURIComponent(text)}` : null,
-    mail: email ? `mailto:${email}?subject=${encodeURIComponent(noticeSubject(n))}&body=${encodeURIComponent(text)}` : null,
+    whatsapp: tel ? `https://wa.me/${tel}?text=${encodeURIComponent(noticeText(n))}` : null,
+    email: /^[^\s@<>()",;]+@[^\s@<>()",;]+\.[^\s@<>()",;]+$/.test(email) ? email : null,
   }
 }

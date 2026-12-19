@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { buildShipEmail } from '../api/ship-notice-email.js'
 import { orderNotice, sampleNotice, noticeText, noticeLinks } from '../src/lib/shipNotice.js'
 
 const order = { id: 'DU-2026-1632', clientContact: 'Mario Rossi', clientPhone: '333 123 4567', clientEmail: 'mario@club.it', clientCountry: 'Italia' }
@@ -13,10 +14,11 @@ test('avviso ordine: corriere, colli, numero e link Poste', () => {
   assert.match(t, /poste\.it.*283034H024263/)
 })
 
-test('avviso: link WhatsApp con +39 ed email con oggetto', () => {
+test('avviso: link WhatsApp con +39 ed email del cliente', () => {
   const l = noticeLinks(orderNotice(order, delivery))
   assert.match(l.whatsapp, /^https:\/\/wa\.me\/393331234567\?text=/)
-  assert.match(l.mail, /^mailto:mario@club\.it\?subject=DOUBLEU%20%C2%B7%20Ordine%20DU-2026-1632%20spedito/)
+  assert.equal(l.email, 'mario@club.it')
+  assert.equal(noticeLinks(orderNotice({ ...order, clientEmail: 'mario club.it' }, delivery)).email, null)
   assert.equal(noticeLinks(orderNotice({ ...order, clientPhone: '', clientEmail: '' }, delivery)).whatsapp, null)
 })
 
@@ -32,4 +34,17 @@ test('avviso campioni: contatto dal prospect', () => {
   const n = sampleNotice(sh, [], [{ id: 7, name: 'Fiori TC', contact_name: 'Luca Bianchi', contact_phone: '3401112222', country: 'Italia' }])
   assert.match(noticeText(n), /^Ciao Luca,\ni campioni DOUBLEU sono partiti il 19\/11\/2026 con SDA/)
   assert.match(noticeLinks(n).whatsapp, /wa\.me\/393401112222/)
+})
+
+test('email di spedizione: dettagli, pulsante tracking e testo escapato', () => {
+  const n = orderNotice({ ...order, clientContact: '<Mario>' }, { ...delivery, id: 'd1' })
+  assert.deepEqual(n.send, { kind: 'ordine', orderId: 'DU-2026-1632', deliveryId: 'd1' })
+  const { html, text } = buildShipEmail(n)
+  assert.match(html, /Segui la spedizione/)
+  assert.match(html, /283034H024263/)
+  assert.match(html, /&lt;Mario&gt;/)
+  assert.doesNotMatch(html, /<Mario>/)
+  assert.match(text, /Numero di spedizione: 283034H024263/)
+  const copy = buildShipEmail(n, { to: 'mario@club.it', at: '19/12/2026 10:00' })
+  assert.match(copy.html, /Copia d'archivio/)
 })
