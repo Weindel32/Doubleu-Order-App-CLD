@@ -617,6 +617,7 @@ export default function App() {
       onDeleteProspect={handleDeleteProspect}
       onSetHibernated={handleSetHibernated}
       shipments={shipments} onUpsertShipment={handleUpsertShipment}
+      onDeliveryUpdate={handleDeliveryUpdate} onSamplesChanged={async () => setShipments(await fetchSampleShipments())}
       onDeleteShipment={handleDeleteShipment} onSampleItemOutcome={handleSampleItemOutcome}
       onMarkSampleReturned={handleMarkSampleReturned} />
   }

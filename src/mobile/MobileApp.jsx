@@ -10,12 +10,14 @@ import MobileQuotes      from './MobileQuotes.jsx'
 import MobileQuoteDetail from './MobileQuoteDetail.jsx'
 import MobileProspects   from './MobileProspects.jsx'
 import MobileSamples     from './MobileSamples.jsx'
+import MobileShipments   from './MobileShipments.jsx'
+import { shipmentRows, isLateInTransit } from '../lib/shipping.js'
 import NavIcon           from '../components/NavIcon.jsx'
 import { reloadApp }     from '../components/ReloadApp.jsx'
 import Settings          from '../pages/Settings.jsx'
 
-// Cinque schede in basso, come vuole iOS. Statistiche, Prospect, Campioni
-// e account stanno in "Altro".
+// Cinque schede in basso, come vuole iOS. Spedizioni, Statistiche, Prospect,
+// Campioni e account stanno in "Altro".
 const PRIMARY_TABS = [
   { key: 'home',      label: 'Home',       icon: 'home' },
   { key: 'orders',    label: 'Ordini',     icon: 'orders' },
@@ -24,6 +26,7 @@ const PRIMARY_TABS = [
 ]
 
 const MORE_TABS = [
+  { key: 'shipping',  label: 'Spedizioni',  icon: 'shipping' },
   { key: 'analytics', label: 'Statistiche', icon: 'analytics' },
   { key: 'prospects', label: 'Prospect',    icon: 'prospects' },
   { key: 'samples',   label: 'Campioni',    icon: 'samples' },
@@ -31,9 +34,9 @@ const MORE_TABS = [
 ]
 
 // Titolo della pagina nella testata (in Home il marchio).
-const TITLES = { orders: 'Ordini', quotes: 'Preventivi', clients: 'Clienti', analytics: 'Statistiche', prospects: 'Prospect', samples: 'Campionature', settings: 'Impostazioni' }
+const TITLES = { orders: 'Ordini', quotes: 'Preventivi', clients: 'Clienti', analytics: 'Statistiche', prospects: 'Prospect', samples: 'Campionature', shipping: 'Spedizioni', settings: 'Impostazioni' }
 
-export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, clients, prospects, onLogout, onChangePassword, onUpsertClient, onUpsertProspect, onAddActivity, onSaveActivity, onDeleteActivity, onDeleteProspect, onSetHibernated, shipments = [], onUpsertShipment, onDeleteShipment, onSampleItemOutcome, onMarkSampleReturned }) {
+export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, clients, prospects, onLogout, onChangePassword, onUpsertClient, onUpsertProspect, onAddActivity, onSaveActivity, onDeleteActivity, onDeleteProspect, onSetHibernated, shipments = [], onUpsertShipment, onDeleteShipment, onSampleItemOutcome, onMarkSampleReturned, onDeliveryUpdate, onSamplesChanged }) {
   const [tab, setTab]                   = useState('home')
   const [ordersFilter, setOrdersFilter] = useState('Attivi')
   const [selectedOrder, setSelectedOrder] = useState(null)
@@ -60,6 +63,8 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
   }, [])
 
   const isMoreTab = MORE_TABS.some(t => t.key === tab)
+  // Spedizioni in viaggio da troppi giorni: numero accanto alla voce
+  const lateShipments = shipmentRows(orders, shipments).filter(r => isLateInTransit(r)).length
   const selectTab = (key) => { setTab(key); setMoreOpen(false); window.scrollTo(0, 0) }
 
   const quotes = orders.filter(o => o.status === 'PREVENTIVO' && !o.lost)
@@ -116,6 +121,8 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
         {tab === 'samples'   && <MobileSamples   shipments={shipments} clients={clients} prospects={prospects}
                                   onUpsert={onUpsertShipment} onDelete={onDeleteShipment}
                                   onItemOutcome={onSampleItemOutcome} onMarkReturned={onMarkSampleReturned} />}
+        {tab === 'shipping'  && <MobileShipments orders={orders} samples={shipments} clients={clients} prospects={prospects}
+                                  onSelectOrder={setSelectedOrder} onOrderDeliveryUpdate={onDeliveryUpdate} onSamplesChanged={onSamplesChanged} />}
         {tab === 'analytics' && <MobileAnalytics orders={orders} />}
         {tab === 'settings'  && <Settings phone onChangePassword={onChangePassword} onLogout={onLogout} />}
       </div>
@@ -138,6 +145,7 @@ export default function MobileApp({ orders, onSaveNegotiation, onOrderUpdated, c
               <button key={t.key} onClick={() => selectTab(t.key)} style={{ ...sheetItem, color: CREAM }}>
                 <span style={{ display: 'inline-flex', color: tab === t.key ? CREAM : FAINT }}><NavIcon name={t.icon} size={20}/></span>
                 <span style={{ flex: 1 }}>{t.label}</span>
+                {t.key === 'shipping' && lateShipments > 0 && <span style={{ fontSize: 13, color: ALERT, fontVariantNumeric: 'tabular-nums' }}>{lateShipments} da controllare</span>}
                 {tab === t.key && <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: CREAM }}/>}
               </button>
             ))}

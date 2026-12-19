@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import PageHeader from '../components/PageHeader.jsx'
 import StatCard from '../components/StatCard.jsx'
-import DatePicker, { toItalianDate } from '../components/DatePicker.jsx'
+import DatePicker from '../components/DatePicker.jsx'
 import { TrackingLink } from '../components/DeliveryInfo.jsx'
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import { MUTED, CREAM, FAINT, LINE, LINE_SOFT, CHIP_BORDER, RAISED, SURFACE, ROW_HOVER, ALERT, SUCCESS, BRASS, SANS, SERIF, NUMS, s, badgeStyle, statusLabel } from '../tokens.js'
 import { fmtDate, recipientLabel } from '../utils/samples.js'
 import { shipmentRows, courierAverages, isLateInTransit, daysSinceDate, workingDaysBetween, LATE_TRANSIT_DAYS } from '../lib/shipping.js'
-import { setDeliveryArrival, setSampleDelivery, syncShippingStatus } from '../lib/dataService.js'
+import { saveShipmentArrival } from '../lib/dataService.js'
 
 // Spedizioni: tutto ciò che è partito, ordini e campioni, in un posto solo.
 // «In viaggio» sono le spedizioni senza data di consegna; segnandola la
@@ -44,17 +44,12 @@ export default function Shipments({ orders, samples, clients, prospects, onOpenO
   const setArrival = async (r, iso) => {
     if (iso && iso < r.shipped) { showAlert({ title: 'Data non valida', body: [`La spedizione è partita il ${fmtDate(r.shipped)}: non può essere consegnata prima.`] }); return }
     setBusy(r.key)
+    const res = await saveShipmentArrival(r, iso)
+    if (!res) { setBusy(null); showAlert({ title: 'Data non salvata', body: ['Riprova tra poco.'] }); return }
     if (r.kind === 'ordine') {
-      const list = await setDeliveryArrival(r.order.id, r.delivery.id, iso ? toItalianDate(iso) : '')
-      if (!list) { setBusy(null); showAlert({ title: 'Data non salvata', body: ['Riprova tra poco.'] }); return }
-      const patch = await syncShippingStatus(r.order, list)
-      onOrderDeliveryUpdate?.({ id: r.order.id, deliveries: list, ...(patch || {}) })
-      if (patch?.status === 'CONSEGNATO') showAlert({ title: 'Ordine consegnato', body: [`${r.order.id} · ${r.client}: tutte le spedizioni sono arrivate.`] })
-    } else {
-      const ok = await setSampleDelivery(r.sample.id, iso)
-      if (!ok) { setBusy(null); showAlert({ title: 'Data non salvata', body: ['Riprova tra poco.'] }); return }
-      await onSamplesChanged?.()
-    }
+      onOrderDeliveryUpdate?.({ id: r.order.id, deliveries: res.deliveries, ...(res.patch || {}) })
+      if (res.patch?.status === 'CONSEGNATO') showAlert({ title: 'Ordine consegnato', body: [`${r.order.id} · ${r.client}: tutte le spedizioni sono arrivate.`] })
+    } else await onSamplesChanged?.()
     setBusy(null)
   }
 

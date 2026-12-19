@@ -14,10 +14,12 @@ import { getAllArticles } from '../utils/helpers.js'
 // "BRT" e "Bartolini".
 export const COURIERS = ['BRT', 'SDA', 'UPS', 'A mano', 'Altro']
 
-// Pagina pubblica di tracciamento con il numero già inserito.
+// Pagina pubblica di tracciamento del corriere. BRT apre la sua ricerca senza
+// il numero (non accetta il numero nel link): per questo il numero si copia
+// negli appunti al clic, pronto da incollare. SDA passa dal tracciamento Poste.
 const TRACK_URL = {
   BRT: n => `https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&Nspediz=${n}`,
-  SDA: n => `https://www.sda.it/wps/portal/Servizi_online/dettaglio-spedizione?locale=it&tracing.letteraVettura=${n}`,
+  SDA: n => `https://www.poste.it/cerca/index.html#/risultati-spedizioni/${n}`,
   UPS: n => `https://www.ups.com/track?loc=it_IT&tracknum=${n}`,
 }
 

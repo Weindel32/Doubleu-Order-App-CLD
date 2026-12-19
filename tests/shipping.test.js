@@ -64,6 +64,7 @@ test('in viaggio da più di 7 giorni: da controllare', () => {
 test('tracking: link per BRT, SDA, UPS; niente per gli altri', () => {
   assert.match(trackingUrl('UPS', '1Z 999'), /tracknum=1Z999$/)
   assert.match(trackingUrl('bartolini', '123'), /brt\.it.*123$/)
+  assert.match(trackingUrl('SDA', '283034H024263'), /poste\.it.*283034H024263$/)
   assert.equal(trackingUrl('Altro', '123'), null)
   assert.equal(normalizeCourier('Consegna a mano'), 'A mano')
 })
