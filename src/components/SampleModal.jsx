@@ -11,6 +11,7 @@ import {
 import { buildSamplePdf, samplePdfName } from '../utils/pdfSample.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { showAlert } from './ConfirmDialog.jsx'
+import { CourierSelect } from './DeliveryInfo.jsx'
 
 const inp = { ...s.input, fontSize: 14 }
 const hint = { fontSize: 12, color: FAINT, marginTop: 5, lineHeight: 1.5 }
@@ -297,8 +298,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
           <div>
             <label style={s.label}>Corriere</label>
-            <input style={inp} value={form.carrier} placeholder="es. DHL, GLS, a mano"
-              onChange={e => set('carrier', e.target.value)}/>
+            <CourierSelect style={inp} value={form.carrier} onChange={v => set('carrier', v)}/>
           </div>
           <div>
             <label style={s.label}>Tracking</label>

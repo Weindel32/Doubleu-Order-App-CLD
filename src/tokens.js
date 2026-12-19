@@ -54,7 +54,7 @@ export const WHITE      = '#ffffff'
 export const BORDER     = LINE
 
 // ─── ORDER STATUS ─────────────────────────────────────────────────
-export const ORDER_STATUSES = ['PREVENTIVO', 'CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE', 'CONSEGNATO', 'ANNULLATO']
+export const ORDER_STATUSES = ['PREVENTIVO', 'CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE', 'SPEDITO', 'CONSEGNATO', 'ANNULLATO']
 
 // ─── QUOTE LOSS REASONS ──────────────────────────────────────────
 export const LOSS_REASONS = [
@@ -75,6 +75,7 @@ export const STATUS_COLORS = {
   'CONFERMATO':        chip(BRASS),
   'IN PRODUZIONE':     chip(STEEL),
   'CONSEGNA PARZIALE': chip(ALERT),
+  'SPEDITO':           chip(CHART_BLUE),
   'CONSEGNATO':        chip(SUCCESS),
   'ANNULLATO':         chip(CANCELLED),
 }
@@ -83,6 +84,7 @@ export const STATUS_LABELS = {
   'CONFERMATO':        'Confermato',
   'IN PRODUZIONE':     'In produzione',
   'CONSEGNA PARZIALE': 'Consegna parziale',
+  'SPEDITO':           'Spedito',
   'CONSEGNATO':        'Consegnato',
   'ANNULLATO':         'Annullato',
 }

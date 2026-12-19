@@ -2,6 +2,7 @@ import { supabase } from './supabase.js'
 import { setExtraProducts } from '../data/productCatalog.js'
 import { todayISO } from '../utils/samples.js'
 import { assembleOrders, assembleShipments, fillClientContacts } from './orderModel.js'
+import { shippingStatus } from './shipping.js'
 
 // Articoli del catalogo di Kit Builder (tabella products): entrano nella
 // ricerca del codice accanto alla lista fissa. Senza tabella o in errore
@@ -304,6 +305,24 @@ export async function setDeliveryArrival(orderId, deliveryId, date) {
   const { data, error } = await supabase.rpc('set_delivery_arrival', { p_order_id: orderId, p_delivery_id: deliveryId, p_date: date || '' })
   if (error) { console.error('setDeliveryArrival:', error); return null }
   return data || []
+}
+
+// Allinea lo stato dell'ordine alle sue spedizioni (src/lib/shipping.js):
+// SPEDITO quando è partito tutto, CONSEGNATO con la data dell'ultimo arrivo
+// quando è arrivato tutto. Restituisce { status, actualDeliveryDate } se
+// l'ordine è cambiato, null altrimenti (o in caso di errore).
+export async function syncShippingStatus(order, deliveries) {
+  const patch = shippingStatus(order, deliveries)
+  if (!patch) return null
+  const ok = await quickUpdateStatus(order.id, patch.status, { actual_delivery_date: patch.actualDeliveryDate })
+  return ok ? patch : null
+}
+
+// Data di consegna di un invio campioni (ISO, '' = non ancora consegnato)
+export async function setSampleDelivery(shipmentId, isoDate) {
+  const { error } = await supabase.from('sample_shipments').update({ delivery_date: isoDate || null }).eq('id', shipmentId)
+  if (error) { console.error('setSampleDelivery:', error); return false }
+  return true
 }
 
 export async function markQuoteStandby(orderId, reason) {

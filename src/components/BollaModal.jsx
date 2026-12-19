@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { CREAM, GOLD, INK, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT, OVERLAY, RAISED, LINE, LINE_STRONG, SURFACE_2, SANS } from '../tokens.js'
-import { getAllArticles, artPieceCount, statusAfterShipping } from '../utils/helpers.js'
+import { getAllArticles, artPieceCount } from '../utils/helpers.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
-import { recordDelivery, removeDelivery, quickUpdateStatus, setDeliveryInfo } from '../lib/dataService.js'
+import { recordDelivery, removeDelivery, setDeliveryInfo, syncShippingStatus } from '../lib/dataService.js'
 import DeliveryInfo, { DeliveryFields, hasInfo } from './DeliveryInfo.jsx'
 import { showAlert, askConfirm } from './ConfirmDialog.jsx'
 import DatePicker, { toItalianDate } from './DatePicker.jsx'
@@ -11,9 +11,9 @@ import { todayISO } from '../utils/samples.js'
 
 // Registra spedizione. Salva sull'ordine la spedizione (data + articoli, via
 // record_delivery), segna spediti quegli articoli e, se richiesto, scarica la
-// sua bolla. Lo stato segue da solo: Confermato / In produzione diventa
-// Consegna parziale; quando non resta nulla da spedire l'ordine è chiuso e
-// diventa Consegnato (consegna reale = giorno della spedizione).
+// sua bolla. Lo stato segue da solo (src/lib/shipping.js): Consegna parziale
+// finché resta qualcosa da spedire, Spedito quando è partito tutto,
+// Consegnato quando ogni spedizione ha la sua data di consegna.
 // La volta dopo si propongono solo gli articoli rimasti; ogni spedizione fatta
 // si può riscaricare identica o annullare se registrata per errore.
 //
@@ -107,11 +107,10 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
     update(next)
     if (withPdf) buildDeliveryPdf(next, picked, date, info).then(b => shareOrDownload(b, deliveryPdfName(next))).catch(pdfError)
 
-    // Spedito tutto: ordine chiuso, CONSEGNATO senza chiedere; spedito in parte: consegna parziale
-    const change = statusAfterShipping(next, { date })
-    if (change && await quickUpdateStatus(next.id, change.status, { actual_delivery_date: change.actualDeliveryDate })) {
-      next = { ...next, ...change }; update(next)
-    }
+    // Lo stato segue le spedizioni: Consegna parziale finché resta qualcosa da
+    // spedire, Spedito quando è partito tutto (Consegnato solo all'arrivo)
+    const patch = await syncShippingStatus(next, list)
+    if (patch) { next = { ...next, ...patch }; update(next) }
     setBusy(false)
     onClose()
   }
@@ -138,12 +137,9 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
     const still = new Set(list.flatMap(x => x.articles || []))
     const freed = (d.articles || []).filter(id => !still.has(id))
     let next = { ...withDelivered(order, freed, false), deliveries: list }
+    const patch = await syncShippingStatus(next, list)
+    if (patch) next = { ...next, ...patch }
     update(next)
-    // Tornato da spedire qualcosa: un ordine chiuso si riapre
-    const change = statusAfterShipping(next, { removed: true })
-    if (change && await quickUpdateStatus(next.id, change.status, { actual_delivery_date: change.actualDeliveryDate })) {
-      next = { ...next, ...change }; update(next)
-    }
     // Gli articoli tornati da spedire rientrano nella selezione
     setSelected(prev => new Set([...prev, ...allArticles.map((a, i) => freed.includes(a.id) ? i : null).filter(i => i !== null)]))
   }
@@ -245,7 +241,7 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
               <div key={d.id} style={{ display:'flex', alignItems:'flex-start', gap:10, padding:'8px 0', borderBottom:`1px solid ${LINE}` }}>
                 <div style={{ flex:1, fontSize:12, color:CREAM }}>
                   {d.date} <span style={{ color:MUTED }}>· {(d.articles || []).length} articol{(d.articles || []).length === 1 ? 'o' : 'i'} · {piecesOf(d)} pz</span>
-                  <div style={{ fontSize:11, color: d.arrived ? GREEN : MUTED, marginTop:2 }}>{d.arrived ? `✓ Arrivata il ${short(d.arrived)}` : 'In viaggio'}</div>
+                  <div style={{ fontSize:11, color: d.arrived ? GREEN : MUTED, marginTop:2 }}>{d.arrived ? `✓ Consegnata il ${short(d.arrived)}` : 'Spedita · in viaggio'}</div>
                   <div style={{ marginTop:4 }}><DeliveryInfo orderId={order.id} delivery={d} disabled={busy} onSaved={list => update({ ...order, deliveries: list })} /></div>
                 </div>
                 <button onClick={() => redownload(d)} disabled={busy} style={{ padding:'4px 10px', fontSize:11, background:'transparent', border:`1px solid ${LINE_STRONG}`, color:MUTED, borderRadius:4, cursor:'pointer' }}>↓ Bolla</button>

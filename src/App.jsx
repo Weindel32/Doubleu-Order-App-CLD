@@ -11,6 +11,7 @@ import Quotes    from './pages/Quotes.jsx'
 import Clients    from './pages/Clients.jsx'
 import Prospects  from './pages/Prospects.jsx'
 import Samples    from './pages/Samples.jsx'
+import Shipments  from './pages/Shipments.jsx'
 import NavIcon    from './components/NavIcon.jsx'
 import { reloadApp, RefreshIcon } from './components/ReloadApp.jsx'
 import GlobalSearch from './components/GlobalSearch.jsx'
@@ -23,6 +24,7 @@ import { fetchOrders, deleteOrder, fetchClients, upsertClient, resolveClientId, 
 import { needsAlert, isConfirmed, applyDeliveryUpdate } from './utils/helpers.js'
 import { buildReorderSeed } from './utils/reorder.js'
 import { needsFollowUp, returnOverdue, recipientLabel } from './utils/samples.js'
+import { shipmentRows, isLateInTransit } from './lib/shipping.js'
 import { syncFollowUpToTodoist } from './lib/todoist.js'
 import { supabase, openedFromRecoveryLink } from './lib/supabase.js'
 import { openPasswordDialog } from './components/PasswordDialog.jsx'
@@ -150,6 +152,8 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
   ).length
   const quoteCount   = orders.filter(o => o.status === 'PREVENTIVO' && !o.lost && !o.standby).length
   const sampleCount  = shipments.filter(sh => needsFollowUp(sh) || returnOverdue(sh)).length
+  // Spedizioni in viaggio da troppi giorni: da controllare
+  const lateCount    = shipmentRows(orders, shipments).filter(r => isLateInTransit(r)).length
 
   const groups = [
     { label: 'Operativo', items: [
@@ -157,6 +161,7 @@ function Sidebar({ view, setView, orders, shipments, onLogout, onChangePassword 
       { key: 'quotes',     label: 'Preventivi',   icon: 'quotes',    badge: quoteCount > 0 ? quoteCount : null },
       { key: 'orders',     label: 'Ordini',       icon: 'orders',    badge: pendingCount > 0 ? pendingCount : null },
       { key: 'samples',    label: 'Campionature', icon: 'samples',   badge: sampleCount > 0 ? sampleCount : null },
+      { key: 'shipping',   label: 'Spedizioni',   icon: 'shipping',  badge: lateCount > 0 ? lateCount : null },
     ] },
     { label: 'Relazioni', items: [
       { key: 'clients',    label: 'Clienti',      icon: 'clients' },
@@ -632,6 +637,7 @@ export default function App() {
         {view === 'orders'     && <Orders    orders={orders} setView={navigate} setEditOrder={goToOrder} onReorder={handleReorder} onDelete={handleDelete} onOrdersChange={handleOrdersChange} initialFilter={ordersFilter}/>}
         {view === 'clients'    && <Clients   orders={orders} clients={clients} prospects={prospects} setView={navigate} setEditOrder={goToOrder} onOpenOrder={openOrderOrQuote} onNewOrderFromClient={handleNewOrderFromClient} onNewQuoteFromClient={handleNewQuoteFromClient} onUpsertClient={handleUpsertClient} onUpdateClient={handleUpdateClient} onCreateClient={handleCreateClient} onLinkOrder={handleLinkOrder} shipments={shipments} onNewSample={handleNewSample} selectedId={selectedClientId} setSelectedId={setSelectedClientId}/>}
         {view === 'prospects'  && <Prospects prospects={prospects} orders={orders} onOpenOrder={openOrderOrQuote} onUpsert={handleUpsertProspect} onAddActivity={handleAddActivity} onSaveActivity={handleSaveActivity} onDeleteActivity={handleDeleteActivity} onDelete={handleDeleteProspect} onSetHibernated={handleSetHibernated} onNewQuote={handleNewQuoteFromProspect} shipments={shipments} onNewSample={handleNewSample} selectedId={selectedProspectId} setSelectedId={setSelectedProspectId}/>}
+        {view === 'shipping'   && <Shipments orders={orders} samples={shipments} clients={clients} prospects={prospects} onOpenOrder={goToOrder} onOrderDeliveryUpdate={handleDeliveryUpdate} onSamplesChanged={async () => setShipments(await fetchSampleShipments())} onOpenSamples={() => navigate('samples')}/>}
         {view === 'samples'    && <Samples   shipments={shipments} clients={clients} prospects={prospects} orders={orders} onUpsert={handleUpsertShipment} onDelete={handleDeleteShipment} onMarkReturned={handleMarkSampleReturned} initialDraft={sampleDraft} onDraftConsumed={() => setSampleDraft(null)}/>}
         {view === 'analytics'  && <Analytics orders={orders} shipments={shipments} prospects={prospects}/>}
         {view === 'settings'   && <Settings onChangePassword={handleChangePassword} onLogout={handleLogout}/>}

@@ -15,7 +15,8 @@ import { buildRecapPdf, recapPdfName } from '../utils/pdfRecap.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { exportSizesCSV }        from '../utils/exportCSV.js'
-import { createOrder, updateOrder, generateOrderId, saveProductionPlan, setDeliveryArrival } from '../lib/dataService.js'
+import { createOrder, updateOrder, generateOrderId, saveProductionPlan, setDeliveryArrival, syncShippingStatus } from '../lib/dataService.js'
+import { workingDaysBetween } from '../lib/shipping.js'
 import { pendingFormWarning, syncFormLabels, fetchOrderFormFor } from '../lib/orderForms.js'
 import { productionPlan, shortDay, DEFAULT_PRODUCTION_DAYS } from '../lib/production.js'
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
@@ -211,7 +212,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   const deliveredCount   = deliveryArtList.filter(({art})=>art.delivered).length
   const deliveredPieces  = deliveryArtList.filter(({art})=>art.delivered).reduce((s,{art})=>s+artPieceCount(art),0)
   const pendingPieces    = deliveryArtList.filter(({art})=>!art.delivered).reduce((s,{art})=>s+artPieceCount(art),0)
-  const showDelivery     = status==='CONSEGNA PARZIALE'||status==='CONSEGNATO'
+  const showDelivery     = ['CONSEGNA PARZIALE','SPEDITO','CONSEGNATO'].includes(status)
   // Data della bolla con cui e' partito ciascun articolo (registro spedizioni)
   const shippedOn        = Object.fromEntries(deliveries.flatMap(d => (d.articles||[]).map(id => [id, d.date])))
 
@@ -271,14 +272,23 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   const updateArt  =(ki,ai,f,v)=> setKits(kits.map((k,i)=>i!==ki?k:{...k,articles:k.articles.map((a,j)=>j!==ai?a:{...a,[f]:v})}))
   const updateSz        =(ki,ai,type,sz,v)=> setKits(kits.map((k,i)=>i!==ki?k:{...k,articles:k.articles.map((a,j)=>j!==ai?a:{...a,sizes:{...a.sizes,[type]:{...a.sizes[type],[sz]:parseInt(v)||0}}})}))
   const updateUni       =(ki,ai,v)=> setKits(kits.map((k,i)=>i!==ki?k:{...k,articles:k.articles.map((a,j)=>j!==ai?a:{...a,sizes:{...a.sizes,uni:parseInt(v)||0}})}))
-  // Arrivo al cliente di una spedizione registrata: si salva subito, a parte dall'ordine
+  // Consegna al cliente di una spedizione registrata: si salva subito, a parte
+  // dall'ordine. Con l'ultima consegna l'ordine diventa Consegnato (data reale =
+  // l'ultimo arrivo); togliendola torna Spedito.
   const saveArrival = async (d, iso) => {
     const date = iso ? toItalianDate(iso) : ''
     if (iso && iso < (fromItalianDate(d.date)||'')) { showAlert({ title:'Data non valida', body:[`La spedizione è partita il ${d.date}: non può essere arrivata prima.`] }); return }
     const list = await setDeliveryArrival(editOrder.id, d.id, date)
     if (!list) { showAlert({ title:'Data non salvata', body:['Riprova tra poco.'] }); return }
     setDeliveries(list)
-    onDeliveryUpdate?.({ id: editOrder.id, deliveries: list })
+    let next = { id: editOrder.id, deliveries: list }
+    const patch = await syncShippingStatus({ ...orderObj(), kits, status }, list)
+    if (patch) {
+      setStatus(patch.status)
+      setActualDelivery(fromItalianDate(patch.actualDeliveryDate) || '')
+      next = { ...next, ...patch }
+    }
+    onDeliveryUpdate?.(next)
   }
   const toggleDelivered = async (ki, ai) => {
     const newKits = kits.map((k,i)=>i!==ki?k:{...k,articles:k.articles.map((a,j)=>j!==ai?a:{...a,delivered:!a.delivered})})
@@ -286,9 +296,10 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
     if (status === 'CONSEGNA PARZIALE' && editOrder?.id) {
       const allDelivered = newKits.flatMap(k => k.articles).every(a => a.delivered)
       if (allDelivered) {
-        setStatus('CONSEGNATO')
+        // Tutto partito: Spedito. Consegnato arriva con la data di consegna.
+        setStatus('SPEDITO')
         setSaving(true)
-        const order = { ...orderObj(), kits: newKits, status: 'CONSEGNATO', pieces: totalPieces }
+        const order = { ...orderObj(), kits: newKits, status: 'SPEDITO', pieces: totalPieces }
         const ok = await updateOrder(order)
         if (!ok) setSaveError('Errore aggiornamento automatico stato. Salva manualmente.')
         setSaving(false)
@@ -324,9 +335,9 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
     // Le date reali si precompilano a oggi solo se ancora vuote: l'ordine
     // viene spesso aggiornato a posteriori e la data gia' inserita a mano
     // non deve essere sovrascritta.
-    if (newStatus === 'CONSEGNATO' || newStatus === 'CONSEGNA PARZIALE') {
+    if (newStatus === 'CONSEGNATO' || newStatus === 'CONSEGNA PARZIALE' || newStatus === 'SPEDITO') {
       const today = new Date().toISOString().split('T')[0]
-      if (!actualDeliveryDate) setActualDelivery(today)
+      if (newStatus === 'CONSEGNATO' && !actualDeliveryDate) setActualDelivery(today)
       if (!shippedDate)        setShippedDate(today)
     } else if (newStatus === 'ANNULLATO' && !cancelDate) {
       setCancelDate(new Date().toLocaleDateString('it-IT'))
@@ -400,7 +411,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   const downloadProdPdf    = () => buildProductionPdf(currentOrder).then(b=>shareOrDownload(b, productionPdfName(currentOrder))).catch(pdfFail('Scheda produzione'))
   const downloadRecapPdf   = () => buildRecapPdf(currentOrder, sizesSubmittedAt).then(b=>shareOrDownload(b, recapPdfName(currentOrder))).catch(pdfFail('Riepilogo taglie'))
   // Registrare una spedizione: ordine confermato (anche già consegnato, per un rinvio)
-  const canShip            = ['CONFERMATO','IN PRODUZIONE','CONSEGNA PARZIALE','CONSEGNATO'].includes(status)
+  const canShip            = ['CONFERMATO','IN PRODUZIONE','CONSEGNA PARZIALE','SPEDITO','CONSEGNATO'].includes(status)
   const downloadBolla      = () => buildDeliveryPdf(currentOrder).then(b=>shareOrDownload(b, deliveryPdfName(currentOrder))).catch(pdfFail('Bolla'))
   const leave = async () => (await confirmDiscardIfDirty()) && setView('orders')
 
@@ -953,8 +964,8 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
               ))}
             </div>
             <div style={{display:'flex',gap:28,paddingTop:14,fontSize:13,color:MUTED,fontVariantNumeric:NUMS,flexWrap:'wrap'}}>
-              <span>Articoli consegnati <span style={{color:SUCCESS}}>{deliveredCount}/{deliveryArtList.length}</span></span>
-              <span>Pz consegnate <span style={{color:SUCCESS}}>{deliveredPieces}</span></span>
+              <span>Articoli spediti <span style={{color:SUCCESS}}>{deliveredCount}/{deliveryArtList.length}</span></span>
+              <span>Pz spediti <span style={{color:SUCCESS}}>{deliveredPieces}</span></span>
               <span>Pz rimanenti <span style={{color:pendingPieces>0?CREAM:MUTED}}>{pendingPieces}</span></span>
             </div>
           </>)}
@@ -966,11 +977,11 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                 return (
                   <div key={d.id} style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',padding:'10px 0',borderBottom:`1px solid ${LINE_SOFT}`}}>
                     <div style={{flex:1,minWidth:180,fontSize:14,color:CREAM}}>
-                      Spedita il {d.date} <span style={{fontSize:12.5,color:FAINT}}>· {arts.length} articol{arts.length===1?'o':'i'} · {arts.reduce((s,a)=>s+artPieceCount(a),0)} pz</span>
+                      Spedita il {d.date}{d.arrived ? <span style={{color:SUCCESS}}> · consegnata il {d.arrived}{(()=>{ const n = workingDaysBetween(d.date, d.arrived); return n===null?'':` · ${n} gg lav.` })()}</span> : null} <span style={{fontSize:12.5,color:FAINT}}>· {arts.length} articol{arts.length===1?'o':'i'} · {arts.reduce((s,a)=>s+artPieceCount(a),0)} pz</span>
                       <div style={{marginTop:4}}><DeliveryInfo orderId={editOrder.id} delivery={d} onSaved={list=>{ setDeliveries(list); onDeliveryUpdate?.({ id: editOrder.id, deliveries: list }) }}/></div>
                     </div>
                     <div style={{width:200}}>
-                      <DatePicker value={fromItalianDate(d.arrived)||''} placeholder="In viaggio · segna arrivo"
+                      <DatePicker value={fromItalianDate(d.arrived)||''} placeholder="In viaggio · data consegna"
                         onChange={v=>saveArrival(d, v)}
                         triggerStyle={{padding:'5px 10px',fontSize:12,...(d.arrived?{borderColor:SUCCESS,color:SUCCESS}:{})}}/>
                     </div>
@@ -1000,7 +1011,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
             </div>
             <div style={{fontSize:13,color:MUTED,marginTop:6,lineHeight:1.5}}>
               {[
-                status==='CONSEGNA PARZIALE' ? `Consegnati ${deliveredCount} articoli su ${deliveryArtList.length}.` : null,
+                status==='CONSEGNA PARZIALE' ? `Spediti ${deliveredCount} articoli su ${deliveryArtList.length}.` : null,
                 shippedDate && !delivered ? `Spedito il ${dateLabel(shippedDate)}.` : null,
                 plan.ready && !delivered ? `Pronto in produzione ${shortDay(plan.ready)}.` : null,
                 `Alert ${alertDays} giorni prima.`,
@@ -1020,6 +1031,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
       setKits(prev => applyDeliveryUpdate({ id: next.id, kits: prev }, next).kits)
       setDeliveries(next.deliveries || [])
       setStatus(next.status)
+      if (next.actualDeliveryDate !== undefined) setActualDelivery(fromItalianDate(next.actualDeliveryDate) || '')
       if (!shippedDate && next.shippedDate) setShippedDate(fromItalianDate(next.shippedDate))
       onDeliveryUpdate?.(next)
     }} />}

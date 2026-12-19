@@ -16,6 +16,7 @@ import { buildRecapPdf, recapPdfName } from '../utils/pdfRecap.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { KitMarginSection } from '../components/KitMargin.jsx'
+import { isShippedOut } from '../lib/shipping.js'
 
 // Ricezione taglie e pronto stimato (giorni lavorativi dall'invio del modulo, o dall'inizio a mano).
 function ProductionRows({ order }) {
@@ -85,11 +86,11 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
   const shipping = orderShipping(order)
   const discount = orderDiscount(order)
   const iva = orderIVA(order)
-  const isOverdue = days !== null && days < 0 && order.status !== 'CONSEGNATO'
-  const isUrgent = days !== null && days >= 0 && days <= (order.alertDays || 7) && order.status !== 'CONSEGNATO'
+  const isOverdue = days !== null && days < 0 && !isShippedOut(order.status)
+  const isUrgent = days !== null && days >= 0 && days <= (order.alertDays || 7) && !isShippedOut(order.status)
   const who = [order.clientContact, order.clientCity].filter(Boolean).join(' · ')
   const [shipOpen, setShipOpen] = useState(false)
-  const canShip = ['CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE', 'CONSEGNATO'].includes(order.status)
+  const canShip = ['CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE', 'SPEDITO', 'CONSEGNATO'].includes(order.status)
   const deliveries = [...(order.deliveries || [])].reverse()
 
   return (
@@ -175,7 +176,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                   <div style={{ flex: 1, minWidth: 0, fontSize: 15, color: CREAM, lineHeight: 1.4 }}>
                     Spedita il {d.date} <span style={{ color: FAINT, fontSize: 13 }}>· {pz} pz</span>
                     <div style={{ fontSize: 13, color: MUTED }}>
-                      {hasInfo(d) ? infoLine(d) : 'Corriere e tracking da inserire'}{d.arrived ? <span style={{ color: GREEN_TEXT }}> · arrivata</span> : null}
+                      {hasInfo(d) ? infoLine(d) : 'Corriere e tracking da inserire'}{d.arrived ? <span style={{ color: GREEN_TEXT }}> · consegnata il {d.arrived.slice(0, 5)}</span> : null}
                     </div>
                   </div>
                   {/* Bolla di questa spedizione: su iPhone apre Condividi (WhatsApp, Mail, File) */}

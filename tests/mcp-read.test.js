@@ -110,7 +110,8 @@ test('cerca_ordini: filtri cliente, stato, tipo; errori chiari', async () => {
   assert.match(out(await tools.cerca_ordini({ stato: 'in produzione' })), /^1 ordine:\n- DU-2026-1001/)
   assert.match(out(await tools.cerca_ordini({ tipo: 'preventivi' })), /^2 preventivi:/)
   assert.match(out(await tools.cerca_ordini({ cliente: 'milano' })), /Nessun ordine/)
-  await assert.rejects(tools.cerca_ordini({ stato: 'spedito' }), UserError)
+  assert.match(out(await tools.cerca_ordini({ stato: 'spedito' })), /Nessun ordine/)
+  await assert.rejects(tools.cerca_ordini({ stato: 'evaso' }), UserError)
 })
 
 test('leggi_ordine: per numero corto, taglie, rate scadute, taglie mancanti', async () => {

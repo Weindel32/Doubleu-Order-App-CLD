@@ -11,6 +11,7 @@ import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { buildRecapPdf, recapPdfName } from '../utils/pdfRecap.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import BollaModal                from '../components/BollaModal.jsx'
+import { isShippedOut }          from '../lib/shipping.js'
 import { IssueModal } from '../components/ClientIssues.jsx'
 import OrderFormModal            from '../components/OrderFormModal.jsx'
 import { fetchOrderForms, pendingFormWarning, formStage } from '../lib/orderForms.js'
@@ -35,7 +36,7 @@ const todayISO = () => {
 // Stati che richiedono le date reali (spedizione + consegna). Le date NON
 // vengono piu' scritte in automatico con "oggi": l'aggiornamento avviene
 // spesso a posteriori, quindi si chiedono sempre con oggi come default.
-const DATE_STATUSES = ['CONSEGNATO', 'CONSEGNA PARZIALE']
+const DATE_STATUSES = ['CONSEGNATO', 'CONSEGNA PARZIALE', 'SPEDITO']
 
 function StatusSelector({ order, onStatusChange }) {
   const [open, setOpen] = useState(false)
@@ -77,10 +78,10 @@ function StatusSelector({ order, onStatusChange }) {
 
   const confirmDates = () => {
     if (!pending) return
-    applyStatus(pending.status, pending.cancelFields, {
-      shipped_date: toItalianDate(shipISO) || null,
-      actual_delivery_date: toItalianDate(delivISO) || null,
-    })
+    // Spedito: la merce è partita ma non è ancora arrivata, niente data di consegna
+    applyStatus(pending.status, pending.cancelFields, pending.status === 'SPEDITO'
+      ? { shipped_date: toItalianDate(shipISO) || null }
+      : { shipped_date: toItalianDate(shipISO) || null, actual_delivery_date: toItalianDate(delivISO) || null })
   }
 
   const shipAfterDelivery = shipISO && delivISO && shipISO > delivISO
@@ -118,10 +119,10 @@ function StatusSelector({ order, onStatusChange }) {
           <div style={{ marginBottom:12 }}>
             <DatePicker label="Data spedizione" value={shipISO} onChange={setShipISO}/>
           </div>
-          <div style={{ marginBottom:12 }}>
+          {pending.status !== 'SPEDITO' && <div style={{ marginBottom:12 }}>
             <DatePicker label="Data consegna" value={delivISO} onChange={setDelivISO}/>
-          </div>
-          {shipAfterDelivery && (
+          </div>}
+          {shipAfterDelivery && pending.status !== 'SPEDITO' && (
             <div style={{ fontSize:11, color:CLAY_TEXT, lineHeight:1.5, marginBottom:10 }}>
               La spedizione e' successiva alla consegna. Controlla le date.
             </div>
@@ -256,11 +257,11 @@ function FormButton({ form, onClick }) {
 // Filtri a segmento (DESIGN §5). I valori restano quelli usati dalla
 // Dashboard ('In Produzione', 'Da Incassare'): cambia solo l'etichetta.
 // Attivi = ordini ancora da consegnare: confermati, in produzione e
-// consegnati in parte (come in mobile).
-const ACTIVE_STATUSES = ['CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE']
+// consegnati in parte, spediti ma non ancora arrivati (come in mobile).
+const ACTIVE_STATUSES = ['CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE', 'SPEDITO']
 // Stati da cui si può registrare una spedizione (anche Consegnato, per un rinvio)
-const SHIPPABLE = ['CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE', 'CONSEGNATO']
-const ORDER_FILTERS = [['Attivi','Attivi'],['Confermato','Confermati'],['In Produzione','In produzione'],['Consegna Parziale','Consegna parziale'],['Consegnato','Consegnati'],['Da Incassare','Da incassare'],['Annullato','Annullati'],['Tutti','Tutti']]
+const SHIPPABLE = ['CONFERMATO', 'IN PRODUZIONE', 'CONSEGNA PARZIALE', 'SPEDITO', 'CONSEGNATO']
+const ORDER_FILTERS = [['Attivi','Attivi'],['Confermato','Confermati'],['In Produzione','In produzione'],['Consegna Parziale','Consegna parziale'],['Spedito','Spediti'],['Consegnato','Consegnati'],['Da Incassare','Da incassare'],['Annullato','Annullati'],['Tutti','Tutti']]
 function matchesFilter(o, filter) {
   if (filter === 'Tutti') return true
   if (filter === 'Attivi') return ACTIVE_STATUSES.includes(o.status)
@@ -401,7 +402,7 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
               const {total:tot} = paymentSummary(o)
               const days  = daysUntilDelivery(o)
               const alert = needsAlert(o)
-              const late  = alert||(days!==null&&days<=7&&o.status!=='CONSEGNATO')
+              const late  = alert||(days!==null&&days<=7&&!isShippedOut(o.status))
               const invoices = orderInvoices(o)
               return (
                 <tr key={o.id} onClick={()=>{setEditOrder(o);setView('new')}} style={{borderTop:`1px solid ${LINE_SOFT}`,background:'transparent',cursor:'pointer'}}
@@ -433,10 +434,10 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
                       if (o.actualDeliveryDate) return <div style={{...meta,color:SUCCESS}}>✓ Consegnato {o.actualDeliveryDate}</div>
                       if (o.shippedDate) return <div style={{...meta,color:FAINT}}>Sped. {o.shippedDate}</div>
                       const parts = []
-                      if (Number.isFinite(days)&&o.status!=='CONSEGNATO'&&o.status!=='ANNULLATO') parts.push(deliveryLabel(days))
+                      if (Number.isFinite(days)&&!isShippedOut(o.status)&&o.status!=='ANNULLATO') parts.push(deliveryLabel(days))
                       // Pronto stimato dalla ricezione delle taglie (+ giorni lavorativi), finché l'ordine è in lavorazione.
                       // Uguale alla consegna prevista non aggiunge nulla: si mostra solo quando ne differisce.
-                      const plan = (o.status!=='CONSEGNATO'&&o.status!=='ANNULLATO') ? productionPlan(o, formsByOrder[o.id]?.submitted_at) : {}
+                      const plan = (!isShippedOut(o.status)&&o.status!=='ANNULLATO') ? productionPlan(o, formsByOrder[o.id]?.submitted_at) : {}
                       const ready = plan.ready && plan.delay !== 0
                       if (!parts.length && !ready) return null
                       return <div style={{...meta,color:FAINT}} title={ready?(plan.receipt?`Taglie ricevute ${shortDay(plan.receipt)}`:'Inizio a mano'):undefined}>

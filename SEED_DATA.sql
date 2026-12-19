@@ -416,7 +416,7 @@ CREATE OR REPLACE FUNCTION order_form_is_locked(f order_forms)
 RETURNS boolean LANGUAGE sql STABLE SET search_path = public AS $$
   SELECT f.locked OR EXISTS (
     SELECT 1 FROM orders o WHERE o.id = f.order_id
-      AND o.status IN ('IN PRODUZIONE','CONSEGNA PARZIALE','CONSEGNATO','ANNULLATO'))
+      AND o.status IN ('IN PRODUZIONE','CONSEGNA PARZIALE','SPEDITO','CONSEGNATO','ANNULLATO'))
 $$;
 REVOKE ALL ON FUNCTION order_form_is_locked(order_forms) FROM public, anon, authenticated;
 

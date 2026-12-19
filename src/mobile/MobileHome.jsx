@@ -70,6 +70,7 @@ export default function MobileHome({ orders, allOrders = orders, forms = {}, shi
     'CONFERMATO':        orders.filter(o => o.status === 'CONFERMATO').length,
     'IN PRODUZIONE':     orders.filter(o => o.status === 'IN PRODUZIONE').length,
     'CONSEGNA PARZIALE': orders.filter(o => o.status === 'CONSEGNA PARZIALE').length,
+    'SPEDITO':           orders.filter(o => o.status === 'SPEDITO').length,
     'CONSEGNATO':        orders.filter(o => o.status === 'CONSEGNATO').length,
   }
 

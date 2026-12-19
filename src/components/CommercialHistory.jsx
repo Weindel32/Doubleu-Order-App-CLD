@@ -11,6 +11,7 @@ const STATUS_STYLE = {
   CONFERMATO:          { label: 'Confermato',        color: MUTED,      bg: RAISED, border: LINE_STRONG },
   'IN PRODUZIONE':     { label: 'In produzione',     color: MUTED,      bg: RAISED, border: LINE_STRONG },
   'CONSEGNA PARZIALE': { label: 'Consegna parziale', color: GREEN_TEXT,     bg: SUCCESS_SOFT, border: SUCCESS_LINE },
+  SPEDITO:             { label: 'Spedito',           color: MUTED,      bg: RAISED, border: LINE_STRONG },
   CONSEGNATO:          { label: 'Consegnato',        color: GREEN_TEXT,     bg: SUCCESS_SOFT, border: SUCCESS_LINE },
   ANNULLATO:           { label: 'Annullato',         color: MUTED,     bg: RAISED, border: LINE_STRONG },
 }

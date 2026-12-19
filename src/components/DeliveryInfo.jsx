@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CREAM, MUTED, FAINT, LINE_STRONG, BRASS, INK, SANS } from '../tokens.js'
 import { setDeliveryInfo } from '../lib/dataService.js'
+import { COURIERS, normalizeCourier, trackingUrl } from '../lib/shipping.js'
 import { showAlert } from './ConfirmDialog.jsx'
 
 // Corriere, tracking e colli di una spedizione registrata. Si leggono in una riga
@@ -9,7 +10,28 @@ import { showAlert } from './ConfirmDialog.jsx'
 //   <DeliveryInfo orderId={…} delivery={d} onSaved={nuovoRegistro => …} />
 //   <DeliveryFields value={{courier,tracking,packages}} onChange={…} />   (solo i campi)
 
-export const COURIERS = ['BRT', 'GLS', 'SDA', 'Poste Italiane', 'DHL', 'UPS', 'FedEx / TNT', 'Nexive', 'Consegna a mano']
+// Corriere da una scelta fissa (src/lib/shipping.js), per le medie dei tempi di
+// consegna. Un nome scritto a mano prima resta tra le opzioni finché non si cambia.
+export function CourierSelect({ value, onChange, style }) {
+  const v = normalizeCourier(value)
+  const options = v && !COURIERS.includes(v) ? [...COURIERS, v] : COURIERS
+  return (
+    <select style={style} value={v} onChange={e => onChange(e.target.value)}>
+      <option value="">—</option>
+      {options.map(c => <option key={c} value={c}>{c}</option>)}
+    </select>
+  )
+}
+
+// Numero di tracking che apre la pagina del corriere (BRT, SDA, UPS); per gli
+// altri resta testo selezionabile, da copiare.
+export function TrackingLink({ courier, tracking, style }) {
+  if (!tracking) return null
+  const url = trackingUrl(courier, tracking)
+  return url
+    ? <a href={url} target="_blank" rel="noopener noreferrer" title="Apri il tracciamento del corriere" style={{ color: BRASS, textDecoration: 'none', ...style }}>{tracking} ↗</a>
+    : <span style={{ color: CREAM, userSelect: 'all', ...style }}>{tracking}</span>
+}
 
 const inp = { width: '100%', boxSizing: 'border-box', padding: '7px 9px', fontSize: 12.5, fontFamily: SANS, color: CREAM, background: 'transparent', border: `1px solid ${LINE_STRONG}`, borderRadius: 6 }
 const lab = { fontSize: 10.5, letterSpacing: 1, color: FAINT, marginBottom: 3 }
@@ -20,8 +42,7 @@ export function DeliveryFields({ value, onChange }) {
     <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.6fr 0.7fr', gap: 8 }}>
       <div>
         <div style={lab}>CORRIERE</div>
-        <input style={inp} list="doubleu-couriers" value={value.courier || ''} onChange={set('courier')} placeholder="Es. BRT" />
-        <datalist id="doubleu-couriers">{COURIERS.map(c => <option key={c} value={c} />)}</datalist>
+        <CourierSelect style={{ ...inp, background: INK }} value={value.courier} onChange={c => onChange({ ...value, courier: c })} />
       </div>
       <div>
         <div style={lab}>TRACKING</div>
@@ -60,7 +81,10 @@ export default function DeliveryInfo({ orderId, delivery, onSaved, disabled }) {
     const missing = [!delivery.courier && 'corriere', !delivery.tracking && 'tracking', !delivery.packages && 'colli'].filter(Boolean)
     return (
       <div style={{ fontSize: 12, color: MUTED, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
-        {hasInfo(delivery) && <span style={{ color: CREAM, userSelect: 'all' }}>{infoLine(delivery)}</span>}
+        {hasInfo(delivery) && <span style={{ color: CREAM }}>
+          {[normalizeCourier(delivery.courier), delivery.packages ? `${delivery.packages} coll${delivery.packages == 1 ? 'o' : 'i'}` : null].filter(Boolean).join(' · ')}
+          {delivery.tracking ? <>{delivery.courier || delivery.packages ? ' · ' : ''}<TrackingLink courier={delivery.courier} tracking={delivery.tracking} /></> : null}
+        </span>}
         {!disabled && (
           <button onClick={open} style={{ ...link, color: missing.length ? BRASS : MUTED }}>
             {missing.length ? `+ ${missing.join(', ')}` : 'modifica'}

@@ -12,7 +12,7 @@ export const APP_URLS = {
 }
 
 // Ordini dell'Order App chiusi: le loro schede non sono piu' in corso.
-const CLOSED_ORDER = ['CONSEGNATO', 'ANNULLATO']
+const CLOSED_ORDER = ['SPEDITO', 'CONSEGNATO', 'ANNULLATO']
 // Un'analisi d'ordine del Kit Builder e' una fotografia, e un design gia'
 // approvato e' fatto: contano come in corso solo finche' sono recenti.
 export const RECENT_DAYS = 45

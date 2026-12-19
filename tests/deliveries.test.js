@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { applyDeliveryUpdate, statusAfterShipping } from '../src/utils/helpers.js'
+import { applyDeliveryUpdate } from '../src/utils/helpers.js'
 import { assembleOrders } from '../src/lib/orderModel.js'
 
 const order = {
@@ -42,24 +42,4 @@ test('spedizione: aggiornare solo il registro (data di arrivo) non tocca articol
   assert.equal(out.status, 'CONSEGNA PARZIALE')
   assert.equal(out.kits[0].articles[0].delivered, true)
   assert.equal(out.deliveries[0].arrived, '30/11/2026')
-})
-
-const withArts = (status, flags, extra = {}) => ({ id: 'DU-1', status, ...extra, kits: [{ articles: flags.map((d, i) => ({ id: `a${i}`, delivered: d })) }] })
-
-test('stato: spedito tutto = CONSEGNATO subito, consegna reale il giorno della spedizione', () => {
-  assert.deepEqual(statusAfterShipping(withArts('IN PRODUZIONE', [true, true]), { date: '18/12/2026' }), { status: 'CONSEGNATO', actualDeliveryDate: '18/12/2026' })
-  assert.deepEqual(statusAfterShipping(withArts('CONSEGNA PARZIALE', [true, true]), { date: '18/12/2026' }), { status: 'CONSEGNATO', actualDeliveryDate: '18/12/2026' })
-  assert.equal(statusAfterShipping(withArts('CONSEGNATO', [true, true]), { date: '18/12/2026' }), null)
-})
-
-test('stato: spedito in parte = consegna parziale; un CONSEGNATO non torna indietro registrando', () => {
-  assert.deepEqual(statusAfterShipping(withArts('CONFERMATO', [true, false]), { date: '18/12/2026' }), { status: 'CONSEGNA PARZIALE', actualDeliveryDate: null })
-  assert.equal(statusAfterShipping(withArts('CONSEGNA PARZIALE', [true, false]), { date: '18/12/2026' }), null)
-  assert.equal(statusAfterShipping(withArts('CONSEGNATO', [true, false]), { date: '18/12/2026' }), null)
-})
-
-test('stato: annullare una spedizione riapre l\'ordine chiuso', () => {
-  assert.deepEqual(statusAfterShipping(withArts('CONSEGNATO', [true, false]), { removed: true }), { status: 'CONSEGNA PARZIALE', actualDeliveryDate: null })
-  assert.deepEqual(statusAfterShipping(withArts('CONSEGNATO', [false, false]), { removed: true }), { status: 'IN PRODUZIONE', actualDeliveryDate: null })
-  assert.deepEqual(statusAfterShipping(withArts('CONSEGNA PARZIALE', [false]), { removed: true }), { status: 'IN PRODUZIONE', actualDeliveryDate: null })
 })
