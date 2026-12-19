@@ -1,0 +1,35 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { orderNotice, sampleNotice, noticeText, noticeLinks } from '../src/lib/shipNotice.js'
+
+const order = { id: 'DU-2026-1632', clientContact: 'Mario Rossi', clientPhone: '333 123 4567', clientEmail: 'mario@club.it', clientCountry: 'Italia' }
+const delivery = { date: '18/12/2026', courier: 'SDA', tracking: '283034H024263', packages: 2 }
+
+test('avviso ordine: corriere, colli, numero e link Poste', () => {
+  const t = noticeText(orderNotice(order, delivery))
+  assert.match(t, /^Ciao Mario,/)
+  assert.match(t, /ordine DOUBLEU DU-2026-1632 è partito il 18\/12\/2026 con SDA \(2 colli\)/)
+  assert.match(t, /Numero di spedizione: 283034H024263/)
+  assert.match(t, /poste\.it.*283034H024263/)
+})
+
+test('avviso: link WhatsApp con +39 ed email con oggetto', () => {
+  const l = noticeLinks(orderNotice(order, delivery))
+  assert.match(l.whatsapp, /^https:\/\/wa\.me\/393331234567\?text=/)
+  assert.match(l.mail, /^mailto:mario@club\.it\?subject=DOUBLEU%20%C2%B7%20Ordine%20DU-2026-1632%20spedito/)
+  assert.equal(noticeLinks(orderNotice({ ...order, clientPhone: '', clientEmail: '' }, delivery)).whatsapp, null)
+})
+
+test('avviso estero in inglese; consegna a mano senza corriere', () => {
+  const en = noticeText(orderNotice({ ...order, clientCountry: 'France' }, { ...delivery, courier: 'UPS', tracking: '1Z9', packages: 1 }))
+  assert.match(en, /your DOUBLEU order DU-2026-1632 was shipped on 18\/12\/2026 with UPS \(1 parcel\)/)
+  const hand = noticeText(orderNotice(order, { date: '18/12/2026', courier: 'A mano' }))
+  assert.doesNotMatch(hand, /con A mano|Numero di spedizione/)
+})
+
+test('avviso campioni: contatto dal prospect', () => {
+  const sh = { prospect_id: 7, shipped_date: '2026-11-19', carrier: 'SDA', tracking: 'X1' }
+  const n = sampleNotice(sh, [], [{ id: 7, name: 'Fiori TC', contact_name: 'Luca Bianchi', contact_phone: '3401112222', country: 'Italia' }])
+  assert.match(noticeText(n), /^Ciao Luca,\ni campioni DOUBLEU sono partiti il 19\/11\/2026 con SDA/)
+  assert.match(noticeLinks(n).whatsapp, /wa\.me\/393401112222/)
+})
