@@ -30,7 +30,7 @@ test('stato: tolta una consegna, il Consegnato torna Spedito', () => {
 })
 
 test('stato: ordini senza spedizioni registrate, preventivi e annullati non si toccano', () => {
-  assert.equal(shippingStatus(order('CONSEGNATO', [true], [])), null)
+  assert.equal(shippingStatus(order('CONSEGNATO', [true], [])), null) // vecchio consegnato senza registro
   assert.equal(shippingStatus(order('ANNULLATO', [true], [{ id: 'd1', date: '01/12/2026', arrived: '02/12/2026' }])), null)
 })
 
@@ -66,4 +66,11 @@ test('tracking: link per BRT, SDA, UPS; niente per gli altri', () => {
   assert.match(trackingUrl('bartolini', '123'), /brt\.it.*123$/)
   assert.equal(trackingUrl('Altro', '123'), null)
   assert.equal(normalizeCourier('Consegna a mano'), 'A mano')
+})
+
+test('stato: annullate tutte le spedizioni, l\'ordine si riapre In produzione', () => {
+  assert.deepEqual(shippingStatus(order('CONSEGNA PARZIALE', [false, false], [])), { status: 'IN PRODUZIONE', actualDeliveryDate: null })
+  assert.deepEqual(shippingStatus(order('SPEDITO', [false], [])), { status: 'IN PRODUZIONE', actualDeliveryDate: null })
+  // annullata una di due: torna Consegna parziale
+  assert.deepEqual(shippingStatus(order('CONSEGNATO', [true, false], [{ id: 'd1', date: '01/12/2026', arrived: '02/12/2026' }])), { status: 'CONSEGNA PARZIALE', actualDeliveryDate: null })
 })

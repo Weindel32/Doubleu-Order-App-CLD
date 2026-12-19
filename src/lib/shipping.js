@@ -85,8 +85,13 @@ export const isShippedOut = (status) => status === 'SPEDITO' || status === 'CONS
 // null = niente da cambiare: preventivi, annullati e ordini senza spedizioni
 // registrate (i vecchi CONSEGNATO segnati a mano restano come sono).
 export function shippingStatus(order, deliveries = order?.deliveries || []) {
-  if (!order || !SHIPPING_FLOW.includes(order.status) || !deliveries.length) return null
+  if (!order || !SHIPPING_FLOW.includes(order.status)) return null
   const arts = getAllArticles(order)
+  if (!deliveries.length) {
+    // Annullata l'unica spedizione: non è partito più niente, l'ordine si riapre
+    const reopen = ['CONSEGNA PARZIALE', 'SPEDITO', 'CONSEGNATO'].includes(order.status) && arts.length > 0 && !arts.some(a => a.delivered)
+    return reopen ? { status: 'IN PRODUZIONE', actualDeliveryDate: null } : null
+  }
   const allShipped = arts.length > 0 && arts.every(a => a.delivered)
   const someShipped = arts.some(a => a.delivered)
   let status
