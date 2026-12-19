@@ -159,8 +159,8 @@ export default function Shipments({ orders, samples, clients, prospects, onOpenO
                     </td>
                     <td style={td}>
                       <div style={{ opacity: busy === r.key ? 0.5 : 1, pointerEvents: busy === r.key ? 'none' : 'auto' }}>
-                        <DatePicker value={r.arrived} placeholder="Segna consegna" onChange={v => setArrival(r, v || '')}
-                          triggerStyle={{ padding: '5px 10px', fontSize: 12.5, ...(r.arrived ? { borderColor: SUCCESS, color: SUCCESS } : { borderColor: BRASS, color: BRASS }) }}/>
+                        <DatePicker float="right" value={r.arrived} placeholder="Segna consegna" onChange={v => setArrival(r, v || '')}
+                          triggerStyle={{ padding: '5px 10px', fontSize: 12.5, boxSizing: 'border-box', ...(r.arrived ? { borderColor: SUCCESS, color: SUCCESS } : { borderColor: BRASS, color: BRASS }) }}/>
                       </div>
                     </td>
                   </tr>

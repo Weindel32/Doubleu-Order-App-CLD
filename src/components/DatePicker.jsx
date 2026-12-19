@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { GOLD, MUTED, CREAM, BORDER, RAISED, INK, LINE_STRONG } from '../tokens.js'
 import { s } from '../tokens.js'
 import { pfs } from '../lib/viewport.js'
+import useAnchor from './useAnchor.js'
 
 const MONTHS = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre']
 
@@ -23,8 +24,11 @@ export function fromItalianDate(str) {
 // primis), per restare coerenti con lo stile dell'app. value/onChange
 // lavorano sempre in ISO (yyyy-mm-dd), come i <input type="date"> che
 // sostituisce — nessun cambio di formato lato chiamante.
-export default function DatePicker({ value, onChange, label, placeholder = 'Seleziona data...', triggerStyle }) {
+// float ('left' | 'right'): calendario in posizione fissa, allineato a quel lato
+// del campo. Serve dentro una tabella con overflow, che lo taglierebbe.
+export default function DatePicker({ value, onChange, label, placeholder = 'Seleziona data...', triggerStyle, float }) {
   const [open, setOpen] = useState(false)
+  const [anchorRef, anchorPos] = useAnchor(open && !!float, { height: 380, align: float === 'right' ? 'right' : 'left' })
   const containerRef = useRef(null)
   const today = new Date()
   const parsed = value ? new Date(`${value}T00:00:00`) : today
@@ -60,13 +64,13 @@ export default function DatePicker({ value, onChange, label, placeholder = 'Sele
   return (
     <div ref={containerRef} style={{ position: 'relative' }}>
       {label && <label style={{ ...s.label, fontSize: pfs(11) }}>{label}</label>}
-      <div onClick={() => setOpen(o => !o)}
+      <div ref={anchorRef} onClick={() => setOpen(o => !o)}
         style={{ ...s.input, ...triggerStyle, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', userSelect: 'none' }}>
         <span style={{ color: displayValue ? CREAM : MUTED }}>{displayValue || placeholder}</span>
         <span style={{ color: MUTED, fontSize: pfs(14) }}>📅</span>
       </div>
-      {open && (
-        <div style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, marginTop: 4, background: RAISED,
+      {open && (!float || anchorPos) && (
+        <div style={{ ...(float ? { ...anchorPos, zIndex: 1000 } : { position: 'absolute', top: '100%', left: 0, zIndex: 1000, marginTop: 4 }), background: RAISED,
           border: `1px solid ${BORDER}`, borderRadius: 10, padding: 16, width: 280, maxWidth: 'calc(100vw - 32px)',
           boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
