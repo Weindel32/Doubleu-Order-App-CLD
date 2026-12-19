@@ -57,3 +57,15 @@ test('WhatsApp: stile DOUBLEU con barra di avanzamento, tracking e link', async 
   assert.match(t, /Numero di spedizione: ```283034H024263```\nPotete seguirla qui:\nhttps:\/\/www\.poste\.it/)
   assert.match(decodeURIComponent(noticeLinks(orderNotice(order, delivery)).whatsapp), /D O U B L E U/)
 })
+
+test('registro avvisi: ultimo invio per spedizione di ordine o campioni', async () => {
+  const { lastNotice } = await import('../src/lib/shipNotices.js')
+  const list = [
+    { kind: 'ordine', order_id: 'DU-1', delivery_id: 'd2', recipient: 'b@x.it', sent_at: '2026-12-19T10:00:00Z' },
+    { kind: 'ordine', order_id: 'DU-1', delivery_id: 'd1', recipient: 'a@x.it', sent_at: '2026-12-18T10:00:00Z' },
+    { kind: 'campioni', sample_id: 's1', recipient: 'c@x.it', sent_at: '2026-12-17T10:00:00Z' },
+  ]
+  assert.equal(lastNotice(list, { kind: 'ordine', orderId: 'DU-1', deliveryId: 'd1' }).recipient, 'a@x.it')
+  assert.equal(lastNotice(list, { kind: 'campioni', sampleId: 's1' }).recipient, 'c@x.it')
+  assert.equal(lastNotice(list, { kind: 'ordine', orderId: 'DU-1', deliveryId: 'd9' }), null)
+})

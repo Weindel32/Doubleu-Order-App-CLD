@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { CREAM, MUTED, LINE_STRONG, SANS, RAISED, BORDER, OVERLAY, BRASS, INK, GOLD } from '../tokens.js'
+import { CREAM, MUTED, LINE_STRONG, SANS, RAISED, BORDER, OVERLAY, BRASS, INK, GOLD, SUCCESS, SUCCESS_LINE, SUCCESS_SOFT } from '../tokens.js'
 import { noticeLinks } from '../lib/shipNotice.js'
 import { authHeader } from '../lib/supabase.js'
+import { useShipNotices, lastNotice, addShipNotice } from '../lib/shipNotices.js'
 import { showAlert } from './ConfirmDialog.jsx'
 
 // Avvisa il cliente che la merce è partita, con corriere e tracking:
@@ -10,7 +11,8 @@ import { showAlert } from './ConfirmDialog.jsx'
 // info@doubleutennis.com, api/ship-notice-email.js): non dipende dal
 // programma di posta del dispositivo. Prima dell'invio si vede l'anteprima
 // esatta generata dal server. Senza numero o email in anagrafica il
-// pulsante resta spento, così si vede cosa manca.
+// pulsante resta spento, così si vede cosa manca. Dopo l'invio il
+// pulsante Email diventa verde con la data (registro ship_notices).
 //
 //   <ShipNotice notice={orderNotice(order, delivery)} />
 
@@ -25,7 +27,14 @@ async function callApi(body) {
   return data
 }
 
-function PreviewModal({ preview, sending, onSend, onClose }) {
+// 19/12/2026 alle 16:13
+export const sentAt = (iso) => {
+  const d = new Date(iso)
+  return `${d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' })} alle ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`
+}
+const shortDate = (iso) => new Date(iso).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' })
+
+function PreviewModal({ preview, sent, sending, onSend, onClose }) {
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape' && !sending) onClose() }
     window.addEventListener('keydown', onKey)
@@ -54,6 +63,11 @@ function PreviewModal({ preview, sending, onSend, onClose }) {
           {row('A', preview.to)}
           {row('Oggetto', preview.subject)}
           {row('Risposte', preview.replyTo)}
+          {sent && (
+            <div style={{ marginTop: 10, padding: '8px 12px', borderRadius: 8, background: SUCCESS_SOFT, border: `1px solid ${SUCCESS_LINE}`, fontSize: 12.5, color: CREAM, lineHeight: 1.5 }}>
+              <span style={{ color: SUCCESS, fontWeight: 600 }}>✓ Già inviata</span> a {sent.recipient} il {sentAt(sent.sent_at)}: stai per mandarla di nuovo.
+            </div>
+          )}
         </div>
         <iframe title="Anteprima email" srcDoc={preview.html} sandbox=""
           style={{ flex: 1, width: '100%', border: 0, background: '#f4efe6' }}/>
@@ -63,7 +77,7 @@ function PreviewModal({ preview, sending, onSend, onClose }) {
             style={{ ...btn, background: 'transparent', border: `1px solid ${LINE_STRONG}`, color: CREAM }}>Annulla</button>
           <button type="button" disabled={sending} onClick={onSend}
             style={{ ...btn, fontWeight: 600, background: BRASS, border: `1px solid ${BRASS}`, color: INK, opacity: sending ? 0.6 : 1 }}>
-            {sending ? 'Invio…' : `Invia a ${preview.to}`}</button>
+            {sending ? 'Invio…' : `${sent ? 'Invia di nuovo' : 'Invia'} a ${preview.to}`}</button>
         </div>
       </div>
     </div>,
@@ -76,6 +90,7 @@ export default function ShipNotice({ notice, size = 'sm', style }) {
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState(null)
   const [sending, setSending] = useState(false)
+  const sent = lastNotice(useShipNotices(), notice.send)
   const big = size === 'lg'
   const btn = (on) => ({
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box',
@@ -97,6 +112,7 @@ export default function ShipNotice({ notice, size = 'sm', style }) {
     try {
       const data = await callApi({ ...notice.send, to: email })
       setPreview(null)
+      addShipNotice(data.notice || { kind: notice.send.kind, order_id: notice.send.orderId, delivery_id: notice.send.deliveryId, sample_id: notice.send.sampleId, recipient: email, sent_at: new Date().toISOString(), channel: 'email' })
       showAlert({ title: 'Avviso inviato', body: [`Email inviata a ${email}.`,
         data.copy === 'error' ? 'La copia d\'archivio non è partita.' : `Copia d'archivio a ${data.copyTo}.`] })
     } catch (e) {
@@ -110,9 +126,12 @@ export default function ShipNotice({ notice, size = 'sm', style }) {
         ? <a href={whatsapp} target="_blank" rel="noreferrer" title={`Avvisa il cliente su WhatsApp${missing}`} style={btn(true)}>WhatsApp</a>
         : <span title="Numero del cliente mancante" style={btn(false)}>WhatsApp</span>}
       {email && notice.send
-        ? <button type="button" disabled={busy} onClick={openPreview} title={`Anteprima e invio a ${email}${missing}`} style={btn(!busy)}>{busy ? 'Apro…' : 'Email'}</button>
+        ? <button type="button" disabled={busy} onClick={openPreview}
+            title={sent ? `Avviso inviato a ${sent.recipient} il ${sentAt(sent.sent_at)} · tocca per rivederlo o rinviarlo` : `Anteprima e invio a ${email}${missing}`}
+            style={{ ...btn(!busy), ...(sent ? { color: INK, borderColor: SUCCESS, background: SUCCESS, fontWeight: 600, opacity: busy ? 0.6 : 1 } : {}) }}>
+            {busy ? 'Apro…' : sent ? `✓ Email ${shortDate(sent.sent_at)}` : 'Email'}</button>
         : <span title="Email del cliente mancante" style={btn(false)}>Email</span>}
-      {preview && <PreviewModal preview={preview} sending={sending} onSend={send} onClose={() => setPreview(null)}/>}
+      {preview && <PreviewModal preview={preview} sent={sent} sending={sending} onSend={send} onClose={() => setPreview(null)}/>}
     </span>
   )
 }
