@@ -237,12 +237,23 @@ export default async function handler(req, res) {
       console.error('ship-notice-email: Resend', r.status, data)
       return res.status(502).json({ error: 'Resend ha rifiutato l\'invio', detail: String(data.message || r.status).slice(0, 300) })
     }
+    // Registro: questa spedizione risulta avvisata (pulsante verde in app).
+    // Un errore qui non annulla l'invio, già partito.
+    const { data: logged, error: logErr } = await supabase.from('ship_notices').insert({
+      kind: ref.kind,
+      order_id: ref.kind === 'ordine' ? String(ref.orderId) : null,
+      delivery_id: ref.kind === 'ordine' ? String(ref.deliveryId) : null,
+      sample_id: ref.kind === 'campioni' ? ref.sampleId : null,
+      channel: 'email', recipient, sent_by: user.email || null, resend_id: data.id || null,
+    }).select().single()
+    if (logErr) console.error('ship-notice-email: registro', logErr)
+
     // Copia d'archivio all'indirizzo aziendale (lo stesso delle risposte)
     const at = new Date().toLocaleString('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     const c = buildShipEmail(n, { to: recipient, at })
     const rc = await send({ from, to: [replyTo], subject: `Copia · ${subject} · inviata a ${recipient}`, html: c.html, text: c.text, tags: [{ name: 'tipo', value: 'avviso_spedizione_copia' }] })
       .catch(e => { console.error('ship-notice-email: copia', e); return null })
-    return res.status(200).json({ id: data.id, copy: rc && rc.ok ? 'sent' : 'error', copyTo: replyTo })
+    return res.status(200).json({ id: data.id, copy: rc && rc.ok ? 'sent' : 'error', copyTo: replyTo, notice: logged || null })
   } catch (err) {
     console.error('ship-notice-email: errore imprevisto', err)
     return res.status(500).json({ error: 'Errore imprevisto nell\'invio', detail: String(err && err.message || err).slice(0, 300) })

@@ -10,6 +10,7 @@ import { shipmentRows, courierAverages, isLateInTransit, daysSinceDate, workingD
 import { saveShipmentArrival } from '../lib/dataService.js'
 import ShipNotice from '../components/ShipNotice.jsx'
 import { orderNotice, sampleNotice } from '../lib/shipNotice.js'
+import { useShipNotices, lastNotice } from '../lib/shipNotices.js'
 
 // Spedizioni: tutto ciò che è partito, ordini e campioni, in un posto solo.
 // «In viaggio» sono le spedizioni senza data di consegna; segnandola la
@@ -31,14 +32,18 @@ export default function Shipments({ orders, samples, clients, prospects, onOpenO
   const [kind, setKind]     = useState('all')
   const [search, setSearch] = useState('')
   const [busy, setBusy]     = useState(null)
+  const [notifyOnly, setNotifyOnly] = useState(false)
 
   const rows = shipmentRows(orders, samples, sh => recipientLabel(sh, clients, prospects))
   const inTransit = rows.filter(r => !r.arrived)
   const late = inTransit.filter(r => isLateInTransit(r))
   const averages = courierAverages(rows)
+  const shipNotices = useShipNotices()
+  const sendOf = (r) => r.kind === 'ordine' ? { kind: 'ordine', orderId: r.order.id, deliveryId: r.delivery.id } : { kind: 'campioni', sampleId: r.sample.id }
+  const toNotify = inTransit.filter(r => !lastNotice(shipNotices, sendOf(r)))
 
   const q = search.trim().toLowerCase()
-  const list = (tab === 'transit' ? inTransit : rows.filter(r => r.arrived))
+  const list = (tab === 'transit' ? (notifyOnly ? toNotify : inTransit) : rows.filter(r => r.arrived))
     .filter(r => kind === 'all' || r.kind === kind)
     .filter(r => !q || [r.client, r.ref, r.courier, r.tracking].filter(Boolean).join(' ').toLowerCase().includes(q))
 
@@ -68,6 +73,9 @@ export default function Shipments({ orders, samples, clients, prospects, onOpenO
           sub={`${inTransit.filter(r => r.kind === 'ordine').length} ordini · ${inTransit.filter(r => r.kind === 'campioni').length} campioni`}/>
         <StatCard bare divider label="Da controllare" value={late.length}
           sub={`In viaggio da più di ${LATE_TRANSIT_DAYS} giorni`}/>
+        <StatCard bare divider label="Da avvisare" value={toNotify.length}
+          sub={notifyOnly ? 'Filtro attivo · tocca per vederle tutte' : 'In viaggio, email al cliente non ancora inviata'}
+          title="Mostra solo le spedizioni da avvisare" onClick={() => { setTab('transit'); setNotifyOnly(v => !v) }}/>
         <StatCard bare label="Tempi medi di consegna" value={averages[0] ? gg(averages[0].avg) : '—'}
           sub={averages[0] ? `${avgSub} · giorni lavorativi` : avgSub}/>
       </section>
@@ -76,7 +84,7 @@ export default function Shipments({ orders, samples, clients, prospects, onOpenO
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
           <div role="tablist" aria-label="Spedizioni" style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 10, background: SURFACE, border: `1px solid ${LINE}` }}>
             <button role="tab" aria-selected={tab === 'transit'} onClick={() => setTab('transit')} style={segStyle(tab === 'transit')}>In viaggio</button>
-            <button role="tab" aria-selected={tab === 'history'} onClick={() => setTab('history')} style={segStyle(tab === 'history')}>Storico</button>
+            <button role="tab" aria-selected={tab === 'history'} onClick={() => { setTab('history'); setNotifyOnly(false) }} style={segStyle(tab === 'history')}>Storico</button>
           </div>
           <div role="tablist" aria-label="Tipo" style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 10, background: SURFACE, border: `1px solid ${LINE}` }}>
             {[['all', 'Tutte'], ['ordine', 'Ordini'], ['campioni', 'Campioni']].map(([k, l]) => (
