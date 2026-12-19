@@ -70,7 +70,7 @@ function orderLine(o, now) {
     `${o.id} · ${o.client} · ${o.date || 's.d.'} · ${o.status}`,
     `${o.pieces || 0} pz · ${eur(orderTotal(o))}`,
   ]
-  if (o.deliveryDate && !['CONSEGNATO', 'ANNULLATO', 'PREVENTIVO'].includes(o.status)) {
+  if (o.deliveryDate && !['SPEDITO', 'CONSEGNATO', 'ANNULLATO', 'PREVENTIVO'].includes(o.status)) {
     parts.push(`consegna ${o.deliveryDate}${days !== null ? (days < 0 ? ` (in ritardo di ${-days} gg)` : ` (tra ${days} gg)`) : ''}`)
   }
   if (isConfirmed(o)) {
@@ -231,7 +231,7 @@ export function createReadTools({ repo, now: nowFn = () => Date.now() }) {
 
       // Consegne nel periodo, con il piano di produzione: pronto entro la data promessa?
       const deliveries = orders
-        .filter(o => isConfirmed(o) && o.status !== 'CONSEGNATO')
+        .filter(o => isConfirmed(o) && o.status !== 'SPEDITO' && o.status !== 'CONSEGNATO')
         .map(o => ({ o, days: daysUntilDelivery(o) }))
         .filter(x => x.days !== null && x.days >= 0 && x.days <= horizon)
         .sort((a, b) => a.days - b.days)
@@ -322,7 +322,7 @@ export function createReadTools({ repo, now: nowFn = () => Date.now() }) {
         lines.push(`Modulo taglie: ${formStage(form).text}`)
         const missing = missingSizeArticles(o)
         if (missing.length) lines.push(`Taglie mancanti su: ${missing.map(a => a.description).filter(Boolean).join(', ')}`)
-        if (!['CONSEGNATO', 'ANNULLATO'].includes(o.status)) {
+        if (!['SPEDITO', 'CONSEGNATO', 'ANNULLATO'].includes(o.status)) {
           const plan = productionPlan(o, form?.submitted_at)
           lines.push(plan.start
             ? `Produzione: inizio ${isoToIt(plan.start)}${plan.manualStart ? ' (impostato a mano)' : ''} · ${plan.days} gg lavorativi · pronto ${isoToIt(plan.ready)}${plan.delay === null ? '' : plan.delay > 0 ? ` · ${plan.delay} gg DOPO la consegna promessa` : plan.delay === 0 ? ' · il giorno stesso della consegna promessa' : ` · ${-plan.delay} gg prima della consegna`}`

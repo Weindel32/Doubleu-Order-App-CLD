@@ -9,6 +9,7 @@ import { useKitMargins } from '../lib/kitMarginApi.js'
 import { marginLine } from '../lib/kitMargin.js'
 import { MobileClientIssues } from '../components/ClientIssues.jsx'
 import ClientInsights from '../components/ClientInsights.jsx'
+import { isShippedOut } from '../lib/shipping.js'
 
 function fmt(n) {
   return '€' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
@@ -21,7 +22,7 @@ const TIER_LABEL = { ANCHOR: 'Anchor', ALLIED: 'Allied', SCOUT: 'Scout' }
 function getCategory(clientObj, orders) {
   if (clientObj.category_override) return clientObj.category_override
   const revenue = ordersOfClient(clientObj, orders)
-    .filter(o => o.status === 'CONSEGNATO')
+    .filter(o => isShippedOut(o.status))
     .reduce((s, o) => s + orderTotal(o), 0)
   if (revenue >= 4000) return 'ANCHOR'
   if (revenue >= 1000) return 'ALLIED'
@@ -158,7 +159,7 @@ function ClientDetail({ client, orders, prospects = [], onBack, onSelectOrder })
   const kitMargins = useKitMargins(clientOrders.map(o => o.id))
   const activeOrders = clientOrders.filter(o => o.status !== 'CONSEGNATO')
   const revenue = clientOrders
-    .filter(o => o.status === 'CONSEGNATO')
+    .filter(o => isShippedOut(o.status))
     .reduce((s, o) => s + orderTotal(o), 0)
   const category = getCategory(client, orders)
 
@@ -255,7 +256,7 @@ export default function MobileClients({ clients, prospects = [], orders, onSelec
   const enriched = allClients.map(c => {
     const cOrders   = ordersOfClient(c, orders)
     const confirmed = cOrders.filter(isConfirmed)
-    const revenue   = cOrders.filter(o => o.status === 'CONSEGNATO').reduce((s, o) => s + orderTotal(o), 0)
+    const revenue   = cOrders.filter(o => isShippedOut(o.status)).reduce((s, o) => s + orderTotal(o), 0)
     const active    = cOrders.filter(o => isConfirmed(o) && o.status !== 'CONSEGNATO').length
     const tier      = getCategory(c, orders)
     const lastTs    = confirmed.reduce((m, o) => { const d = parseDate(o.date); return d && d.getTime() > m ? d.getTime() : m }, 0)

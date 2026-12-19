@@ -150,7 +150,7 @@ export function lineDiff(line, base, cur) {
 
 // Stati ordine in cui il modulo e' bloccato (stessa regola del database,
 // order_form_is_locked): da li' in poi il cliente puo' solo chiedere.
-export const LOCKING_STATUSES = ['IN PRODUZIONE', 'CONSEGNA PARZIALE', 'CONSEGNATO', 'ANNULLATO']
+export const LOCKING_STATUSES = ['IN PRODUZIONE', 'CONSEGNA PARZIALE', 'SPEDITO', 'CONSEGNATO', 'ANNULLATO']
 export const formLocked = (form, order) => !!form?.locked || LOCKING_STATUSES.includes(order?.status)
 
 // ── Lato app (sessione autenticata) ─────────────────────────────────
@@ -216,7 +216,7 @@ export async function syncFormLabels(order) {
 // conferma. Restituisce le opzioni per askConfirm (ConfirmDialog), o null
 // se non c'e' nulla in sospeso. Un errore di lettura non blocca il cambio di stato.
 export async function pendingFormWarning(orderId, newStatus, oldStatus) {
-  const blocking = ['IN PRODUZIONE', 'CONSEGNA PARZIALE', 'CONSEGNATO']
+  const blocking = ['IN PRODUZIONE', 'CONSEGNA PARZIALE', 'SPEDITO', 'CONSEGNATO']
   if (!blocking.includes(newStatus) || LOCKING_STATUSES.includes(oldStatus)) return null
   const form = await fetchOrderFormFor(orderId)
   if (!form) return null
@@ -230,7 +230,7 @@ export async function pendingFormWarning(orderId, newStatus, oldStatus) {
   }
   if (!what) return null
   return {
-    title: { 'IN PRODUZIONE': 'Mandare in produzione?', 'CONSEGNA PARZIALE': 'Segnare come consegna parziale?', 'CONSEGNATO': 'Segnare come consegnato?' }[newStatus],
+    title: { 'IN PRODUZIONE': 'Mandare in produzione?', 'CONSEGNA PARZIALE': 'Segnare come consegna parziale?', 'SPEDITO': 'Segnare come spedito?', 'CONSEGNATO': 'Segnare come consegnato?' }[newStatus],
     body: [what, `Il modulo del cliente si blocca e in produzione vanno le taglie attuali dell'ordine.`],
     warning: form.status === 'inviato' ? 'Conviene prima aprire Taglie e premere «Applica all\'ordine».' : null,
     confirmLabel: 'Procedi comunque', tone: 'danger',

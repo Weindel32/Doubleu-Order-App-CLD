@@ -3,7 +3,7 @@ import { CREAM, GOLD, INK, MUTED, CLAY, GREEN, BORDER, CLAY_TEXT, GREEN_TEXT, OV
 import { getAllArticles, artPieceCount } from '../utils/helpers.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
-import { recordDelivery, removeDelivery, quickUpdateStatus, setDeliveryInfo } from '../lib/dataService.js'
+import { recordDelivery, removeDelivery, setDeliveryInfo, syncShippingStatus } from '../lib/dataService.js'
 import DeliveryInfo, { DeliveryFields, hasInfo } from './DeliveryInfo.jsx'
 import { showAlert, askConfirm } from './ConfirmDialog.jsx'
 import DatePicker, { toItalianDate } from './DatePicker.jsx'
@@ -11,8 +11,9 @@ import { todayISO } from '../utils/samples.js'
 
 // Registra spedizione. Salva sull'ordine la spedizione (data + articoli, via
 // record_delivery), segna spediti quegli articoli e, se richiesto, scarica la
-// sua bolla. Lo stato segue da solo: Confermato / In produzione diventa
-// Consegna parziale; quando non resta nulla da spedire propone Consegnato.
+// sua bolla. Lo stato segue da solo (src/lib/shipping.js): Consegna parziale
+// finché resta qualcosa da spedire, Spedito quando è partito tutto,
+// Consegnato quando ogni spedizione ha la sua data di consegna.
 // La volta dopo si propongono solo gli articoli rimasti; ogni spedizione fatta
 // si può riscaricare identica o annullare se registrata per errore.
 //
@@ -26,9 +27,6 @@ const withDelivered = (order, ids, value) => ({
   ...order,
   kits: (order.kits || []).map(k => ({ ...k, articles: (k.articles || []).map(a => ids.includes(a.id) ? { ...a, delivered: value } : a) })),
 })
-
-// Stati in cui la merce non è ancora partita: la prima spedizione li porta a Consegna parziale
-const BEFORE_SHIPPING = ['CONFERMATO', 'IN PRODUZIONE']
 
 const pdfError = (e) => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }
 
@@ -109,19 +107,10 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
     update(next)
     if (withPdf) buildDeliveryPdf(next, picked, date, info).then(b => shareOrDownload(b, deliveryPdfName(next))).catch(pdfError)
 
-    const allShipped = getAllArticles(next).every(a => a.delivered)
-    if (!allShipped && BEFORE_SHIPPING.includes(next.status)) {
-      // Prima spedizione di un ordine non ancora partito: diventa consegna parziale
-      if (await quickUpdateStatus(next.id, 'CONSEGNA PARZIALE')) { next = { ...next, status: 'CONSEGNA PARZIALE' }; update(next) }
-    } else if (allShipped && next.status !== 'CONSEGNATO') {
-      const ok = await askConfirm({
-        title: 'Ordine completo?',
-        body: ['Con questa spedizione tutti gli articoli risultano spediti.', 'Segnare l\'ordine come CONSEGNATO?'],
-        confirmLabel: 'Segna consegnato', cancelLabel: 'Non ancora', tone: 'green',
-      })
-      const status = ok ? 'CONSEGNATO' : BEFORE_SHIPPING.includes(next.status) ? 'CONSEGNA PARZIALE' : null
-      if (status && await quickUpdateStatus(next.id, status)) { next = { ...next, status }; update(next) }
-    }
+    // Lo stato segue le spedizioni: Consegna parziale finché resta qualcosa da
+    // spedire, Spedito quando è partito tutto (Consegnato solo all'arrivo)
+    const patch = await syncShippingStatus(next, list)
+    if (patch) { next = { ...next, ...patch }; update(next) }
     setBusy(false)
     onClose()
   }
@@ -147,7 +136,10 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
     if (!list) { showAlert({ title: 'Non annullata', body: ['Riprova tra poco.'] }); return }
     const still = new Set(list.flatMap(x => x.articles || []))
     const freed = (d.articles || []).filter(id => !still.has(id))
-    update({ ...withDelivered(order, freed, false), deliveries: list })
+    let next = { ...withDelivered(order, freed, false), deliveries: list }
+    const patch = await syncShippingStatus(next, list)
+    if (patch) next = { ...next, ...patch }
+    update(next)
     // Gli articoli tornati da spedire rientrano nella selezione
     setSelected(prev => new Set([...prev, ...allArticles.map((a, i) => freed.includes(a.id) ? i : null).filter(i => i !== null)]))
   }
@@ -249,7 +241,7 @@ export default function BollaModal({ order: initialOrder, onClose, onOrderUpdate
               <div key={d.id} style={{ display:'flex', alignItems:'flex-start', gap:10, padding:'8px 0', borderBottom:`1px solid ${LINE}` }}>
                 <div style={{ flex:1, fontSize:12, color:CREAM }}>
                   {d.date} <span style={{ color:MUTED }}>· {(d.articles || []).length} articol{(d.articles || []).length === 1 ? 'o' : 'i'} · {piecesOf(d)} pz</span>
-                  <div style={{ fontSize:11, color: d.arrived ? GREEN : MUTED, marginTop:2 }}>{d.arrived ? `✓ Arrivata il ${short(d.arrived)}` : 'In viaggio'}</div>
+                  <div style={{ fontSize:11, color: d.arrived ? GREEN : MUTED, marginTop:2 }}>{d.arrived ? `✓ Consegnata il ${short(d.arrived)}` : 'Spedita · in viaggio'}</div>
                   <div style={{ marginTop:4 }}><DeliveryInfo orderId={order.id} delivery={d} disabled={busy} onSaved={list => update({ ...order, deliveries: list })} /></div>
                 </div>
                 <button onClick={() => redownload(d)} disabled={busy} style={{ padding:'4px 10px', fontSize:11, background:'transparent', border:`1px solid ${LINE_STRONG}`, color:MUTED, borderRadius:4, cursor:'pointer' }}>↓ Bolla</button>

@@ -16,6 +16,7 @@ export function applyDeliveryUpdate(order, next) {
     ...order,
     deliveries: next.deliveries || order.deliveries || [], status: next.status || order.status,
     shippedDate: next.shippedDate || order.shippedDate || null,
+    actualDeliveryDate: next.actualDeliveryDate !== undefined ? next.actualDeliveryDate : (order.actualDeliveryDate ?? null),
     kits: (order.kits || []).map(k => ({ ...k, articles: (k.articles || []).map(a => a.id in flags ? { ...a, delivered: flags[a.id] } : a) })),
   }
 }
@@ -180,7 +181,7 @@ export function daysUntilDelivery(order) {
 }
 
 export function needsAlert(order) {
-  if (['CONSEGNATO', 'ANNULLATO'].includes(order.status)) return false
+  if (['SPEDITO', 'CONSEGNATO', 'ANNULLATO'].includes(order.status)) return false
   const days = daysUntilDelivery(order)
   if (days === null) return false
   return days <= (order.alertDays || 7)
