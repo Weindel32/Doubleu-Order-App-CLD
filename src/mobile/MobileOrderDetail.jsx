@@ -8,7 +8,7 @@ import { applyDeliveryUpdate, getAllArticles, artPieceCount, orderSubtotal, orde
 import { paymentDue, paymentDelay, formatItalian, orderInvoices } from '../utils/payments.js'
 import OrderFormModal from '../components/OrderFormModal.jsx'
 import BollaModal from '../components/BollaModal.jsx'
-import { hasInfo, infoLine } from '../components/DeliveryInfo.jsx'
+import { hasInfo, TrackingLink } from '../components/DeliveryInfo.jsx'
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import { fetchOrderFormFor, formStage } from '../lib/orderForms.js'
 import { productionPlan, shortDay } from '../lib/production.js'
@@ -16,7 +16,7 @@ import { buildRecapPdf, recapPdfName } from '../utils/pdfRecap.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { KitMarginSection } from '../components/KitMargin.jsx'
-import { isShippedOut } from '../lib/shipping.js'
+import { isShippedOut, normalizeCourier } from '../lib/shipping.js'
 
 // Ricezione taglie e pronto stimato (giorni lavorativi dall'invio del modulo, o dall'inizio a mano).
 function ProductionRows({ order }) {
@@ -176,7 +176,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
                   <div style={{ flex: 1, minWidth: 0, fontSize: 15, color: CREAM, lineHeight: 1.4 }}>
                     Spedita il {d.date} <span style={{ color: FAINT, fontSize: 13 }}>· {pz} pz</span>
                     <div style={{ fontSize: 13, color: MUTED }}>
-                      {hasInfo(d) ? infoLine(d) : 'Corriere e tracking da inserire'}{d.arrived ? <span style={{ color: GREEN_TEXT }}> · consegnata il {d.arrived.slice(0, 5)}</span> : null}
+                      {hasInfo(d) ? <>{[normalizeCourier(d.courier), d.packages ? `${d.packages} coll${d.packages == 1 ? 'o' : 'i'}` : null].filter(Boolean).join(' · ')}{d.tracking ? <>{d.courier || d.packages ? ' · ' : ''}<TrackingLink courier={d.courier} tracking={d.tracking}/></> : null}</> : 'Corriere e tracking da inserire'}{d.arrived ? <span style={{ color: GREEN_TEXT }}> · consegnata il {d.arrived.slice(0, 5)}</span> : null}
                     </div>
                   </div>
                   {/* Bolla di questa spedizione: su iPhone apre Condividi (WhatsApp, Mail, File) */}

@@ -318,6 +318,21 @@ export async function syncShippingStatus(order, deliveries) {
   return ok ? patch : null
 }
 
+// Data di consegna di una riga del registro spedizioni (src/lib/shipping.js,
+// shipmentRows), ordine o campioni. iso '' = di nuovo in viaggio.
+// Restituisce null se non salvata; per un ordine { deliveries, patch } da
+// passare a applyDeliveryUpdate (patch = nuovo stato, se cambia).
+export async function saveShipmentArrival(row, iso) {
+  if (row.kind === 'ordine') {
+    const [y, m, d] = (iso || '').split('-')
+    const list = await setDeliveryArrival(row.order.id, row.delivery.id, iso ? `${d}/${m}/${y}` : '')
+    if (!list) return null
+    const patch = await syncShippingStatus(row.order, list)
+    return { deliveries: list, patch }
+  }
+  return (await setSampleDelivery(row.sample.id, iso)) ? {} : null
+}
+
 // Data di consegna di un invio campioni (ISO, '' = non ancora consegnato)
 export async function setSampleDelivery(shipmentId, isoDate) {
   const { error } = await supabase.from('sample_shipments').update({ delivery_date: isoDate || null }).eq('id', shipmentId)

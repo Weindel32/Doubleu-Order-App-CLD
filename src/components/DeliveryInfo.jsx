@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CREAM, MUTED, FAINT, LINE_STRONG, BRASS, INK, SANS } from '../tokens.js'
+import { CREAM, MUTED, FAINT, LINE_STRONG, BRASS, INK, SANS, SUCCESS } from '../tokens.js'
 import { setDeliveryInfo } from '../lib/dataService.js'
 import { COURIERS, normalizeCourier, trackingUrl } from '../lib/shipping.js'
 import { showAlert } from './ConfirmDialog.jsx'
@@ -25,12 +25,21 @@ export function CourierSelect({ value, onChange, style }) {
 
 // Numero di tracking che apre la pagina del corriere (BRT, SDA, UPS); per gli
 // altri resta testo selezionabile, da copiare.
+// Al clic il numero va anche negli appunti: dove il corriere non lo riceve
+// dal link (BRT) basta incollarlo nella sua ricerca.
 export function TrackingLink({ courier, tracking, style }) {
+  const [copied, setCopied] = useState(false)
   if (!tracking) return null
   const url = trackingUrl(courier, tracking)
+  const copy = () => {
+    navigator.clipboard?.writeText(String(tracking).replace(/\s+/g, '')).then(() => {
+      setCopied(true); setTimeout(() => setCopied(false), 2500)
+    }).catch(() => {})
+  }
+  const note = copied && <span style={{ color: SUCCESS, marginLeft: 6, fontSize: '0.9em' }}>copiato</span>
   return url
-    ? <a href={url} target="_blank" rel="noopener noreferrer" title="Apri il tracciamento del corriere" style={{ color: BRASS, textDecoration: 'none', ...style }}>{tracking} ↗</a>
-    : <span style={{ color: CREAM, userSelect: 'all', ...style }}>{tracking}</span>
+    ? <><a href={url} target="_blank" rel="noopener noreferrer" onClick={copy} title="Apri il tracciamento del corriere (il numero viene copiato)" style={{ color: BRASS, textDecoration: 'none', ...style }}>{tracking} ↗</a>{note}</>
+    : <><span onClick={copy} title="Copia il numero" style={{ color: CREAM, cursor: 'copy', ...style }}>{tracking}</span>{note}</>
 }
 
 const inp = { width: '100%', boxSizing: 'border-box', padding: '7px 9px', fontSize: 12.5, fontFamily: SANS, color: CREAM, background: 'transparent', border: `1px solid ${LINE_STRONG}`, borderRadius: 6 }
