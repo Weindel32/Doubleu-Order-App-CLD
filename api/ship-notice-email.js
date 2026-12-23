@@ -16,6 +16,7 @@ import { createClient } from '@supabase/supabase-js'
 import { requireUser } from './_auth.js'
 import { noticeText, noticeSubject } from '../src/lib/shipNotice.js'
 import { trackingUrl, normalizeCourier, toDate } from '../src/lib/shipping.js'
+import { artPieceCount } from '../src/utils/helpers.js'
 
 const SUPABASE_URL = 'https://bixayovstdptbgauvsgm.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_pKpjPbw4a0HSEIWbf2ZXvA_svT70I3v'
@@ -40,7 +41,11 @@ const fmtDate = (str, en) => {
   const d = toDate(str)
   return d ? d.toLocaleDateString(en ? 'en-GB' : 'it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
 }
-const sumSizes = (o) => Object.values(o || {}).reduce((s, v) => s + (Number(v) || 0), 0)
+// Pezzi reali di un articolo, come in bolla. In sizes_adult ci sono anche
+// __qty (quantità prevista, non è una taglia: non va sommata) e __uni.
+export const rowPieces = (a) => artPieceCount({
+  sizes: { adult: a.sizes_adult, kids: a.sizes_kids, uni: a.sizes_adult?.__uni },
+})
 
 // Avanzamento della spedizione: Preparato ✓ — Spedito ● — Consegnato ○
 function tracker(en) {
@@ -174,7 +179,7 @@ async function loadNotice(supabase, { kind, orderId, deliveryId, sampleId }) {
     if (ids.length) {
       const { data: arts } = await supabase.from('articles')
         .select('id, description, color, sizes_adult, sizes_kids').in('id', ids)
-      items = (arts || []).map(a => ({ name: a.description || '—', color: a.color || '', pieces: sumSizes(a.sizes_adult) + sumSizes(a.sizes_kids) }))
+      items = (arts || []).map(a => ({ name: a.description || '—', color: a.color || '', pieces: rowPieces(a) }))
     }
     return { lang: isItaly(o.client_country) ? 'it' : 'en', contact: o.client_contact || '', club: o.client || '', ref: o.id,
       date: d.date, courier: d.courier, tracking: d.tracking, packages: d.packages, items }

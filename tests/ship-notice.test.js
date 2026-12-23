@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildShipEmail } from '../api/ship-notice-email.js'
+import { buildShipEmail, rowPieces } from '../api/ship-notice-email.js'
 import { orderNotice, sampleNotice, noticeText, noticeLinks } from '../src/lib/shipNotice.js'
 
 const order = { id: 'DU-2026-1632', clientContact: 'Mario Rossi', clientPhone: '333 123 4567', clientEmail: 'mario@club.it', clientCountry: 'Italia' }
@@ -68,4 +68,11 @@ test('registro avvisi: ultimo invio per spedizione di ordine o campioni', async 
   assert.equal(lastNotice(list, { kind: 'ordine', orderId: 'DU-1', deliveryId: 'd1' }).recipient, 'a@x.it')
   assert.equal(lastNotice(list, { kind: 'campioni', sampleId: 's1' }).recipient, 'c@x.it')
   assert.equal(lastNotice(list, { kind: 'ordine', orderId: 'DU-1', deliveryId: 'd9' }), null)
+})
+
+test('email di spedizione: i pezzi sono quelli delle taglie, senza la quantità prevista', () => {
+  assert.equal(rowPieces({ sizes_adult: { XS: 2, S: 4, M: 4, L: 4, XL: 2, XXL: 0, __qty: 16 }, sizes_kids: {} }), 16)
+  assert.equal(rowPieces({ sizes_adult: { S: 3, M: 5, L: 5, XL: 5, XXL: 3, __qty: 38 }, sizes_kids: { 8: 3, 10: 3, 12: 3, 14: 4, 16: 4 } }), 38)
+  assert.equal(rowPieces({ sizes_adult: { __uni: 20, __qty: 20 }, sizes_kids: null }), 20)
+  assert.equal(rowPieces({ sizes_adult: null, sizes_kids: null }), 0)
 })
