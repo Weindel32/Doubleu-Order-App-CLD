@@ -244,7 +244,7 @@ export const GUIDE = [
         "Omaggio indica la merce regalata: non rientra e non si fattura. I set misure rientrano sempre.",
       ] },
       { q: 'Come segno l’esito?', a: [
-        "Ogni articolo ha il suo esito, perché nello stesso invio possono andare in modo diverso: In attesa, Feedback positivo, Feedback negativo, Preventivo emesso, Ordine acquisito. Segna rientrato chiude i campioni tornati.",
+        "Ogni articolo ha il suo esito, perché nello stesso invio possono andare in modo diverso: In attesa, Feedback positivo, Feedback negativo, Preventivo emesso, Ordine acquisito. Segna rientrato chiude i campioni tornati; anche inserire la data in Rientrato il spunta tutti gli articoli. Se è tornata solo una parte, spunta i singoli articoli.",
       ] },
       { q: 'Quando l’app mi ricorda di sollecitare?', a: [
         "Quando un articolo è ancora senza risposta 10 giorni dopo la consegna (o la spedizione), e quando è superata la data di rientro prevista. I solleciti compaiono nella Dashboard e su Todoist.",

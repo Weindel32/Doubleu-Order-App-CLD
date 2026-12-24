@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js'
 import { setExtraProducts } from '../data/productCatalog.js'
-import { todayISO } from '../utils/samples.js'
+import { todayISO, alignReturned } from '../utils/samples.js'
 import { assembleOrders, assembleShipments, fillClientContacts } from './orderModel.js'
 import { shippingStatus } from './shipping.js'
 
@@ -596,12 +596,12 @@ export async function upsertSampleShipment(shipment) {
   if (shipment.id) {
     const { error } = await supabase.from('sample_shipments').update(row).eq('id', shipment.id)
     if (error) { console.error('upsertSampleShipment update:', error); return null }
-    await replaceSampleItems(shipment.id, shipment.items)
+    await replaceSampleItems(shipment.id, alignReturned(shipment).items)
     return { id: shipment.id, ...row }
   }
   const { data, error } = await supabase.from('sample_shipments').insert(row).select().single()
   if (error) { console.error('upsertSampleShipment insert:', error); return null }
-  await replaceSampleItems(data.id, shipment.items)
+  await replaceSampleItems(data.id, alignReturned(shipment).items)
   return data
 }
 

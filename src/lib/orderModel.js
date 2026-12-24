@@ -3,6 +3,8 @@
 // shipment.items). Funzioni pure: le usano dataService.js nel browser e il
 // connettore MCP lato server, così leggono gli stessi dati allo stesso modo.
 
+import { alignReturned } from '../utils/samples.js'
+
 export function assembleOrders(orders, allKits, allPayments, allArticles) {
   const articlesByKit = {}
   for (const a of allArticles) (articlesByKit[a.kit_id] ||= []).push(a)
@@ -99,6 +101,6 @@ export function fillClientContacts(orders, clients) {
 export function assembleShipments(rows) {
   return (rows || []).map(sh => {
     const { sample_items, ...rest } = sh
-    return { ...rest, items: [...(sample_items || [])].sort((a, b) => (a.position || 0) - (b.position || 0)) }
+    return alignReturned({ ...rest, items: [...(sample_items || [])].sort((a, b) => (a.position || 0) - (b.position || 0)) })
   })
 }

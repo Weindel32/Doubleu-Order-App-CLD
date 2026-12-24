@@ -144,6 +144,26 @@ export const sampleGifted = (sh) => isGift(sh) ? sampleCostValue(sh) : 0
 export const allItemsReturned = (sh) =>
   (sh.items || []).length > 0 && (sh.items || []).every(it => it.returned)
 
+// Data di rientro sull'invio e spunta "Rientrato" sugli articoli dicono
+// la stessa cosa e vanno tenute allineate: la data vale per tutto l'invio.
+// Con la sola data il reso risultava chiuso ma la merce ancora fuori.
+export const alignReturned = (sh) =>
+  sh.returned_date && sh.return_required && !isGift(sh)
+    ? { ...sh, items: (sh.items || []).map(it => it.returned ? it : { ...it, returned: true }) }
+    : sh
+
+// Mettere la data spunta tutti gli articoli, toglierla li riapre.
+export const withReturnedDate = (sh, date) => ({
+  ...sh, returned_date: date, items: (sh.items || []).map(it => ({ ...it, returned: !!date })),
+})
+
+// Spuntare l'ultimo articolo mette la data di oggi; togliere una spunta
+// toglie la data, perché l'invio non è più rientrato per intero.
+export const withItemReturned = (sh, index, returned) => {
+  const items = (sh.items || []).map((it, i) => i === index ? { ...it, returned } : it)
+  return { ...sh, items, returned_date: items.every(it => it.returned) ? (sh.returned_date || todayISO()) : '' }
+}
+
 // ─── Esito per invio: riepilogo dei singoli articoli ─────────────
 // Non collassiamo l'esito a un solo valore: un invio con feedback
 // misto (una riga positiva, una negativa) resta misto in UI.

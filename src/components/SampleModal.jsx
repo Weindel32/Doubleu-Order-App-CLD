@@ -7,6 +7,7 @@ import { OutcomeBadge, RevisionBadge } from './SampleTimeline.jsx'
 import {
   PURPOSES, PURPOSE_LABELS, alwaysReturned, OUTCOMES, OUTCOME_LABELS,
   todayISO, addDaysISO, itemCostValue, itemPriceValue, euro, FOLLOW_UP_DAYS,
+  withReturnedDate, withItemReturned,
 } from '../utils/samples.js'
 import { buildSamplePdf, samplePdfName } from '../utils/pdfSample.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
@@ -333,7 +334,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
               <DatePicker label="Rientro previsto" value={form.return_due_date} onChange={v => set('return_due_date', v)}/>
             </div>
             <div>
-              <DatePicker label="Rientrato il" value={form.returned_date} onChange={v => set('returned_date', v)}/>
+              <DatePicker label="Rientrato il" value={form.returned_date} onChange={v => setForm(f => withReturnedDate(f, v))}/>
             </div>
           </div>
         )}
@@ -428,7 +429,7 @@ export default function SampleModal({ form, setForm, clients = [], prospects = [
 
                   {mustReturn && (
                     <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, cursor: 'pointer', width: 'fit-content' }}>
-                      <input type="checkbox" checked={!!it.returned} onChange={e => setItem(i, 'returned', e.target.checked)}
+                      <input type="checkbox" checked={!!it.returned} onChange={e => { const on = e.target.checked; setForm(f => withItemReturned(f, i, on)) }}
                         style={{ cursor: 'pointer', accentColor: BRASS }}/>
                       <span style={{ fontSize: 13, color: it.returned ? CREAM : MUTED }}>Rientrato</span>
                     </label>
