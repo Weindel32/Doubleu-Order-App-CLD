@@ -85,8 +85,7 @@ function supabaseRepo(db) {
     async readShipment(id) {
       const sh = check('lettura invio', await db.from('sample_shipments').select('*, sample_items(*)').eq('id', id).maybeSingle())
       if (!sh) return null
-      const { sample_items, ...rest } = sh
-      return { ...rest, items: [...(sample_items || [])].sort((a, b) => (a.position || 0) - (b.position || 0)) }
+      return assembleShipments([sh])[0]
     },
     // Tutto quello che serve alle letture, nel formato dell'app (come fetchOrders,
     // fetchSampleShipments e fetchOrderForms nel browser). Pochi dati: si

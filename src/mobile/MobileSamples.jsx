@@ -6,7 +6,7 @@ import {
   PURPOSES, PURPOSE_LABELS, alwaysReturned, OUTCOMES, OUTCOME_LABELS,
   fmtDate, euro, todayISO, addDaysISO, samplePieces, sampleCostValue,
   sampleStats, recipientLabel, needsFollowUp, returnOverdue, returnPending,
-  itemCostValue, itemOutcome, isGift, foreignCountryLabel,
+  itemCostValue, itemOutcome, isGift, foreignCountryLabel, withItemReturned,
 } from '../utils/samples.js'
 import { PurposeBadge, OutcomeBadge, FollowUpBadge, GiftBadge } from '../components/SampleTimeline.jsx'
 import { buildSamplePdf, samplePdfName, documentLanguage } from '../utils/pdfSample.js'
@@ -305,7 +305,7 @@ export default function MobileSamples({ shipments, clients, prospects, onUpsert,
                     <input style={inputStyle} type="number" step="0.01" placeholder="Prezzo al club €" value={it.unit_price} onChange={e => setItem(i, 'unit_price', e.target.value)}/>
                     {mustReturn && (
                       <label style={{ ...checkLabel, color: it.returned ? SUCCESS : MUTED }}>
-                        <input type="checkbox" checked={!!it.returned} onChange={e => setItem(i, 'returned', e.target.checked)} style={{ accentColor: SUCCESS, width: 20, height: 20 }}/>
+                        <input type="checkbox" checked={!!it.returned} onChange={e => { const on = e.target.checked; setForm(f => withItemReturned(f, i, on)) }} style={{ accentColor: SUCCESS, width: 20, height: 20 }}/>
                         Rientrato
                       </label>
                     )}
