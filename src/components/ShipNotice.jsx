@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { CREAM, MUTED, LINE_STRONG, SANS, RAISED, BORDER, OVERLAY, BRASS, INK, GOLD, SUCCESS, SUCCESS_LINE, SUCCESS_SOFT } from '../tokens.js'
 import { noticeLinks } from '../lib/shipNotice.js'
+import { whatsappTarget } from '../lib/whatsapp.js'
 import { authHeader } from '../lib/supabase.js'
 import { useShipNotices, lastNotice, addShipNotice } from '../lib/shipNotices.js'
 import { showAlert } from './ConfirmDialog.jsx'
@@ -123,7 +124,7 @@ export default function ShipNotice({ notice, size = 'sm', style }) {
   return (
     <span style={{ display: 'inline-flex', gap: 6, ...style }}>
       {whatsapp
-        ? <a href={whatsapp} target="_blank" rel="noreferrer" title={`Avvisa il cliente su WhatsApp${missing}`} style={btn(true)}>WhatsApp</a>
+        ? <a href={whatsapp} target={whatsappTarget(whatsapp)} rel="noreferrer" title={`Avvisa il cliente su WhatsApp${missing}`} style={btn(true)}>WhatsApp</a>
         : <span title="Numero del cliente mancante" style={btn(false)}>WhatsApp</span>}
       {email && notice.send
         ? <button type="button" disabled={busy} onClick={openPreview}

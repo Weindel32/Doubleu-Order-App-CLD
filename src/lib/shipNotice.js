@@ -5,6 +5,7 @@
 // In inglese per i destinatari fuori dall'Italia (come le bolle campioni).
 
 import { intlPhone } from './phone.js'
+import { whatsappUrl } from './whatsapp.js'
 import { normalizeCourier, trackingUrl, toDate } from './shipping.js'
 import { recipientCountry } from '../utils/samples.js'
 
@@ -120,7 +121,7 @@ export function noticeLinks(n) {
   const tel = intlPhone(n.phone)
   const email = (n.email || '').trim()
   return {
-    whatsapp: tel ? `https://wa.me/${tel}?text=${encodeURIComponent(whatsappText(n))}` : null,
+    whatsapp: tel ? whatsappUrl(tel, whatsappText(n)) : null,
     email: /^[^\s@<>()",;]+@[^\s@<>()",;]+\.[^\s@<>()",;]+$/.test(email) ? email : null,
   }
 }

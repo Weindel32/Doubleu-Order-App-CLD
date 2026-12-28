@@ -1,5 +1,6 @@
 import { MUTED, LINE, SURFACE, LINE_STRONG, CREAM, SANS } from '../tokens.js'
 import { intlPhone } from '../lib/phone.js'
+import { whatsappUrl, whatsappTarget } from '../lib/whatsapp.js'
 import NavIcon from '../components/NavIcon.jsx'
 
 // Chiama, WhatsApp, Email col referente del club: le cose che si fanno dal
@@ -10,7 +11,7 @@ export default function ContactActions({ phone, email, contact }) {
   const first = (contact || '').split(' ')[0]
   const actions = [
     { label: 'Chiama',   icon: 'phone', href: tel ? `tel:+${tel}` : null },
-    { label: 'WhatsApp', icon: 'chat',  href: tel ? `https://wa.me/${tel}${first ? `?text=${encodeURIComponent(`Ciao ${first}, `)}` : ''}` : null },
+    { label: 'WhatsApp', icon: 'chat',  href: tel ? whatsappUrl(tel, first ? `Ciao ${first}, ` : '') : null },
     { label: 'Email',    icon: 'mail',  href: email ? `mailto:${email}` : null },
   ]
   return (
@@ -27,7 +28,7 @@ export default function ContactActions({ phone, email, contact }) {
         }
         const body = <><NavIcon name={a.icon} size={22}/><span>{a.label}</span></>
         return on
-          ? <a key={a.label} href={a.href} target={a.icon === 'chat' ? '_blank' : undefined} rel="noreferrer" style={style}>{body}</a>
+          ? <a key={a.label} href={a.href} target={whatsappTarget(a.href)} rel="noreferrer" style={style}>{body}</a>
           : <div key={a.label} aria-disabled="true" title={a.icon === 'mail' ? 'Email mancante' : 'Telefono mancante'} style={style}>{body}</div>
       })}
     </div>
