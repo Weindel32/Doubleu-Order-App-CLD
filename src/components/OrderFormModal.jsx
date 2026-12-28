@@ -1,5 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { intlPhone } from '../lib/phone.js'
+import { whatsappUrl, whatsappTarget } from '../lib/whatsapp.js'
 import { CREAM, GOLD, MUTED, CLAY, GREEN, BORDER, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT, RAISED, LINE_STRONG, LINE, SURFACE_2, OVERLAY, BRASS, STEEL, ALERT_SOFT, ALERT_LINE, ALERT, INK, FAINT, SANS } from '../tokens.js'
 import { artPieceCount, orderTotal } from '../utils/helpers.js'
 import { updateOrder } from '../lib/dataService.js'
@@ -103,7 +104,7 @@ const shareText = (order) =>
   `Ciao${order.clientContact ? ' ' + order.clientContact.split(' ')[0] : ''}, ecco il modulo per indicarci le taglie del vostro ordine DOUBLEU. Si compila dal telefono e si salva da solo:`
 
 function whatsappHref(order, url, phone) {
-  return `https://wa.me/${intlPhone(phone)}?text=${encodeURIComponent(`${shareText(order)} ${url}`)}`
+  return whatsappUrl(intlPhone(phone), `${shareText(order)} ${url}`)
 }
 
 // Email dal programma di posta di chi invia (Mail, Gmail, Outlook): parte
@@ -312,7 +313,7 @@ function LinkBox({ order, form, onChange, onPreview }) {
         placeholder="es. 333 123 4567 oppure +41 79…"
         style={{ width: '100%', background: SURFACE_2, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '10px 12px', color: CREAM, fontSize: pfs(16), marginBottom: 10, outline: 'none' }}/>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <a style={{ ...btn(GREEN, validPhone), textDecoration: 'none' }} href={whatsappHref(order, url, phone)} target="_blank" rel="noreferrer" onClick={() => log('whatsapp', phone)}>WhatsApp</a>
+        <a style={{ ...btn(GREEN, validPhone), textDecoration: 'none' }} href={whatsappHref(order, url, phone)} target={whatsappTarget(whatsappHref(order, url, phone))} rel="noreferrer" onClick={() => log('whatsapp', phone)}>WhatsApp</a>
         <a style={{ ...btn(GREEN, false), textDecoration: 'none' }} href={smsHref(order, url, phone)} onClick={() => log('sms', phone)}>SMS</a>
       </div>
       <label style={{ display: 'block', fontSize: pfs(10), color: MUTED, margin: '14px 0 6px' }}>Invia all'email</label>
