@@ -18,9 +18,10 @@ import { fetchOrderForms, pendingFormWarning, formStage } from '../lib/orderForm
 import { productionPlan, shortDay } from '../lib/production.js'
 import { askConfirm, askText, showAlert } from '../components/ConfirmDialog.jsx'
 import DatePicker, { toItalianDate, fromItalianDate } from '../components/DatePicker.jsx'
-import { paymentDue, paymentDelay, overdueSummary, formatItalian, orderInvoices } from '../utils/payments.js'
+import { paymentDue, paymentDelay, overdueSummary, formatItalian, orderInvoices, applyPaymentToggle } from '../utils/payments.js'
 import { exportSizesCSV, exportAllOrdersCSV } from '../utils/exportCSV.js'
-import { quickUpdateStatus, quickTogglePayment } from '../lib/dataService.js'
+import usePaymentToggle from '../hooks/usePaymentToggle.js'
+import { quickUpdateStatus } from '../lib/dataService.js'
 import { STATUS_COLORS, ORDER_STATUSES } from '../tokens.js'
 
 const todayItalian = () => {
@@ -139,24 +140,11 @@ function StatusSelector({ order, onStatusChange }) {
 
 // Colonna Incassato: cella compatta (barra, «€ X di € Y», prossima rata).
 // Clic sulla cella, o «Segna incasso…» nel menu ⋯, apre il pannello delle
-// rate. La logica di incasso è quella di sempre: segnare un incasso chiede
-// data reale e fattura emessa per quel pagamento (è il momento in cui la
-// fattura esiste davvero, dopo ce se ne dimentica); togliere la spunta
-// resta un clic secco.
+// rate. La logica di incasso (data reale e fattura) è in usePaymentToggle,
+// la stessa del telefono; qui togliere la spunta resta un clic secco.
 function PaymentCell({ order, onPaymentToggle, open, onOpen, onClose }) {
   const { paid, pending, total } = paymentSummary(order)
-  const [saving, setSaving] = useState(null)
-  const [asking, setAsking] = useState(null)   // { payment, paidISO, invoice }
-  const save = async (payment, nowPaid, paidDate, invoice) => {
-    setSaving(payment.id)
-    const ok = await quickTogglePayment(payment.id, nowPaid, paidDate, invoice)
-    if (ok) onPaymentToggle(order.id, payment.id, nowPaid, paidDate, invoice)
-    setSaving(null); setAsking(null)
-  }
-  const toggle = (payment) => {
-    if (payment.paid) { save(payment, false, null, ''); return }
-    setAsking({ payment, paidISO: todayISO(), invoice: payment.invoiceNumber || '' })
-  }
+  const { saving, asking, setAsking, toggle, confirm } = usePaymentToggle({ order, onPaymentToggle })
   const [anchorRef, pos] = useAnchor(open, { height: 360, align: 'right' })
   useEffect(() => {
     if (!open) { setAsking(null); return }
@@ -220,10 +208,10 @@ function PaymentCell({ order, onPaymentToggle, open, onOpen, onClose }) {
                 <label style={s.label}>Fattura n. (facoltativo)</label>
                 <input style={s.input} value={asking.invoice} autoFocus placeholder="Es. FPR 23/26"
                   onChange={e=>setAsking(a=>({ ...a, invoice:e.target.value }))}
-                  onKeyDown={e=>{ if (e.key==='Enter' && asking.paidISO) save(asking.payment, true, toItalianDate(asking.paidISO), asking.invoice) }}/>
+                  onKeyDown={e=>{ if (e.key==='Enter') confirm() }}/>
               </div>
               <div style={{ display:'flex', gap:8 }}>
-                <button onClick={()=>save(asking.payment, true, toItalianDate(asking.paidISO), asking.invoice)} disabled={!asking.paidISO || saving} style={{ ...btnStyle(true), flex:1, opacity:(!asking.paidISO||saving)?0.5:1 }}>{saving?'...':'Conferma'}</button>
+                <button onClick={confirm} disabled={!asking.paidISO || saving} style={{ ...btnStyle(true), flex:1, opacity:(!asking.paidISO||saving)?0.5:1 }}>{saving?'...':'Conferma'}</button>
                 <button onClick={()=>setAsking(null)} disabled={!!saving} style={{ ...btnStyle(false), flex:1 }}>Annulla</button>
               </div>
             </div>
@@ -327,7 +315,7 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
     })
 
 
-  const handlePaymentToggle  = (orderId, paymentId, newPaid, paidDate=null, invoice='') => onOrdersChange(orders.map(o=>o.id!==orderId?o:{...o,payments:o.payments.map(p=>p.id===paymentId?{...p,paid:newPaid,paidDate:newPaid?paidDate:null,invoiceNumber:(newPaid&&invoice.trim())?invoice.trim():p.invoiceNumber}:p)}))
+  const handlePaymentToggle  = (orderId, ...change) => onOrdersChange(orders.map(o=>o.id===orderId?applyPaymentToggle(o, ...change):o))
   const handleStatusChange   = (orderId, newStatus, dateFields, cancelFields={}) => onOrdersChange(orders.map(o=>o.id===orderId?{...o,status:newStatus,...(dateFields?{shippedDate:dateFields.shipped_date||null,actualDeliveryDate:dateFields.actual_delivery_date||null}:{}),...('cancel_reason' in cancelFields?{cancelReason:cancelFields.cancel_reason||'',cancelDate:cancelFields.cancel_date||null}:{})}:o))
 
   const th = { ...s.th, padding:'16px 10px', borderBottom:'none', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }

@@ -146,7 +146,7 @@ export const GUIDE = [
         "Finché l'ordine non è consegnato, la scadenza legata alla consegna è una stima.",
       ] },
       { q: 'Come segno un incasso?', a: [
-        "Dal pagamento (Segna come incassato) o da Segna incasso… nel menu della riga in Ordini, indicando la data di incasso. In Ordini il filtro Da incassare mostra gli ordini con importi aperti.",
+        "Dal pagamento (Segna come incassato) o da Segna incasso… nel menu della riga in Ordini, indicando la data di incasso. Dal telefono: apri l'ordine, sezione Pagamenti, Segna incassato, con data reale e numero di fattura; Togli incasso lo annulla. In Ordini il filtro Da incassare mostra gli ordini con importi aperti.",
       ] },
       { q: 'Cos’è il rating pagamenti del cliente?', a: [
         "Si calcola dagli incassi reali, non si scrive a mano: Puntuale, Ritardi lievi (fino a 10 giorni), Ritardi sistematici (fino a 30), Ritardi gravi (oltre), Da valutare finché gli incassi sono troppo pochi. È nella scheda cliente, insieme a ritardo tipico, ritardo peggiore e scaduto.",

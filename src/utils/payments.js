@@ -65,6 +65,17 @@ export function paymentDue(order, payment) {
   return { date: startOfDay(parseDate(payment.date)), estimated: false }
 }
 
+// Ordine con un incasso segnato o tolto: rispecchia quello che
+// quickTogglePayment scrive nel database. Fattura vuota = resta il numero gia'
+// registrato, e togliere l'incasso non lo cancella.
+export function applyPaymentToggle(order, paymentId, paid, paidDate = null, invoice = '') {
+  const inv = (invoice || '').trim()
+  return { ...order, payments: (order.payments || []).map(p => p.id !== paymentId ? p : {
+    ...p, paid, paidDate: paid ? paidDate : null, paidDateVerified: true,
+    invoiceNumber: paid && inv ? inv : p.invoiceNumber,
+  }) }
+}
+
 // Giorni di ritardo di un singolo pagamento.
 // Positivo = in ritardo, negativo = in anticipo, 0 = puntuale, null = non
 // calcolabile (manca la scadenza, o e' una stima su ordine non consegnato).
