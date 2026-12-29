@@ -368,8 +368,10 @@ export async function quickTogglePayment(paymentId, paid, paidDate = null, invoi
     : { paid: false, paid_date: null, paid_date_verified: true }
   const inv = (invoiceNumber || '').trim()
   if (paid && inv) fields.invoice_number = inv
-  const { error } = await supabase.from('payments').update(fields).eq('id', paymentId)
-  if (error) { console.error('quickTogglePayment:', error); return false }
+  // Senza righe toccate (rata eliminata o rifatta altrove, sessione scaduta) il
+  // database non da' errore: va trattato come un salvataggio non riuscito.
+  const { data, error } = await supabase.from('payments').update(fields).eq('id', paymentId).select('id')
+  if (error || !data?.length) { console.error('quickTogglePayment:', error || 'rata non trovata'); return false }
   return true
 }
 

@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import ContactActions from './ContactActions.jsx'
+import MobilePayments from './MobilePayments.jsx'
 import { eur2 } from './format.js'
-import { GOLD, MUTED, CREAM, CLAY, SURFACE, GREEN, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT, STEEL, ALERT_SOFT, SUCCESS_SOFT, LINE, LINE_SOFT, INK, ALERT_LINE, RAISED, LINE_STRONG, SUCCESS_LINE, ALERT, statusLabel, FAINT, SANS, SERIF, NUMS } from '../tokens.js'
+import { GOLD, MUTED, CREAM, CLAY, SURFACE, GREEN, ADULT_SIZES, KIDS_SIZES, CLAY_TEXT, GREEN_TEXT, STEEL, ALERT_SOFT, SUCCESS_SOFT, LINE, LINE_SOFT, INK, ALERT_LINE, RAISED, LINE_STRONG, SUCCESS_LINE, statusLabel, FAINT, SANS, SERIF, NUMS } from '../tokens.js'
 import { badgeStyle } from '../tokens.js'
 import { secondaryBtn, labelCaps, Section, InfoRow } from './ui.jsx'
 import { applyDeliveryUpdate, getAllArticles, artPieceCount, orderSubtotal, orderIVA, orderShipping, orderDiscount, orderTotal, paymentSummary, daysUntilDelivery, artDiscountApplied } from '../utils/helpers.js'
-import { paymentDue, paymentDelay, formatItalian, orderInvoices } from '../utils/payments.js'
+import { orderInvoices } from '../utils/payments.js'
 import OrderFormModal from '../components/OrderFormModal.jsx'
 import BollaModal from '../components/BollaModal.jsx'
 import { hasInfo, TrackingLink } from '../components/DeliveryInfo.jsx'
@@ -82,7 +83,7 @@ const sizePill = {
 
 export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
   const articles = getAllArticles(order)
-  const { total, paid, pending, residual } = paymentSummary(order)
+  const { total } = paymentSummary(order)
   const days = daysUntilDelivery(order)
   const subtotal = orderSubtotal(order)
   const shipping = orderShipping(order)
@@ -313,44 +314,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
 
         <KitMarginSection orderId={order.id}/>
 
-        {/* Pagamenti */}
-        {(order.payments || []).length > 0 && (
-          <Section title="Pagamenti">
-            {(order.payments || []).map((p, i) => (
-              <div key={i} style={{
-                display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12,
-                padding: '12px 0', borderBottom: `1px solid ${LINE_SOFT}`,
-              }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 500, color: p.paid ? GREEN : CREAM }}>
-                    {p.paid ? '✓' : '○'} {p.type}
-                  </div>
-                  {(() => {
-                    const due   = paymentDue(order, p)
-                    const delay = paymentDelay(order, p)
-                    const late  = !p.paid && delay !== null && delay > 0
-                    return (<>
-                      {due.date && <div style={{ fontSize: 13, color: late ? ALERT : FAINT, marginTop: 3 }}>
-                        {formatItalian(due.date)}{late ? ` · scaduto da ${delay}gg` : ''}
-                      </div>}
-                      {p.paid && p.paidDate && <div style={{ fontSize: 13, color: GREEN_TEXT, marginTop: 2 }}>Incassato il {p.paidDate}</div>}
-                    </>)
-                  })()}
-                  {p.method && <div style={{ fontSize: 13, color: FAINT, marginTop: 2 }}>{p.method}</div>}
-                  {p.invoiceNumber && <div style={{ fontSize: 13, color: FAINT, marginTop: 2 }}>Fatt. {p.invoiceNumber}</div>}
-                </div>
-                <div style={{ fontSize: 15, fontWeight: 500, color: p.paid ? GREEN : CREAM, fontVariantNumeric: NUMS, whiteSpace: 'nowrap' }}>
-                  {fmt(parseFloat(p.amount) || 0)}
-                </div>
-              </div>
-            ))}
-            <div style={{ padding: '12px 0', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: 14, fontVariantNumeric: NUMS }}>
-              <span style={{ color: GREEN_TEXT }}>Pagato: {fmt(paid)}</span>
-              {pending > 0 && <span style={{ color: MUTED }}>Atteso: {fmt(pending)}</span>}
-              {residual > 0 && <span style={{ color: CLAY_TEXT }}>Residuo: {fmt(residual)}</span>}
-            </div>
-          </Section>
-        )}
+        <MobilePayments order={order} onOrderUpdated={onOrderUpdated}/>
 
         {/* Note */}
         {order.notes && (
