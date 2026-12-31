@@ -15,6 +15,9 @@ import { fetchOrderFormFor, formStage } from '../lib/orderForms.js'
 import { productionPlan, shortDay } from '../lib/production.js'
 import { delayInfo } from '../lib/delay.js'
 import { buildRecapPdf, recapPdfName } from '../utils/pdfRecap.js'
+import { buildClientPdf, clientPdfName } from '../utils/pdfClient.js'
+import { buildProductionPdf, productionPdfName } from '../utils/pdfProduction.js'
+import { DOC } from '../lib/documents.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { KitMarginSection } from '../components/KitMargin.jsx'
@@ -72,6 +75,39 @@ function OrderFormCard({ order, onOrderUpdated }) {
         onFormChange={f => setForm(f.status === 'revocato' ? null : f)}
         onOrderUpdated={onOrderUpdated}/>}
     </>
+  )
+}
+
+// PDF dell'ordine: su iPhone aprono Condividi (WhatsApp, Mail, File). Uno alla volta.
+const DOCUMENTS = [
+  { key: 'client', hint: 'Con prezzi, per il club', name: clientPdfName, build: buildClientPdf },
+  { key: 'recap', hint: 'Senza prezzi, da far confermare', name: recapPdfName, build: async (o) => buildRecapPdf(o, (await fetchOrderFormFor(o.id))?.submitted_at) },
+  { key: 'production', hint: 'Per il laboratorio', name: productionPdfName, build: buildProductionPdf },
+]
+function OrderDocuments({ order }) {
+  const [busy, setBusy] = useState(null)
+  const open = async (d) => {
+    setBusy(d.key)
+    try { await shareOrDownload(await d.build(order), d.name(order)) }
+    catch (e) { console.error(`${DOC[d.key]}:`, e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }
+    setBusy(null)
+  }
+  return (
+    <Section title="Documenti">
+      {DOCUMENTS.map(d => (
+        <button key={d.key} onClick={() => open(d)} disabled={!!busy} style={{
+          width: '100%', minHeight: 56, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', textAlign: 'left',
+          background: 'none', border: 0, borderBottom: `1px solid ${LINE_SOFT}`, color: CREAM, fontFamily: SANS, cursor: 'pointer',
+          opacity: busy && busy !== d.key ? 0.5 : 1, WebkitTapHighlightColor: 'transparent',
+        }}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 15, fontWeight: 500 }}>{DOC[d.key]}</span>
+            <span style={{ display: 'block', fontSize: 13, color: FAINT, marginTop: 2 }}>{busy === d.key ? 'Creo il PDF…' : d.hint}</span>
+          </span>
+          <span aria-hidden="true" style={{ color: FAINT, fontSize: 22, lineHeight: 1 }}>›</span>
+        </button>
+      ))}
+    </Section>
   )
 }
 
@@ -153,17 +189,6 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
 
         <OrderFormCard order={order} onOrderUpdated={onOrderUpdated}/>
 
-        {/* Riepilogo senza prezzi da mandare al club per la conferma (Condividi → PDF dal telefono) */}
-        <button onClick={async () => {
-          // PDF vero: niente link e data aggiunti dalla stampa di Safari. Si condivide (WhatsApp, Mail…) o si scarica.
-          try {
-            const form = await fetchOrderFormFor(order.id)
-            await shareOrDownload(await buildRecapPdf(order, form?.submitted_at), recapPdfName(order))
-          } catch (e) { console.error('Riepilogo taglie:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }
-        }} style={{ ...secondaryBtn, marginTop: 10, minHeight: 48, padding: '12px 16px', textAlign: 'left', lineHeight: 1.35 }}>
-          Riepilogo taglie senza prezzi <span style={{ color: FAINT, fontSize: 13, fontWeight: 400 }}>· da far confermare al club</span>
-        </button>
-
         {/* Spedizioni: registrarne una nuova e vedere quelle fatte (corriere, tracking, colli) */}
         {canShip && (
           <button onClick={() => setShipOpen(true)} style={{ ...secondaryBtn, marginTop: 10, minHeight: 48, padding: '12px 16px', textAlign: 'left' }}>
@@ -195,6 +220,8 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
           </div>
         )}
         {shipOpen && <BollaModal order={order} onClose={() => setShipOpen(false)} onOrderUpdate={next => onOrderUpdated?.(applyDeliveryUpdate(order, next))} />}
+
+        <OrderDocuments order={order}/>
 
         {/* Nota ordine */}
         {order.orderNote && (

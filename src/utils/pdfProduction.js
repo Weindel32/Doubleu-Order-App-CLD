@@ -1,3 +1,4 @@
+import { DOC } from '../lib/documents.js'
 import { getAllArticles, artPieceCount } from '../utils/helpers.js'
 import { newPdf, C, pdfName, sizeGrids, sizeGridsCount } from '../lib/pdfKit.js'
 
@@ -7,7 +8,7 @@ import { newPdf, C, pdfName, sizeGrids, sizeGridsCount } from '../lib/pdfKit.js'
 //   const blob = await buildProductionPdf(order)
 //   await shareOrDownload(blob, productionPdfName(order))
 
-export const productionPdfName = (order) => pdfName('Scheda produzione', order?.id, order?.client)
+export const productionPdfName = (order) => pdfName(DOC.production, order?.id, order?.client)
 
 // Fasi da spuntare a mano in laboratorio
 const PHASES = ['CRTM', 'TESS', 'TAGLIO', 'RIC/ST', 'CONF', 'PRONTO']
