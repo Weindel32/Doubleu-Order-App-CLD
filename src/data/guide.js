@@ -106,6 +106,7 @@ export const GUIDE = [
       ] },
       { q: 'Come segno che un ritardo non dipende da noi?', a: [
         "Nella scheda Consegne dell'ordine, sotto le date: scegli a chi è dovuto il ritardo (Cliente, Produzione o Fornitore), aggiungi se serve una riga di nota e salva. L'ordine resta tra gli avvisi della Dashboard, con la causa in evidenza. È una nota interna: non finisce nei documenti per il club.",
+        "In Analytics la voce Senza ritardi cliente mostra la puntualità media escludendo gli ordini consegnati in ritardo per causa del cliente, accanto al dato complessivo. I ritardi di produzione e fornitore restano nel conto.",
       ] },
       { q: 'Come funzionano i tempi di produzione?', a: [
         "Si contano i giorni lavorativi (lunedì–venerdì, festività escluse) dall'arrivo delle taglie del club: con taglie ricevute da lunedì a mercoledì si parte il giorno lavorativo dopo, da giovedì il lunedì successivo. Se non indichi i giorni, l'app ne usa 30. L'inizio si può anche fissare a mano.",
