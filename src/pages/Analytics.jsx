@@ -2,7 +2,11 @@ import { useState, useRef, useEffect } from 'react'
 import PageHeader from '../components/PageHeader.jsx'
 import StatCard from '../components/StatCard.jsx'
 import { MUTED, CREAM, FAINT, STEEL, BRASS, SUCCESS, ALERT, INK, SURFACE, RAISED, LINE, LINE_SOFT, LINE_STRONG, CHIP_BORDER, SANS, SERIF, NUMS, statusLabel } from '../tokens.js'
-import { s } from '../tokens.js'
+import { s, btnStyle } from '../tokens.js'
+import { showAlert } from '../components/ConfirmDialog.jsx'
+import { annualReport, reportYears } from '../lib/annualReport.js'
+import { buildAnnualPdf, annualPdfName } from '../utils/pdfAnnual.js'
+import { shareOrDownload } from '../lib/sizesPdf.js'
 import { getAllArticles, artPieceCount, orderTotal, isConfirmed, isCancelled } from '../utils/helpers.js'
 import { clientPaymentDelays, MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
 import { deliveryPerformance } from '../lib/delay.js'
@@ -356,6 +360,32 @@ function ChannelsAnalytics({ prospects, confirmed }) {
   )
 }
 
+// Report PDF di un anno: due pagine, per la chiusura o per chi non usa l'app.
+function AnnualReportButton({ orders }) {
+  const years = reportYears(orders)
+  const [picked, setPicked] = useState(null)
+  const [busy, setBusy] = useState(false)
+  if (!years.length) return null
+  const year = years.includes(picked) ? picked : years[0]
+  const download = async () => {
+    setBusy(true)
+    try {
+      const r = annualReport(orders, year)
+      await shareOrDownload(await buildAnnualPdf(r), annualPdfName(r))
+    } catch (e) {
+      console.error('Report annuale:', e)
+      showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] })
+    }
+    setBusy(false)
+  }
+  return (<>
+    <select aria-label="Anno del report" value={year} onChange={e => setPicked(+e.target.value)} style={{ ...s.input, width: 'auto' }}>
+      {years.map(y => <option key={y} value={y}>{y}</option>)}
+    </select>
+    <button style={btnStyle(false)} onClick={download} disabled={busy}>{busy ? 'Creo il PDF…' : 'Report PDF'}</button>
+  </>)
+}
+
 export default function Analytics({ orders, shipments = [], prospects = [] }) {
   const quotes    = orders.filter(o => o.status === 'PREVENTIVO')
   const confirmed = orders.filter(isConfirmed)
@@ -489,7 +519,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
 
   return (
     <div>
-      <PageHeader label="Produzione · pezzi e referenze" title="Analytics"/>
+      <PageHeader label="Produzione · pezzi e referenze" title="Analytics" actions={<AnnualReportButton orders={orders}/>}/>
 
       {/* ── Fascia KPI ── */}
       <section style={band}>

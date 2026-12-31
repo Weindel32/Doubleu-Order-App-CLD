@@ -1,5 +1,5 @@
 import { ADULT_SIZES, KIDS_SIZES } from '../tokens.js'
-import { getAllArticles, artPieceCount } from '../utils/helpers.js'
+import { getAllArticles, artPieceCount, paymentSummary, isConfirmed } from '../utils/helpers.js'
 import {
   PURPOSE_LABELS, OUTCOME_LABELS, fmtDate, recipientLabel, itemOutcome, isGift,
   samplePieces, sampleCostValue, samplePriceValue, sampleShipping, sampleInvested,
@@ -92,28 +92,27 @@ export function exportSizesCSV(order) {
   URL.revokeObjectURL(url)
 }
 
-// Summary CSV across all orders
-export function exportAllOrdersCSV(orders) {
-  const rows = []
-  rows.push(['DOUBLEU - Export Archivio Ordini', '', '', '', '', '', '', ''])
-  rows.push(['Generato il', new Date().toLocaleDateString('it-IT'), '', '', '', '', '', ''])
-  rows.push([])
-  rows.push(['Codice', 'Cliente', 'Data', 'Consegna', 'Stato', 'Pezzi', 'Totale €', 'Pagato €', 'Sospeso €'])
-
+// Archivio ordini. Il totale si calcola (sull'ordine non è salvato). Atteso =
+// rate pianificate non incassate; Da pianificare = quanto manca oltre le
+// rate. Preventivi e annullati non sono crediti: quelle due colonne restano vuote.
+export function allOrdersRows(orders) {
+  const rows = [
+    ['DOUBLEU - Export Archivio Ordini'],
+    ['Generato il', new Date().toLocaleDateString('it-IT')],
+    [],
+    ['Codice', 'Cliente', 'Data', 'Consegna', 'Stato', 'Pezzi', 'Totale €', 'Pagato €', 'Atteso €', 'Da pianificare €'],
+  ]
   orders.forEach(o => {
-    const paid    = (o.payments || []).filter(p => p.paid).reduce((s, p)  => s + p.amount, 0)
-    const pending = (o.payments || []).filter(p => !p.paid).reduce((s, p) => s + p.amount, 0)
+    const { total, paid, pending, residual } = paymentSummary(o)
+    const due = (n) => isConfirmed(o) ? n.toFixed(2) : ''
     rows.push([o.id, o.client, o.date, o.deliveryDate || '', o.status, o.pieces,
-      o.total ?? '', paid.toFixed(2), pending.toFixed(2)])
+      total.toFixed(2), paid.toFixed(2), due(pending), due(residual)])
   })
+  return rows
+}
 
-  const csv  = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g,'""')}"`).join(',')).join('\n')
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
-  const url  = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url; link.download = `DOUBLEU_Archivio_${new Date().toLocaleDateString('it-IT').replace(/\//g,'-')}.csv`
-  document.body.appendChild(link); link.click(); document.body.removeChild(link)
-  URL.revokeObjectURL(url)
+export function exportAllOrdersCSV(orders) {
+  downloadCSV(allOrdersRows(orders), `DOUBLEU_Archivio_${new Date().toLocaleDateString('it-IT').replace(/\//g,'-')}.csv`)
 }
 
 // Registro campionature: una riga per articolo inviato, cos\u00EC il file \u00E8
