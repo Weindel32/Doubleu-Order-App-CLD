@@ -267,6 +267,7 @@ export const GUIDE = [
       ] },
       { q: 'Posso avere un report in PDF?', a: [
         "In alto a destra in Analytics scegli l'anno e premi Report PDF: due pagine con fatturato e confronto con l'anno prima, incassato e da incassare, primi club, consegne, preventivi e pezzi per categoria. Nella pagina i numeri sono su tutti gli anni, nel report solo su quello scelto.",
+        "Il report riporta anche il margine lordo dell'anno e dei primi club, dai consuntivi del Production Sheet: conta solo gli ordini con spese registrate, e la copertura dice quanto pesano sul netto dell'anno. Finché ci sono consuntivi aperti il margine è provvisorio.",
         "Per i dati riga per riga usa Esporta CSV in Ordini: totale, pagato, atteso (rate pianificate) e da pianificare di ogni ordine.",
       ] },
       { q: 'Cosa trovo nelle altre sezioni?', a: [

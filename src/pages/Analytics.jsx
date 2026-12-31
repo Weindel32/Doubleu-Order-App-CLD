@@ -4,7 +4,8 @@ import StatCard from '../components/StatCard.jsx'
 import { MUTED, CREAM, FAINT, STEEL, BRASS, SUCCESS, ALERT, INK, SURFACE, RAISED, LINE, LINE_SOFT, LINE_STRONG, CHIP_BORDER, SANS, SERIF, NUMS, statusLabel } from '../tokens.js'
 import { s, btnStyle } from '../tokens.js'
 import { showAlert } from '../components/ConfirmDialog.jsx'
-import { annualReport, reportYears } from '../lib/annualReport.js'
+import { annualReport, reportOrders, reportYears } from '../lib/annualReport.js'
+import { fetchOrderMargins } from '../lib/orderMarginsApi.js'
 import { buildAnnualPdf, annualPdfName } from '../utils/pdfAnnual.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { getAllArticles, artPieceCount, orderTotal, isConfirmed, isCancelled } from '../utils/helpers.js'
@@ -370,8 +371,12 @@ function AnnualReportButton({ orders }) {
   const download = async () => {
     setBusy(true)
     try {
-      const r = annualReport(orders, year)
+      // Il margine arriva dal Production Sheet: se non risponde il report esce lo stesso, senza
+      const margins = await fetchOrderMargins(reportOrders(orders, year).map(o => o.id))
+        .catch(e => { console.error('Margini:', e); return null })
+      const r = annualReport(orders, year, margins)
       await shareOrDownload(await buildAnnualPdf(r), annualPdfName(r))
+      if (!margins) showAlert({ title: 'Report senza margine', body: ['Il Production Sheet non ha risposto: il PDF contiene tutto il resto. Riprova tra poco per avere anche il margine.'] })
     } catch (e) {
       console.error('Report annuale:', e)
       showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] })
