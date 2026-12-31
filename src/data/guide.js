@@ -40,7 +40,7 @@ export const GUIDE = [
       { q: 'Cosa compare nella lista Da fare?', a: [
         "Le voci sono in ordine di urgenza:",
         "- Credito scaduto: un ordine confermato con un pagamento oltre la scadenza, dal ritardo più lungo.",
-        "- Consegna: un ordine vicino alla data di consegna (entro i giorni di alert dell'ordine, 7 se non indicati) o già in ritardo. Se sull'ordine c'è una nota sul ritardo, accanto al club compare la causa e passandoci sopra si legge la nota.",
+        "- Consegna: un ordine vicino alla data di consegna (entro i giorni di alert dell'ordine, 7 se non indicati) o già in ritardo. Se sull'ordine c'è una nota sul ritardo, accanto ai giorni di ritardo compare la causa e passandoci sopra si legge la nota.",
         "- Richiesta del cliente / Taglie da applicare: il club ha inviato il modulo taglie o ha chiesto una modifica.",
         "- Taglie mancanti: articoli di un ordine ancora senza taglie.",
         "- Preventivo fermo: un preventivo attivo senza movimenti da almeno 7 giorni, da sollecitare.",

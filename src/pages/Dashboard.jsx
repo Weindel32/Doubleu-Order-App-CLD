@@ -148,20 +148,20 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
             ) : (
               <div style={{ borderTop: `1px solid ${LINE}` }}>
                 {visible.map(t => (
-                  <div key={t.key} role="button" tabIndex={0} onClick={t.onClick} onKeyDown={e => { if (e.key === 'Enter') t.onClick() }} style={rowGrid} {...hover}>
+                  <div key={t.key} role="button" tabIndex={0} onClick={t.onClick} onKeyDown={e => { if (e.key === 'Enter') t.onClick() }} style={t.delay ? { ...rowGrid, gridTemplateColumns: '150px minmax(0,1fr) auto' } : rowGrid} {...hover}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, letterSpacing: '0.06em', color: MUTED, textTransform: 'uppercase', minWidth: 0 }}>
                       <span style={{ width: 7, height: 7, borderRadius: '50%', background: t.color, flex: 'none' }}/>
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.kind}</span>
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                        <span style={{ fontSize: 15, fontWeight: 500, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</span>
-                        <DelayBadge delay={t.delay}/>
-                      </div>
+                      <div style={{ fontSize: 15, fontWeight: 500, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</div>
                       <div style={{ fontSize: 12.5, color: FAINT, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontVariantNumeric: NUMS }}>{t.sub}</div>
                     </div>
                     <div style={{ textAlign: 'right', fontVariantNumeric: NUMS }}>
-                      <div style={{ fontSize: 13, fontWeight: 500, color: t.prio === 1 ? ALERT : CREAM }}>{t.right}</div>
+                      {/* La causa sta accanto al ritardo, non al club: è del ritardo che parla */}
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 10, fontSize: 13, fontWeight: 500, color: t.prio === 1 ? ALERT : CREAM }}>
+                        <DelayBadge delay={t.delay}/>{t.right}
+                      </div>
                       <div style={{ fontSize: 12, color: FAINT, marginTop: 3 }}>{t.rightSub}</div>
                     </div>
                   </div>
