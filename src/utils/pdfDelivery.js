@@ -1,3 +1,4 @@
+import { DOC } from '../lib/documents.js'
 import { getAllArticles, artPieceCount } from '../utils/helpers.js'
 import { newPdf, C, pdfName, sizeGrids, sizeGridsCount } from '../lib/pdfKit.js'
 
@@ -8,7 +9,7 @@ import { newPdf, C, pdfName, sizeGrids, sizeGridsCount } from '../lib/pdfKit.js'
 // Vettore, tracking e colli compaiono solo se noti (dalla spedizione registrata).
 //   await shareOrDownload(blob, deliveryPdfName(order))
 
-export const deliveryPdfName = (order) => pdfName('Bolla di consegna', order?.id, order?.client)
+export const deliveryPdfName = (order) => pdfName(DOC.delivery, order?.id, order?.client)
 
 export async function buildDeliveryPdf(order, selectedArticles = null, shipDate = null, info = null) {
   const k = await newPdf(deliveryPdfName(order).replace(/\.pdf$/, ''))

@@ -94,10 +94,10 @@ export const GUIDE = [
         "Attivi (predefinito): gli ordini ancora da consegnare del tutto, cioè confermati, in produzione e consegnati in parte. Poi un filtro per ogni stato, Da incassare e Tutti. Accanto a ogni filtro c'è quanti ordini contiene.",
       ] },
       { q: 'Quali documenti posso generare?', a: [
-        "Dal menu Documenti o dal menu della riga:",
-        "- PDF cliente: l'ordine con i prezzi, per il club.",
+        "Da Scarica PDF dentro l'ordine o dal menu della riga; dal telefono, nella sezione Documenti dell'ordine:",
+        "- Conferma ordine: l'ordine con i prezzi, per il club.",
         "- Scheda produzione: articoli e taglie per il laboratorio, senza prezzi.",
-        "- Riepilogo taglie (senza prezzi): da far confermare al club.",
+        "- Riepilogo ordine: articoli e taglie senza prezzi, da far confermare al club.",
         "- Esporta taglie (CSV).",
         "- Bolla di consegna: per le consegne parziali (vedi sotto).",
       ] },

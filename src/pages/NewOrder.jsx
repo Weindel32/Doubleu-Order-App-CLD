@@ -19,6 +19,7 @@ import { createOrder, updateOrder, generateOrderId, saveProductionPlan, saveDela
 import { workingDaysBetween } from '../lib/shipping.js'
 import { pendingFormWarning, syncFormLabels, fetchOrderFormFor } from '../lib/orderForms.js'
 import { productionPlan, shortDay, DEFAULT_PRODUCTION_DAYS } from '../lib/production.js'
+import { DOC } from '../lib/documents.js'
 import { DELAY_CAUSES, delayInfo } from '../lib/delay.js'
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
 import PaymentsPanel             from '../components/PaymentsPanel.jsx'
@@ -417,9 +418,9 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   // ── Interfaccia (solo presentazione: dati e azioni sono quelli sopra) ──
   const eur = (v) => formatEuro(v)
   const pdfFail = (what) => (e) => { console.error(what + ':', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }
-  const downloadClientPdf  = () => buildClientPdf(currentOrder).then(b=>shareOrDownload(b, clientPdfName(currentOrder))).catch(pdfFail('PDF cliente'))
+  const downloadClientPdf  = () => buildClientPdf(currentOrder).then(b=>shareOrDownload(b, clientPdfName(currentOrder))).catch(pdfFail(DOC.client))
   const downloadProdPdf    = () => buildProductionPdf(currentOrder).then(b=>shareOrDownload(b, productionPdfName(currentOrder))).catch(pdfFail('Scheda produzione'))
-  const downloadRecapPdf   = () => buildRecapPdf(currentOrder, sizesSubmittedAt).then(b=>shareOrDownload(b, recapPdfName(currentOrder))).catch(pdfFail('Riepilogo taglie'))
+  const downloadRecapPdf   = () => buildRecapPdf(currentOrder, sizesSubmittedAt).then(b=>shareOrDownload(b, recapPdfName(currentOrder))).catch(pdfFail(DOC.recap))
   // Registrare una spedizione: ordine confermato (anche già consegnato, per un rinvio)
   const canShip            = ['CONFERMATO','IN PRODUZIONE','CONSEGNA PARZIALE','SPEDITO','CONSEGNATO'].includes(status)
   const downloadBolla      = () => buildDeliveryPdf(currentOrder).then(b=>shareOrDownload(b, deliveryPdfName(currentOrder))).catch(pdfFail('Bolla'))
@@ -647,15 +648,15 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
         <div style={{display:'flex',alignItems:'center',gap:14,flexWrap:'wrap'}}>
           <SaveStatusBadge isDirty={isDirty} saving={saving} savedAt={savedAt}/>
           <RowMenu buttonLabel="Scarica PDF" items={[
-            { label:'PDF cliente', onClick:downloadClientPdf },
-            { label:'PDF produzione', onClick:downloadProdPdf },
-            { label:'Riepilogo taglie', onClick:downloadRecapPdf },
-            { label:'Bolla di consegna', onClick:downloadBolla },
+            { label:DOC.client, onClick:downloadClientPdf },
+            { label:DOC.production, onClick:downloadProdPdf },
+            { label:`${DOC.recap} (senza prezzi)`, onClick:downloadRecapPdf },
+            { label:`${DOC.delivery} (completa)`, onClick:downloadBolla },
           ]}/>
           <button style={{...btnStyle(false),opacity:editOrder?.id?1:0.4,cursor:editOrder?.id?'pointer':'default'}} onClick={openFormModal}
             title={editOrder?.id ? 'Modulo taglie da mandare al club' : 'Disponibile dopo il primo salvataggio'}>Modulo taglie</button>
           <RowMenu size={40} items={[
-            { label:'✓ Conferma ordine', onClick:()=>handleSave(true), title:'Salva con stato Confermato', disabled:saving },
+            { label:'✓ Segna confermato', onClick:()=>handleSave(true), title:'Salva con stato Confermato', disabled:saving },
             { label:'Esporta taglie (CSV)', onClick:()=>exportSizesCSV(currentOrder) },
             { label:'Segnala criticità…', onClick:()=>setIssueModal(true), disabled:!clientId, title:clientId?undefined:'Scegli prima un cliente in anagrafica' },
             { section:' ' },
@@ -734,7 +735,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
           <div style={{...grid(3), alignItems:'start'}}>
             <Field label="Data ordine *"><DatePicker value={orderDate} onChange={setOrderDate}/></Field>
             <Field label="Tipo ordine">{segment([['istituzionale','Istituzionale'],['soci','Soci / Shop']], orderType, setOrderType, 'Tipo ordine')}</Field>
-            <Field label="PDF cliente"><div style={{minHeight:40,display:'flex',alignItems:'center'}}>{toggle(showTotal, ()=>setShowTotal(!showTotal), 'Mostra il totale')}</div></Field>
+            <Field label="Conferma ordine (PDF)"><div style={{minHeight:40,display:'flex',alignItems:'center'}}>{toggle(showTotal, ()=>setShowTotal(!showTotal), 'Mostra il totale')}</div></Field>
           </div>
         </div>
 
@@ -745,7 +746,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
               <input style={inp} value={orderNote} onChange={e=>setOrderNote(e.target.value)} placeholder="Es. Ordine effettuato da Fabian Arnold per conto di MTC"/>
             </Field>
             <Field label="Note per il cliente"><textarea rows={4} style={{...inp,resize:'vertical'}} value={clientNotes} onChange={e=>setCN(e.target.value)} placeholder="Es. Consegna stimata 35 gg lavorativi..."/></Field>
-            <Field label="Note produzione (uso interno)" note="Solo nel PDF Produzione"><textarea rows={4} style={{...inp,resize:'vertical',borderColor:ALERT_LINE}} value={productionNotes} onChange={e=>setPN(e.target.value)} placeholder="Es. Piping bianco manica raglan..."/></Field>
+            <Field label="Note produzione (uso interno)" note="Solo nella Scheda produzione"><textarea rows={4} style={{...inp,resize:'vertical',borderColor:ALERT_LINE}} value={productionNotes} onChange={e=>setPN(e.target.value)} placeholder="Es. Piping bianco manica raglan..."/></Field>
           </div>
         </div>
 
@@ -956,7 +957,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
             <div style={{...sectionTitle,marginBottom:0}}>Consegne articoli</div>
             <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
               {canShip && <button style={{...btnStyle(true),minHeight:32,padding:'0 14px',fontSize:12.5}} onClick={()=>setShowBollaModal(true)}>+ Registra spedizione</button>}
-              <button style={smallBtn} onClick={downloadBolla} title="Bolla dell'ordine completo">↓ Bolla completa</button>
+              <button style={smallBtn} onClick={downloadBolla} title="Bolla dell'ordine completo">↓ Bolla di consegna</button>
             </div>
           </div>
           {!showDelivery ? (

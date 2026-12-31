@@ -19,6 +19,7 @@ import { productionPlan, shortDay } from '../lib/production.js'
 import { askConfirm, askText, showAlert } from '../components/ConfirmDialog.jsx'
 import DatePicker, { toItalianDate, fromItalianDate } from '../components/DatePicker.jsx'
 import { paymentDue, paymentDelay, overdueSummary, formatItalian, orderInvoices, applyPaymentToggle } from '../utils/payments.js'
+import { DOC } from '../lib/documents.js'
 import { exportSizesCSV, exportAllOrdersCSV } from '../utils/exportCSV.js'
 import usePaymentToggle from '../hooks/usePaymentToggle.js'
 import { quickUpdateStatus } from '../lib/dataService.js'
@@ -443,10 +444,10 @@ export default function Orders({ orders, setView, setEditOrder, onReorder, onDel
                     <div style={{display:'flex',justifyContent:'flex-end'}}>
                       <RowMenu label="Azioni ordine" items={[
                         { section: 'Documenti' },
-                        { label: 'Scheda produzione', onClick: () => buildProductionPdf(o).then(b => shareOrDownload(b, productionPdfName(o))).catch(e => { console.error('Scheda produzione:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
-                        { label: 'PDF cliente', onClick: () => buildClientPdf(o).then(b => shareOrDownload(b, clientPdfName(o))).catch(e => { console.error('PDF cliente:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
-                        { label: 'Riepilogo taglie (senza prezzi)', onClick: () => buildRecapPdf(o, formsByOrder[o.id]?.submitted_at).then(b => shareOrDownload(b, recapPdfName(o))).catch(e => { console.error('Riepilogo taglie:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
-                        { label: 'Bolla ordine completo', onClick: () => buildDeliveryPdf(o).then(b => shareOrDownload(b, deliveryPdfName(o))).catch(e => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
+                        { label: DOC.production, onClick: () => buildProductionPdf(o).then(b => shareOrDownload(b, productionPdfName(o))).catch(e => { console.error('Scheda produzione:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
+                        { label: DOC.client, onClick: () => buildClientPdf(o).then(b => shareOrDownload(b, clientPdfName(o))).catch(e => { console.error('Conferma ordine:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
+                        { label: `${DOC.recap} (senza prezzi)`, onClick: () => buildRecapPdf(o, formsByOrder[o.id]?.submitted_at).then(b => shareOrDownload(b, recapPdfName(o))).catch(e => { console.error('Riepilogo ordine:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
+                        { label: `${DOC.delivery} (completa)`, onClick: () => buildDeliveryPdf(o).then(b => shareOrDownload(b, deliveryPdfName(o))).catch(e => { console.error('Bolla:', e); showAlert({ title: 'PDF non creato', body: ['Riprova tra poco.'] }) }) },
                         { section: 'Azioni' },
                         ...(SHIPPABLE.includes(o.status) ? [{ label: 'Registra spedizione…', onClick: () => setBollaOrder(o) }] : []),
                         { label: 'Segna incasso…', onClick: () => setPayOpenId(o.id) },

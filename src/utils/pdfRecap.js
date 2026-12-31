@@ -1,3 +1,4 @@
+import { DOC } from '../lib/documents.js'
 import { ADULT_SIZES, KIDS_SIZES } from '../tokens.js'
 import { getAllArticles, artPieceCount } from '../utils/helpers.js'
 import { italianDay } from '../lib/production.js'
@@ -15,7 +16,7 @@ const NAVY = '#1a2744', CREAM = '#f5f0e8', GOLD = '#b8965a', CLAY = '#c4623a'
 const MUTED = '#8a9ab5', BEIGE = '#f8f5f0', BORDER = '#e0d8cc', RULE = '#eee6da'
 
 export const recapPdfName = (order) =>
-  ['Riepilogo ordine', order?.id, order?.client].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '') + '.pdf'
+  [DOC.recap, order?.id, order?.client].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '') + '.pdf'
 
 // Solo le taglie ordinate: piu' facile da controllare.
 const usedSizes = (sizes, values) => sizes.filter(sz => (parseInt(values?.[sz]) || 0) > 0)

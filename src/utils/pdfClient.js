@@ -1,3 +1,4 @@
+import { DOC } from '../lib/documents.js'
 import { getAllArticles, artPieceCount, orderSubtotal, orderShipping, orderDiscount, orderTotal,
          artDiscountApplied, kitDiscountApplied, grossUnitPrice } from '../utils/helpers.js'
 import { newPdf, C, eur, pdfName, clientBand, sizeGrids, sizeGridsCount, paragraphBox, priceBox, totals, totalsHeight } from '../lib/pdfKit.js'
@@ -7,7 +8,7 @@ import { newPdf, C, eur, pdfName, clientBand, sizeGrids, sizeGridsCount, paragra
 //   const blob = await buildClientPdf(order)
 //   await shareOrDownload(blob, clientPdfName(order))
 
-export const clientPdfName = (order) => pdfName('Conferma ordine', order?.id, order?.client)
+export const clientPdfName = (order) => pdfName(DOC.client, order?.id, order?.client)
 
 const CONDITIONS = [
   ['1. Oggetto', 'Le presenti condizioni regolano la vendita di prodotti personalizzati a marchio DOUBLEU. Tutti i prodotti sono realizzati su richiesta e personalizzati secondo le specifiche approvate dal cliente.'],
