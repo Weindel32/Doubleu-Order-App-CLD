@@ -265,6 +265,10 @@ export const GUIDE = [
         "- Ricavi al netto IVA: imponibile più spedizione, senza IVA.",
         "- Incassato: i pagamenti ricevuti, contati nell'anno in cui sono arrivati, non in quello dell'ordine.",
       ] },
+      { q: 'Posso avere un report in PDF?', a: [
+        "In alto a destra in Analytics scegli l'anno e premi Report PDF: due pagine con fatturato e confronto con l'anno prima, incassato e da incassare, primi club, consegne, preventivi e pezzi per categoria. Nella pagina i numeri sono su tutti gli anni, nel report solo su quello scelto.",
+        "Per i dati riga per riga usa Esporta CSV in Ordini: totale, pagato, atteso (rate pianificate) e da pianificare di ogni ordine.",
+      ] },
       { q: 'Cosa trovo nelle altre sezioni?', a: [
         "Consegne e pagamenti (puntualità e comportamento di pagamento), Commerciale (preventivi, conversione, prospect e canali), Campionature (investito, regalato, esiti), Produzione (pezzi per categoria, linea, referenza e stato, omaggi) e Ordini annullati, esclusi da fatturato e pezzi.",
       ] },
