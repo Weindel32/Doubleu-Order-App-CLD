@@ -274,6 +274,15 @@ export async function saveProductionPlan(orderId, days, start) {
   return true
 }
 
+// Nota sul ritardo di consegna (src/lib/delay.js): a parte, come i tempi di produzione.
+export async function saveDelayNote(orderId, cause, note) {
+  const { error } = await supabase.from('orders')
+    .update({ delay_cause: cause || null, delay_note: (note || '').trim() || null })
+    .eq('id', orderId)
+  if (error) { console.error('saveDelayNote:', error); return false }
+  return true
+}
+
 // Spedizioni (bolle parziali): si scrivono a parte con due funzioni del database, che
 // tengono allineato articles.delivered. save_order_atomic non tocca orders.deliveries.
 // Restituiscono il registro aggiornato, o null se il salvataggio non e' riuscito.

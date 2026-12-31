@@ -3,6 +3,7 @@ import { daysUntilDelivery, needsAlert, isConfirmed, isQuote, hasMissingSizes, m
 import { overdueSummary } from '../utils/payments.js'
 import { needsFollowUp, returnOverdue, fmtDate, daysSince, recipientLabel, followUpBaseDate } from '../utils/samples.js'
 import { formStage } from './formStatus.js'
+import { delayInfo } from './delay.js'
 
 // "Cosa devo fare oggi": la lista unica del Dashboard, dalla più urgente.
 // Sta qui e non nella pagina perché la legge anche il connettore MCP:
@@ -53,7 +54,7 @@ export function buildTodo({ orders = [], forms = {}, shipments = [], clients = [
       add({ key: `del-${o.id}`, prio: late ? 1 : 2, color: late ? RED : days <= 3 ? CLAY : YELLOW, kind: 'Consegna',
         title: o.client, sub: `${o.id} · ${o.deliveryDate}`,
         right: late ? `In ritardo di ${plural(-days, 'giorno', 'giorni')}` : days === 0 ? 'Consegna oggi' : days === 1 ? 'Consegna domani' : `Tra ${days} giorni`,
-        rightSub: `${o.pieces || 0} pz · ${o.status}`, target: { type: 'order', id: o.id } })
+        rightSub: `${o.pieces || 0} pz · ${o.status}`, delay: late ? delayInfo(o) : null, target: { type: 'order', id: o.id } })
     })
 
   orders.forEach(o => {

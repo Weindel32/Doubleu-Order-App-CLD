@@ -88,6 +88,18 @@ test('lista da fare: credito scaduto, consegna vicina, taglie mancanti, preventi
   ])
 })
 
+test('nota sul ritardo: accompagna solo le consegne in ritardo, senza toglierle', () => {
+  const row = (over) => assembleOrders([order('DU-2026-1009', 'PADEL ROMA', 'c2', over)], [], [], [])
+  const item = (over) => buildTodo({ orders: row(over) }).find(t => t.kind === 'Consegna')
+  const noted = { delay_cause: 'cliente', delay_note: ' Taglie da ridefinire ' }
+  const late = item({ delivery_date: it(-5), ...noted })
+  assert.equal(late.prio, 1)
+  assert.deepEqual(late.delay, { cause: 'cliente', label: 'Causa cliente', note: 'Taglie da ridefinire', text: 'Causa: cliente · Taglie da ridefinire' })
+  assert.equal(item({ delivery_date: it(3), ...noted }).delay, null)
+  assert.equal(item({ delivery_date: it(-5) }).delay, null)
+  assert.equal(item({ delivery_date: it(-5), delay_note: 'Solo testo' }).delay.label, 'Nota')
+})
+
 test('panoramica: conteggi e fatturato', async () => {
   const t = out(await tools.panoramica())
   assert.match(t, /Confermati: 2 ordini/)
