@@ -8,9 +8,19 @@ const e0 = (n) => formatEuro(n, 0)
 // Punto delle migliaia a mano: toLocaleString('it-IT') non lo mette sotto 10.000
 const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 const pct = (n, tot) => tot > 0 ? `${Math.round(n / tot * 100)}%` : '—'
+const pct1 = (n) => `${n.toFixed(1).replace('.', ',')}%`
 const signed = (n) => n === null ? '—' : n > 0 ? `+${n} gg` : `${n} gg`
 const MONTHS = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic']
 const PREV = '#c9d1de'
+
+function marginNote(g) {
+  if (!g?.total) return ''
+  let t = ' Il margine conta solo gli ordini con spese registrate nel Production Sheet, senza spese generali.'
+  if (g.total.open) t += ' Nei consuntivi aperti ogni fase non completa vale il più alto tra speso e previsto.'
+  if (g.total.development) t += ` Restano fuori ${e0(g.total.development)} di sviluppo taglie.`
+  for (const c of g.toCheck) t += ` Da verificare ${c.id}: ${c.phases.join(' e ')} senza spese (${e0(c.planned)} previsti), il margine può essere più basso.`
+  return t
+}
 
 export async function buildAnnualPdf(r, today = new Date()) {
   const k = await newPdf(annualPdfName(r).replace(/\.pdf$/, ''))
@@ -64,6 +74,20 @@ export async function buildAnnualPdf(r, today = new Date()) {
     ['PEZZI', num(r.pieces), r.gifts ? `più ${r.gifts} in omaggio` : 'prodotti o in lavorazione'],
   ])
 
+  const g = r.margin
+  if (g) {
+    const t = g.total
+    title('MARGINE LORDO', 'Dai consuntivi del Production Sheet')
+    if (t) {
+      stats([
+        [t.open ? 'PROVVISORIO' : 'DEFINITIVO', e0(t.profit), `su ${e0(t.revenue)} di merce, IVA esclusa`],
+        ['IN PERCENTUALE', pct1(t.pct), 'del ricavo di quegli ordini'],
+        ['COPERTURA', `${g.coverage}%`, `del netto: ${t.orders} ordin${t.orders === 1 ? 'e' : 'i'} su ${t.total}`],
+        ['CONSUNTIVI', `${t.orders - t.open} chius${t.orders - t.open === 1 ? 'o' : 'i'}`, `${t.open} apert${t.open === 1 ? 'o' : 'i'}`],
+      ])
+    } else { k.sans().size(8.5).color(C.SOFT).text('Nessun ordine di questo anno ha spese registrate.', M, k.y); k.y += 12 }
+  }
+
   title('ANDAMENTO MENSILE', 'Valore ordini per data dell\'ordine')
   const max = Math.max(...r.months, ...(r.prevMonths || []), 1)
   const H = 44, axis = 18, slot = (width - axis) / 12, base = k.y + H
@@ -89,12 +113,24 @@ export async function buildAnnualPdf(r, today = new Date()) {
 
   const top = r.clubs.slice(0, 6)
   title('PRIMI CLUB', r.clubs.length > top.length ? `${top.length} di ${r.clubs.length}` : '')
+  // Con il margine le colonne si stringono e se ne aggiunge una a destra
+  const col = g?.total ? { name: 60, orders: 63, bar: 80, barW: 22, pct: 113, value: 135 } : { name: 78, orders: 82, bar: 102, barW: 32, pct: 146, value: width }
+  if (g?.total) {
+    k.y -= 3
+    k.sans().size(6.2).color(C.MUTED).text('VALORE', M + col.value, k.y, { align: 'right' })
+    k.text('MARGINE', R, k.y, { align: 'right' }); k.y += 6
+  }
   for (const c of top) {
-    k.sans('bold').size(9).color(C.NAVY).text(fit(c.name, 78), M, k.y)
-    k.sans().size(7.5).color(C.SOFT).text(`${c.orders} ordin${c.orders === 1 ? 'e' : 'i'}`, M + 82, k.y)
-    bar(M + 102, k.y - 2.4, 32, 2.4, r.value > 0 ? c.total / r.value : 0)
-    k.sans().size(7.5).color(C.SOFT).text(pct(c.total, r.value), M + 146, k.y, { align: 'right' })
-    k.sans('bold').size(9).color(C.NAVY).text(e0(c.total), R, k.y, { align: 'right' })
+    k.sans('bold').size(9).color(C.NAVY).text(fit(c.name, col.name), M, k.y)
+    k.sans().size(7.5).color(C.SOFT).text(`${c.orders} ordin${c.orders === 1 ? 'e' : 'i'}`, M + col.orders, k.y)
+    bar(M + col.bar, k.y - 2.4, col.barW, 2.4, r.value > 0 ? c.total / r.value : 0)
+    k.sans().size(7.5).color(C.SOFT).text(pct(c.total, r.value), M + col.pct, k.y, { align: 'right' })
+    k.sans('bold').size(9).color(C.NAVY).text(e0(c.total), M + col.value, k.y, { align: 'right' })
+    if (g?.total) {
+      const m = g.byClub[c.name]
+      k.sans(m ? 'bold' : 'normal').size(9).color(m ? C.NAVY : C.MUTED).text(m ? `${e0(m.profit)} · ${Math.round(m.pct)}%` : '—', R, k.y, { align: 'right' })
+      if (m && m.orders < m.total) k.sans().size(6.2).color(C.MUTED).text(`su ${m.orders} ordin${m.orders === 1 ? 'e' : 'i'} di ${m.total}`, R, k.y + 3, { align: 'right' })
+    }
     k.y += 8
   }
 
@@ -139,7 +175,7 @@ export async function buildAnnualPdf(r, today = new Date()) {
   }
 
   k.y += 4
-  const note = k.sans().size(7).wrap(`Come si leggono i numeri. Gli ordini contano nell'anno della loro data; valore ordini comprende IVA e spedizione. L'incassato conta i pagamenti arrivati nel ${r.year}, anche se riferiti a ordini precedenti. Da incassare è quanto manca oggi sugli ordini del ${r.year}. Preventivi e ordini annullati sono esclusi da fatturato e pezzi.`, width)
+  const note = k.sans().size(7).wrap(`Come si leggono i numeri. Gli ordini contano nell'anno della loro data; valore ordini comprende IVA e spedizione. L'incassato conta i pagamenti arrivati nel ${r.year}, anche se riferiti a ordini precedenti. Da incassare è quanto manca oggi sugli ordini del ${r.year}. Preventivi e ordini annullati sono esclusi da fatturato e pezzi.${marginNote(g)}`, width)
   k.ensure(note.length * 3.6); k.color(C.SOFT); doc.text(note, M, k.y, { lineHeightFactor: 1.45 })
 
   k.footer(`DOUBLEU · REPORT ${r.year}`, 'Uso interno')

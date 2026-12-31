@@ -23,9 +23,36 @@ const monthly = (orders, year) => {
 }
 const ranked = (obj) => Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])
 
-export function annualReport(orders, year) {
+// Ordini confermati di un anno: quelli di cui chiedere il margine.
+export const reportOrders = (orders, year) => (orders || []).filter(o => isConfirmed(o) && yearOf(o.date) === year)
+
+// Margine lordo dai consuntivi del Production Sheet (lib/orderMarginsApi.js):
+// solo gli ordini con spese registrate, contati anche se il consuntivo e'
+// aperto. Senza la copertura il numero ingannerebbe, quindi viaggia insieme.
+function marginSummary(mine, margins, net) {
+  const byId = Object.fromEntries(margins.map(m => [m.id, m]))
+  const sum = (list) => {
+    const rows = list.map(o => byId[o.id]).filter(m => m && m.revenue > 0)
+    if (!rows.length) return null
+    const revenue = rows.reduce((s, m) => s + m.revenue, 0)
+    const profit = revenue - rows.reduce((s, m) => s + m.cost, 0)
+    return { revenue, profit, pct: Math.round(profit / revenue * 1000) / 10, orders: rows.length, total: list.length,
+      open: rows.filter(m => !m.closed).length, development: rows.reduce((s, m) => s + (m.development || 0), 0) }
+  }
+  const total = sum(mine)
+  return {
+    total, coverage: total && net > 0 ? Math.min(100, Math.round(total.revenue / net * 100)) : 0,
+    byClub: Object.fromEntries([...new Set(mine.map(o => o.client))].map(c => [c, sum(mine.filter(o => o.client === c))])),
+    // Fasi previste che nel conto valgono zero: il margine puo' essere gonfiato
+    toCheck: mine.map(o => byId[o.id]).filter(m => m?.emptyPhases?.length)
+      .map(m => ({ id: m.id, phases: m.emptyPhases.map(p => p.name), planned: m.emptyPhases.reduce((s, p) => s + p.planned, 0) })),
+  }
+}
+
+// margins: null = Production Sheet non letto, il report esce senza margine.
+export function annualReport(orders, year, margins = null) {
   const all = (orders || []).filter(isConfirmed)
-  const mine = all.filter(o => yearOf(o.date) === year)
+  const mine = reportOrders(orders, year)
   const byYear = Object.fromEntries(revenueByYear(orders).entries)
   const cur = byYear[year] || { value: 0, net: 0, collected: 0 }
   const prev = byYear[year - 1] || null
@@ -58,6 +85,7 @@ export function annualReport(orders, year) {
     pending, residual, orders: mine.length, average: mine.length ? cur.value / mine.length : 0,
     clubs: Object.values(clubs).sort((a, b) => b.total - a.total),
     months: monthly(all, year), prevMonths: prev ? monthly(all, year - 1) : null,
+    margin: margins ? marginSummary(mine, margins, cur.net) : null,
     institutional: cur.value - soci, soci,
     pieces, gifts, categories: ranked(categories),
     delivery: deliveryPerformance((orders || []).filter(o => yearOf(o.actualDeliveryDate) === year)),

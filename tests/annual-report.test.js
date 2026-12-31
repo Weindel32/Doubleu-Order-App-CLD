@@ -46,3 +46,18 @@ test('CSV ordini: totale calcolato, atteso e da pianificare solo sugli ordini co
   assert.deepEqual(row('4'), ['900.00', '0.00', '', ''])
   assert.deepEqual(row('5'), ['900.00', '0.00', '', ''])
 })
+
+test('report annuale: margine solo sugli ordini con spese, con copertura e fasi da verificare', () => {
+  assert.equal(annualReport(ORDERS, 2026).margin, null)
+  const none = annualReport(ORDERS, 2026, []).margin
+  assert.deepEqual([none.total, none.coverage], [null, 0])
+  const g = annualReport(ORDERS, 2026, [
+    { id: '2', revenue: 200, cost: 90, development: 10, closed: false, emptyPhases: [{ name: 'Taglio', planned: 30 }] },
+    { id: '1', revenue: 100, cost: 10, development: 0, closed: true, emptyPhases: [] }, // ordine del 2025: fuori
+  ]).margin
+  assert.deepEqual([g.total.profit, g.total.pct, g.total.orders, g.total.total, g.total.open], [110, 55, 1, 2, 1])
+  assert.equal(g.coverage, 80)
+  assert.equal(g.byClub['CLUB A'].profit, 110)
+  assert.equal(g.byClub['CLUB B'], null)
+  assert.deepEqual(g.toCheck, [{ id: '2', phases: ['Taglio'], planned: 30 }])
+})
