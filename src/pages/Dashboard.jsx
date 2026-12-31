@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { GOLD, MUTED, CREAM, CLAY, GREEN, BRASS, STEEL, LINE, LINE_SOFT, ROW_HOVER, RAISED, FAINT, SURFACE, SUCCESS, ALERT, SANS, SERIF, NUMS } from '../tokens.js'
 import { orderTotal, paymentSummary, isConfirmed, formatEuro } from '../utils/helpers.js'
 import { fetchOrderForms, formStage, formActivity, lastSendText } from '../lib/orderForms.js'
+import DelayBadge from '../components/DelayBadge.jsx'
 import StatCard from '../components/StatCard.jsx'
 import OrderFormModal from '../components/OrderFormModal.jsx'
 import { revenueByYear } from '../lib/revenue.js'
@@ -153,7 +154,10 @@ export default function Dashboard({ orders, setView, setEditOrder, onOrdersChang
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.kind}</span>
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 15, fontWeight: 500, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                        <span style={{ fontSize: 15, fontWeight: 500, color: CREAM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</span>
+                        <DelayBadge delay={t.delay}/>
+                      </div>
                       <div style={{ fontSize: 12.5, color: FAINT, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontVariantNumeric: NUMS }}>{t.sub}</div>
                     </div>
                     <div style={{ textAlign: 'right', fontVariantNumeric: NUMS }}>

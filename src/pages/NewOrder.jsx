@@ -15,10 +15,11 @@ import { buildRecapPdf, recapPdfName } from '../utils/pdfRecap.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { exportSizesCSV }        from '../utils/exportCSV.js'
-import { createOrder, updateOrder, generateOrderId, saveProductionPlan, setDeliveryArrival, syncShippingStatus } from '../lib/dataService.js'
+import { createOrder, updateOrder, generateOrderId, saveProductionPlan, saveDelayNote, setDeliveryArrival, syncShippingStatus } from '../lib/dataService.js'
 import { workingDaysBetween } from '../lib/shipping.js'
 import { pendingFormWarning, syncFormLabels, fetchOrderFormFor } from '../lib/orderForms.js'
 import { productionPlan, shortDay, DEFAULT_PRODUCTION_DAYS } from '../lib/production.js'
+import { DELAY_CAUSES, delayInfo } from '../lib/delay.js'
 import { askConfirm, showAlert } from '../components/ConfirmDialog.jsx'
 import PaymentsPanel             from '../components/PaymentsPanel.jsx'
 import BollaModal                from '../components/BollaModal.jsx'
@@ -115,6 +116,8 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   const [alertDays,setAlertDays]   = useState(src?.alertDays ?? 7)
   const [productionDays,setProductionDays]   = useState(editOrder?.productionDays ? String(editOrder.productionDays) : '')
   const [productionStart,setProductionStart] = useState(editOrder?.productionStart || '')
+  const [delayCause,setDelayCause] = useState(editOrder?.delayCause || '')
+  const [delayNote,setDelayNote]   = useState(editOrder?.delayNote || '')
   // Ricezione delle taglie: l'invio del modulo da parte del club, da cui parte la produzione.
   const [sizesSubmittedAt,setSizesSubmittedAt] = useState(null)
   useEffect(() => {
@@ -155,7 +158,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
   const draftKey = `duOrderDraft:${editOrder?.id || (reorderFrom ? `reorder-${reorderFrom.sourceId}` : 'new')}`
   const draftSnapshot = {
     club, clientId, clientEmail, clientPhone, clientAddress, clientCity, clientCountry, clientContact,
-    orderDate, deliveryDate, shippedDate, actualDeliveryDate, alertDays, productionDays, productionStart, status, cancelReason, cancelDate,
+    orderDate, deliveryDate, shippedDate, actualDeliveryDate, alertDays, productionDays, productionStart, delayCause, delayNote, status, cancelReason, cancelDate,
     clientNotes, productionNotes, showTotal, pricingMode, ivaEnabled, shipping,
     discountMode, discountType, discountValue, orderNote, invoiceNumber, kits, orderType, payments, step,
   }
@@ -176,6 +179,9 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
     setAlertDays(data.alertDays ?? 7)
     setProductionDays(data.productionDays ?? '')
     setProductionStart(data.productionStart ?? '')
+    // Bozze nate prima di questi campi: resta quanto già salvato sull'ordine
+    setDelayCause(data.delayCause ?? editOrder?.delayCause ?? '')
+    setDelayNote(data.delayNote ?? editOrder?.delayNote ?? '')
     setStatus(data.status ?? 'PREVENTIVO')
     setCancelReason(data.cancelReason ?? '')
     setCancelDate(data.cancelDate ?? null)
@@ -226,6 +232,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
     installmentsGranted,
     shippedDate: toItalianDate(shippedDate) || null,
     actualDeliveryDate: toItalianDate(actualDeliveryDate) || null,
+    delayCause, delayNote: delayNote.trim(),
     alertDays, status, pieces: totalPieces, orderType,
     notes: clientNotes, productionNotes, pricingMode,
     convertedFromQuote: editOrder?.convertedFromQuote || false,
@@ -393,6 +400,7 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
       let ok = editOrder ? await updateOrder(order) : await createOrder(order)
       // Tempi di produzione: a parte, save_order_atomic non li tocca.
       if (ok) ok = await saveProductionPlan(id, productionDays, productionStart)
+      if (ok) ok = await saveDelayNote(id, delayCause, delayNote)
       // Il modulo taglie del cliente segue descrizioni e colori aggiornati.
       if (ok && editOrder) syncFormLabels(order).catch(() => {})
       if (ok) {
@@ -901,6 +909,13 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                 {[3,5,7,10,14,21,30].map(d=><option key={d} value={d}>{d} giorni prima</option>)}
               </select>
             </Field>
+            <Field label="Ritardo dovuto a">
+              <select style={inp} value={delayCause} onChange={e=>setDelayCause(e.target.value)}>
+                <option value="">—</option>
+                {DELAY_CAUSES.map(c=><option key={c.value} value={c.value}>{c.label}</option>)}
+              </select>
+            </Field>
+            <Field label="Nota sul ritardo" note="Uso interno. In Dashboard compare accanto all'avviso quando l'ordine è in ritardo."><input style={inp} value={delayNote} maxLength={200} onChange={e=>setDelayNote(e.target.value)} placeholder="Es. taglie da ridefinire con il club"/></Field>
           </div>
           {shippedDate && actualDeliveryDate && shippedDate > actualDeliveryDate && (
             <div style={{fontSize:12.5,color:ALERT,marginTop:12}}>La spedizione risulta successiva alla consegna. Controlla le date.</div>
@@ -1013,6 +1028,9 @@ export default function NewOrder({ editOrder, setView, onSaved, prefillClient, r
                 : deliveryDate ? `Prevista ${dateLabel(deliveryDate)}${days===null?'':days<0?` · in ritardo di ${-days} gg`:days===0?' · oggi':` · tra ${days} gg`}`
                 : 'Consegna prevista da definire'}
             </div>
+            {!delivered && days!==null && days<0 && delayInfo(currentOrder) && (
+              <div style={{fontSize:13,color:CREAM,marginTop:6,lineHeight:1.5,overflowWrap:'anywhere'}}>{delayInfo(currentOrder).text}</div>
+            )}
             <div style={{fontSize:13,color:MUTED,marginTop:6,lineHeight:1.5}}>
               {[
                 status==='CONSEGNA PARZIALE' ? `Spediti ${deliveredCount} articoli su ${deliveryArtList.length}.` : null,

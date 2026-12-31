@@ -4,6 +4,7 @@ import { badgeStyle } from '../tokens.js'
 import { SectionHead, listStyle, rowStyle, nameStyle, metaStyle, Dot, Chevron, secondaryBtn, labelCaps } from './ui.jsx'
 import { daysUntilDelivery, paymentSummary, orderTotal, isConfirmed } from '../utils/helpers.js'
 import { buildTodo } from '../lib/todo.js'
+import DelayBadge from '../components/DelayBadge.jsx'
 
 function fmt(n) {
   return '€' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
@@ -27,6 +28,13 @@ function TodoItem({ t, onClick }) {
       {/* Codice · data su una riga, pezzi · stato (o dettaglio) sulla seconda: niente troncamento */}
       <div style={{ ...metaStyle, whiteSpace: 'normal', overflow: 'visible' }}>{t.sub}</div>
       {t.rightSub && <div style={{ ...metaStyle, whiteSpace: 'normal', overflow: 'visible', marginTop: 2 }}>{t.rightSub}</div>}
+      {/* Senza passaggio del mouse la nota sul ritardo si legge per intero */}
+      {t.delay && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
+          <DelayBadge delay={t.delay}/>
+          {t.delay.note && <span style={{ ...metaStyle, whiteSpace: 'normal', overflow: 'visible', marginTop: 0, minWidth: 0 }}>{t.delay.note}</span>}
+        </div>
+      )}
     </button>
   )
 }

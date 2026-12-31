@@ -20,6 +20,7 @@ import {
 } from '../src/utils/samples.js'
 import { ORDER_STATUSES, ADULT_SIZES, KIDS_SIZES } from '../src/tokens.js'
 import { buildTodo, quoteLastMove } from '../src/lib/todo.js'
+import { delayInfo } from '../src/lib/delay.js'
 import { revenueByYear } from '../src/lib/revenue.js'
 import { enrichClient } from '../src/lib/clientStats.js'
 import { productionPlan } from '../src/lib/production.js'
@@ -227,7 +228,7 @@ export function createReadTools({ repo, now: nowFn = () => Date.now() }) {
       const todo = buildTodo({ orders, forms, shipments, clients, prospects, now })
       const PRIO = { 1: 'URGENTE', 2: 'A BREVE', 3: 'DA COMPLETARE', 4: 'DA SEGUIRE' }
       const lines = [`DA FARE (come nel Dashboard), ${todo.length}:`]
-      todo.forEach(t => lines.push(`- [${PRIO[t.prio]}] ${t.kind}: ${t.title} · ${t.sub} · ${t.right}${t.rightSub ? ` (${t.rightSub})` : ''}`))
+      todo.forEach(t => lines.push(`- [${PRIO[t.prio]}] ${t.kind}: ${t.title} · ${t.sub} · ${t.right}${t.rightSub ? ` (${t.rightSub})` : ''}${t.delay ? ` · ${t.delay.text}` : ''}`))
 
       // Consegne nel periodo, con il piano di produzione: pronto entro la data promessa?
       const deliveries = orders
@@ -295,6 +296,7 @@ export function createReadTools({ repo, now: nowFn = () => Date.now() }) {
         `Data ${o.date || 's.d.'} · consegna prevista ${o.deliveryDate || 'n.d.'}${o.shippedDate ? ` · spedito ${o.shippedDate}` : ''}${o.actualDeliveryDate ? ` · consegnato ${o.actualDeliveryDate}` : ''}`,
         `Tipo ${o.orderType} · prezzi ${o.pricingMode === 'kit' ? 'a kit' : 'per articolo'} · ${o.pieces || 0} pezzi`,
       ]
+      if (delayInfo(o)) lines.push(`Nota sul ritardo: ${delayInfo(o).text}`)
       const contact = [o.clientContact, o.clientEmail, o.clientPhone, [o.clientAddress, o.clientCity].filter(Boolean).join(', ')].filter(Boolean)
       if (contact.length) lines.push(`Contatti: ${contact.join(' · ')}`)
       lines.push('', 'Contenuto:')

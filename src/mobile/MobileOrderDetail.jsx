@@ -13,6 +13,7 @@ import { hasInfo, TrackingLink } from '../components/DeliveryInfo.jsx'
 import { showAlert } from '../components/ConfirmDialog.jsx'
 import { fetchOrderFormFor, formStage } from '../lib/orderForms.js'
 import { productionPlan, shortDay } from '../lib/production.js'
+import { delayInfo } from '../lib/delay.js'
 import { buildRecapPdf, recapPdfName } from '../utils/pdfRecap.js'
 import { buildDeliveryPdf, deliveryPdfName } from '../utils/pdfDelivery.js'
 import { shareOrDownload } from '../lib/sizesPdf.js'
@@ -213,6 +214,7 @@ export default function MobileOrderDetail({ order, onBack, onOrderUpdated }) {
               : null}
             valueColor={isOverdue ? CLAY : isUrgent ? CLAY : undefined}
           />
+          <InfoRow label="Nota sul ritardo" value={delayInfo(order)?.text} />
           <ProductionRows order={order} />
           <InfoRow label="Tipo" value={order.orderType === 'istituzionale' ? 'Istituzionale' : 'Soci'} />
           <InfoRow label="Pezzi totali" value={order.pieces ? String(order.pieces) : null} />
