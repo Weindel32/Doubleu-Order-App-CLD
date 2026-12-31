@@ -5,6 +5,7 @@ import { MUTED, CREAM, FAINT, STEEL, BRASS, SUCCESS, ALERT, INK, SURFACE, RAISED
 import { s } from '../tokens.js'
 import { getAllArticles, artPieceCount, orderTotal, isConfirmed, isCancelled } from '../utils/helpers.js'
 import { clientPaymentDelays, MIN_INCASSI_PER_GIUDIZIO } from '../utils/payments.js'
+import { deliveryPerformance } from '../lib/delay.js'
 import { sampleStats, euro, itemOutcome } from '../utils/samples.js'
 import { YearlyRevenueCard, TopClubsCard } from '../components/RevenueCards.jsx'
 import { CHANNELS, channelLabel, isAiChannel, aiOption } from '../utils/channels.jsx'
@@ -439,22 +440,7 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
     return new Date(parseInt(y), parseInt(m) - 1, parseInt(d))
   }
 
-  const deliveryPerf = (() => {
-    const consegnati = orders.filter(o => o.status === 'CONSEGNATO' && o.deliveryDate && o.actualDeliveryDate)
-    if (consegnati.length === 0) return null
-    const delays = consegnati.map(o => {
-      const prevista = parseItalianDate(o.deliveryDate)
-      const reale    = parseItalianDate(o.actualDeliveryDate)
-      if (!prevista || !reale) return null
-      return Math.round((reale - prevista) / 86400000)
-    }).filter(d => d !== null)
-    if (delays.length === 0) return null
-    const avg       = Math.round(delays.reduce((s, d) => s + d, 0) / delays.length)
-    const onTime    = delays.filter(d => d <= 0).length
-    const mild      = delays.filter(d => d > 0 && d <= 10).length
-    const severe    = delays.filter(d => d > 10).length
-    return { avg, onTime, mild, severe, total: delays.length }
-  })()
+  const deliveryPerf = deliveryPerformance(orders)
 
   // Tempo di transito reale: quanto ci mette la merce dalla partenza alla
   // consegna. Separa il ritardo di produzione da quello del corriere.
@@ -582,11 +568,15 @@ export default function Analytics({ orders, shipments = [], prospects = [] }) {
       {deliveryPerf && (() => {
         // Stessa media di prima: la cifra va nel valore, il verso
         // (anticipo/ritardo) nella riga sotto, così sta su una riga.
-        const avgValue = deliveryPerf.avg < 0 ? `${Math.abs(deliveryPerf.avg)}gg` : deliveryPerf.avg === 0 ? 'Puntuale' : `+${deliveryPerf.avg}gg`
-        const avgSub   = deliveryPerf.avg < 0 ? 'anticipo medio' : deliveryPerf.avg === 0 ? 'in media' : 'ritardo medio'
+        const avgValue = (avg) => avg === null ? '—' : avg < 0 ? `${Math.abs(avg)}gg` : avg === 0 ? 'Puntuale' : `+${avg}gg`
+        const avgSub   = (avg) => avg < 0 ? 'anticipo medio' : avg === 0 ? 'in media' : 'ritardo medio'
+        const { own } = deliveryPerf
+        const ownSub = own.excluded === 0 ? 'nessun ritardo segnato come causa cliente'
+          : `${own.avg === null ? '' : `${avgSub(own.avg)} · `}${own.excluded === 1 ? 'escluso 1 ritardo' : `esclusi ${own.excluded} ritardi`} del cliente`
         return (
-          <section style={{...band, marginBottom:20}}>
-            <StatCard bare divider label="Performance consegne" value={avgValue} sub={`${avgSub} · su ${deliveryPerf.total} ordini consegnati`}/>
+          <section style={{...band, gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', marginBottom:20}}>
+            <StatCard bare divider label="Performance consegne" value={avgValue(deliveryPerf.avg)} sub={`${avgSub(deliveryPerf.avg)} · su ${deliveryPerf.total} ordini consegnati`}/>
+            <StatCard bare divider label="Senza ritardi cliente" value={avgValue(own.avg)} sub={ownSub} title="La nostra puntualità: esclude gli ordini consegnati in ritardo con causa Cliente"/>
             <StatCard bare divider label="Puntuali" value={deliveryPerf.onTime} sub="In data o in anticipo"/>
             <StatCard bare divider label="1–10gg ritardo" value={deliveryPerf.mild}/>
             <StatCard bare divider={!!transitPerf} label="+10gg ritardo" value={deliveryPerf.severe}/>
